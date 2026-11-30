@@ -50,7 +50,11 @@ function s_root = setup_guilda()
     s_found = string(which("GUILDA"));
     if strlength(s_found) > 0 && ~startsWith(s_found, fullfile(s_root, "@GUILDA") + filesep)
         s_other = string(GUILDA.pwd());
-        evalc("GUILDA.rmpath();");   % keeps the root folder on the path
+        try
+            evalc("GUILDA.rmpath();");   % keeps the root folder on the path
+        catch
+            % an older GUILDA may fail to remove its folders; its root is removed below
+        end
         rmpath(s_other);
     end
     addpath(s_root);
