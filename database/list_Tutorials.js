@@ -138,3 +138,44 @@ const tutorialReferenceData = [
     summary_ja: "ブランチ、母線、発電機、負荷、AGC や LQR などの制御器のモデルを解説します。"
   }
 ];
+
+// Hands-on courses in _GUILDAtutorial, listed under the Steps: one folder per course with four
+// Live Scripts (Stage1_Task, Stage2_Learn, Stage3_Explore, Stage4_Solve), run in order.
+// folder: folder under _GUILDAtutorial; title/summary: *_ja for Japanese;
+// stages: what each Stage does and its run time, as in the table of Stage1_Task.mlx.
+// The command shown opens Stage1_Task.mlx of the folder.
+const tutorialHandsOnStageNames = [
+  { en: "Task", ja: "課題" },
+  { en: "Learn", ja: "使い方を学ぶ" },
+  { en: "Explore", ja: "感触をつかむ" },
+  { en: "Solve", ja: "課題を解く" }
+];
+
+const tutorialHandsOnData = [
+  {
+    folder: "HandsOn-TransientStability",
+    title: "Transient stability and fault clearing time",
+    title_ja: "過渡安定度と故障除去時間",
+    summary: "On the IEEE 9-bus system, find the critical clearing time of a three-phase fault on a line by bisection with time simulations. Then compare remedies that raise it to 0.20 s or more: generator output, inertia, AVR gain with output limits, and an extra circuit.",
+    summary_ja: "IEEE 9 母線系統で、送電線の三相地絡の臨界除去時間を、時間シミュレーションと二分法で求めます。そのうえで、発電機の出力、慣性、出力を制限した AVR のゲイン、回線の追加の各対策で、臨界除去時間を 0.20 秒以上にできるかを比べます。",
+    stages: [
+      { text: "The network, the fault and the task", text_ja: "対象の系統と事故、課題", time: "15 s", time_ja: "15 秒" },
+      { text: "Fault scenario, time simulation, out-of-step check, changing parameters", text_ja: "事故のシナリオ、時間シミュレーション、脱調の判定、パラメータの変更", time: "15 s", time_ja: "15 秒" },
+      { text: "Vary the clearing time, fault point and load; find the critical clearing time by bisection", text_ja: "除去時間、事故点、負荷の大きさを変え、臨界除去時間を二分法で求めます", time: "3 min", time_ja: "3 分" },
+      { text: "Find the critical clearing time with each remedy and compare", text_ja: "対策ごとに臨界除去時間を求めて比べます", time: "2 min", time_ja: "2 分" }
+    ]
+  },
+  {
+    folder: "HandsOn-RenewableFrequency",
+    title: "Renewables and frequency",
+    title_ja: "再エネ導入と周波数",
+    summary: "On the IEEJ EAST 10-machine system at night, replace synchronous generators by grid-following inverters and see how far the frequency falls after a load step. Then vary the virtual inertia M and droop R of grid-forming inverters (VSG) to keep the lowest frequency at 49.8 Hz or above, a criterion set for this course.",
+    summary_ja: "電気学会 EAST 10 機系統の夜間断面で、同期発電機をグリッドフォローイングインバータに置き換え、負荷が増えたあとの周波数の落ち込みを調べます。そのうえで、グリッドフォーミングインバータ（VSG）の仮想慣性 M と垂下特性 R を変え、周波数の最下点を 49.8 Hz 以上に保ちます。49.8 Hz は、このハンズオンで決めた基準です。",
+    stages: [
+      { text: "The network, the disturbance and the task", text_ja: "対象の系統と外乱、課題", time: "15 s", time_ja: "15 秒" },
+      { text: "Replacing components, load-step scenario, center-of-inertia frequency, computing the indices", text_ja: "機器の置き換え、負荷の増加のシナリオ、周波数（慣性中心）の取り出し、指標の求め方", time: "10 s", time_ja: "10 秒" },
+      { text: "Vary the inverter share, the load step and the governor margin", text_ja: "インバータ電源の割合、負荷の増え方、ガバナの余裕を変えます", time: "1 min", time_ja: "1 分" },
+      { text: "Vary the virtual inertia and droop of grid-forming inverters (VSG) and compare", text_ja: "グリッドフォーミングインバータ（VSG）の仮想慣性と垂下特性を変えて比べます", time: "1 min", time_ja: "1 分" }
+    ]
+  }
+];

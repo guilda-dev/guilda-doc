@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title data-title-ja="GUILDA ドキュメント - ホーム">GUILDA Documentation - Home</title>
   <script src="doc-lang.js?v=20261126f"></script>
-  <link rel="stylesheet" href="style.css?v=20261126f">
+  <link rel="stylesheet" href="style.css?v=20261208a">
   <style>
     /* Header links to the pages of _GUILDAdoc/ (class reference, For Developer, update log) */
     a.tab-button.tab-link { text-decoration: none; }
@@ -24,7 +24,7 @@
     @media (max-width: 900px) { .quick-example { grid-template-columns: minmax(0, 1fr); } }
   </style>
   
-  <script src="./database/list_Tutorials.js?v=20261126f"></script>
+  <script src="./database/list_Tutorials.js?v=20261208a"></script>
 </head>
 <body class="home-layout">
 
@@ -1055,8 +1055,8 @@ net.a_Bus{9}.a_Component{1}.tab_parameter.powerflow.P = -0.6;
       </ul>
 
       <h2 id="gs-next"><span lang="en">Next Step: the Tutorial</span><span lang="ja">次のステップ: チュートリアル</span></h2>
-      <p lang="en">Continue from the tutorial Live Script that just opened (<code>Main.mlx</code>, Step 0): it is the table of contents of the usage manual in <code>_GUILDAtutorial</code>, Steps 1–12, one Live Script per feature. If you are new to GUILDA, start with Step 1. Close it by mistake? <code>GUILDA.tutorial()</code> opens it again. The Tutorial tab gives a short example of each analysis, the basic workflow and the list of Steps 1–12.</p>
-      <p lang="ja">続きは、起動時に開いたチュートリアルの Live Script（<code>Main.mlx</code>、Step 0）から進めます。これは <code>_GUILDAtutorial</code> にある使い方のマニュアル（Step 1〜12）の目次で、1 つの Step で 1 つの機能を扱います。初めて使う人は Step 1 から読んでください。閉じてしまったときは <code>GUILDA.tutorial()</code> でもう一度開けます。チュートリアルタブでは、解析ごとの短い例、基本的な流れ、Step 1〜12 の一覧を見られます。</p>
+      <p lang="en">Continue from the tutorial Live Script that just opened (<code>Main.mlx</code>, Step 0): it is the table of contents of the usage manual in <code>_GUILDAtutorial</code>, Steps 1–12, one Live Script per feature. If you are new to GUILDA, start with Step 1. Close it by mistake? <code>GUILDA.tutorial()</code> opens it again. The Tutorial tab gives a short example of each analysis, the basic workflow, the list of Steps 1–12 and two hands-on courses, each of which solves a task with GUILDA.</p>
+      <p lang="ja">続きは、起動時に開いたチュートリアルの Live Script（<code>Main.mlx</code>、Step 0）から進めます。これは <code>_GUILDAtutorial</code> にある使い方のマニュアル（Step 1〜12）の目次で、1 つの Step で 1 つの機能を扱います。初めて使う人は Step 1 から読んでください。閉じてしまったときは <code>GUILDA.tutorial()</code> でもう一度開けます。チュートリアルタブでは、解析ごとの短い例、基本的な流れ、Step 1〜12 の一覧と、GUILDA で課題を解く 2 つのハンズオンを見られます。</p>
       <div class="home-actions">
         <a class="btn btn-primary btn-chevron" href="#tab-tutorial" onclick="openTab('tab-tutorial'); return false;"><span lang="en">Go to the Tutorial</span><span lang="ja">チュートリアルへ</span></a>
       </div>
@@ -1089,6 +1089,7 @@ net.a_Bus{9}.a_Component{1}.tab_parameter.powerflow.P = -0.6;
         <a href="#quick-examples" onclick="openTab('tab-tutorial', 'quick-examples'); return false;"><span lang="en">Quick examples</span><span lang="ja">解析の例</span></a>
         <a href="#basic-workflow" onclick="openTab('tab-tutorial', 'basic-workflow'); return false;"><span lang="en">Basic workflow</span><span lang="ja">基本的な流れ</span></a>
         <a href="#hands-on-tutorial" onclick="openTab('tab-tutorial', 'hands-on-tutorial'); return false;"><span lang="en">Live Scripts (Step 1–12)</span><span lang="ja">Live Script（Step 1〜12）</span></a>
+        <a href="#hands-on-courses" onclick="openTab('tab-tutorial', 'hands-on-courses'); return false;"><span lang="en">Hands-on courses</span><span lang="ja">ハンズオン</span></a>
         <a href="#tutorial-references" onclick="openTab('tab-tutorial', 'tutorial-references'); return false;"><span lang="en">Reference material</span><span lang="ja">参考資料</span></a>
       </nav>
 
@@ -1171,8 +1172,8 @@ res.plot_eigenvalue();</code></pre>
       <hr class="tutorial-divider">
 
       <h1 id="how-to-use"><span lang="en">How to use GUILDA</span><span lang="ja">GUILDA の使い方</span></h1>
-      <p lang="en">The basic workflow, then the Live Scripts in <code>_GUILDAtutorial</code> that cover each of its steps in detail (Steps 1–12, one feature per Step), and reference material to look things up.</p>
-      <p lang="ja">基本的な流れを示したあと、その各手順を詳しく扱う <code>_GUILDAtutorial</code> の Live Script（Step 1〜12、1 つの Step で 1 つの機能）と、調べものに使う参考資料を並べています。</p>
+      <p lang="en">The basic workflow, then the Live Scripts in <code>_GUILDAtutorial</code> that cover each of its steps in detail (Steps 1–12, one feature per Step), hands-on courses that solve a task with GUILDA, and reference material to look things up.</p>
+      <p lang="ja">基本的な流れを示したあと、その各手順を詳しく扱う <code>_GUILDAtutorial</code> の Live Script（Step 1〜12、1 つの Step で 1 つの機能）、GUILDA で課題を解くハンズオン、調べものに使う参考資料を並べています。</p>
 
       <h2 id="basic-workflow"><span lang="en">Basic Workflow</span><span lang="ja">基本的な流れ</span></h2>
       <p lang="en">A typical analysis: load or build a network, add controllers, then simulate it or obtain a state-space model. Each step of the figure is covered in detail by a Live Script in the <a href="#hands-on-tutorial" onclick="openTab('tab-tutorial', 'hands-on-tutorial'); return false;">list of Steps</a> below.</p>
@@ -1187,6 +1188,11 @@ res.plot_eigenvalue();</code></pre>
       <p lang="ja">使い方のマニュアルです。<code>_GUILDAtutorial</code> フォルダにある Live Script で、GUILDA の機能を 1 つの Step に 1 つずつ、読む順に並べました。初めて使う人は Step 1 から読んでください。どれも系統モデルを作るか読み込むところから始まるので、1 本だけ開いても進められます。MATLAB で、GUILDA のフォルダを現在のフォルダーにして（<code>cd(GUILDA.pwd)</code>）、各項目のコマンドを実行すると開きます。</p>
       <div id="tutorial-index" class="handson-index"></div>
       <ol id="tutorial-list" class="handson-list"></ol>
+
+      <h2 id="hands-on-courses"><span lang="en">Hands-on Courses</span><span lang="ja">ハンズオン</span></h2>
+      <p lang="en">Each course is a folder of four Live Scripts in <code>_GUILDAtutorial</code>. It sets a task, learns the GUILDA features the task needs, varies parameters to get a feel for the behavior, and then solves the task. All numbers and figures come from GUILDA. Run the Stages in order; each one loads its network first, so it also runs on its own. The basics of time simulation are in Steps 5 and 6.</p>
+      <p lang="ja">各コースは、<code>_GUILDAtutorial</code> にある 4 つの Live Script からなるフォルダです。課題を示し、課題に要る GUILDA の機能を学び、パラメータを変えて傾向をつかみ、最後に課題を解きます。数値と図は、すべて GUILDA の計算の結果です。Stage は順に実行してください。どの Stage も最初に系統を読み込むので、単独でも実行できます。時間シミュレーションの基本は Step 5・6 で説明しています。</p>
+      <ol id="handson-course-list" class="handson-course-list"></ol>
 
       <h2 id="tutorial-references"><span lang="en">Reference Material</span><span lang="ja">参考資料</span></h2>
       <p lang="en">Live Scripts in <code>_GUILDAtutorial</code> to look things up while you work.</p>
@@ -1312,6 +1318,37 @@ res.plot_eigenvalue();</code></pre>
                 ${commandBlock(`open _GUILDAtutorial/${t.file}`)}
               </li>`).join('');
           wireCopyButtons(list);
+        }
+      }
+
+      // Hands-on courses (tutorialHandsOnData): title, summary, the four Stages with run times,
+      // and the command that opens Stage1_Task.mlx.
+      const courses = document.getElementById('handson-course-list');
+      if (courses) {
+        const data = typeof tutorialHandsOnData !== 'undefined' && Array.isArray(tutorialHandsOnData) ? tutorialHandsOnData : [];
+        const names = typeof tutorialHandsOnStageNames !== 'undefined' ? tutorialHandsOnStageNames : [];
+        const files = ['Stage1_Task.mlx', 'Stage2_Learn.mlx', 'Stage3_Explore.mlx', 'Stage4_Solve.mlx'];
+        if (!data.length) {
+          const heading = document.getElementById('hands-on-courses');
+          while (heading && heading.nextElementSibling !== courses) heading.nextElementSibling.remove();
+          heading?.remove();
+          courses.remove();
+          document.querySelector('.tutorial-toc a[href="#hands-on-courses"]')?.remove();
+        } else {
+          courses.innerHTML = data.map(c => `
+              <li class="handson-course" id="${escapeHtml(c.folder)}">
+                <h3 class="tutorial-title">${bilingual(escapeHtml(c.title), escapeHtml(c.title_ja || c.title))} <code>${escapeHtml(c.folder)}/</code></h3>
+                <p class="tutorial-summary">${bilingual(escapeHtml(c.summary), escapeHtml(c.summary_ja || c.summary))}</p>
+                <ol class="handson-stages">${c.stages.map((st, i) => `
+                  <li>
+                    <span class="tutorial-step" aria-hidden="true">${i + 1}</span>
+                    <span class="handson-stage-text"><span class="handson-stage-name">${bilingual(escapeHtml(names[i] ? names[i].en : ''), escapeHtml(names[i] ? names[i].ja : ''))}</span> <code>${files[i]}</code><span class="handson-stage-desc">${bilingual(escapeHtml(st.text), escapeHtml(st.text_ja || st.text))}</span></span>
+                    <span class="handson-stage-time">${bilingual('about ' + escapeHtml(st.time), '約 ' + escapeHtml(st.time_ja || st.time))}</span>
+                  </li>`).join('')}
+                </ol>
+                ${commandBlock(`open(fullfile(GUILDA.pwd,"_GUILDAtutorial","${c.folder}","Stage1_Task.mlx"))`)}
+              </li>`).join('');
+          wireCopyButtons(courses);
         }
       }
 
