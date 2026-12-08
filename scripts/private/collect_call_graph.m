@@ -57,15 +57,13 @@ function sct_graph = collect_call_graph(sct_scan)
 
     % Repeated rounds let types learned in one unit reach the others.
     for i_round = 1:3
-        fprintf("  Call graph: inferring types (pass %d/3) ... ", i_round)
         t_start = tic;
         sct_units = learn_types(sct_units, sct_ctx);
-        fprintf("done (%.1f s)\n", toc(t_start))
+        fprintf("  Inferred receiver classes, pass %d/3   (%.1f s)\n", i_round, toc(t_start))
     end
-    fprintf("  Call graph: linking edges ... ")
     t_start = tic;
     sct_graph = emit_graph(sct_units, sct_ctx);
-    fprintf("done (%.1f s)\n", toc(t_start))
+    fprintf("  Linked %d functions into %d edges   (%.1f s)\n", numel(sct_units), numel(sct_graph.Edges), toc(t_start))
 end
 
 
@@ -250,12 +248,20 @@ function sct_units = build_units(sct_scan, sct_ctx, s_root)
     s_cache_key  = [sct_scan.Tool, '|', version('-release')];
     map_hash = containers.Map(cell_files, {sct_scan.Files.Hash});
     map_old = containers.Map('KeyType', 'char', 'ValueType', 'any');
+    s_cache_rel = '_GUILDAdoc/database/callgraph_cache.mat';
+    s_cache_state = 'not found';
     try
         sct_saved = load(s_cache_file, 'sct_cache');
         if strcmp(sct_saved.sct_cache.Key, s_cache_key)
             map_old = containers.Map(sct_saved.sct_cache.Paths, sct_saved.sct_cache.Entries, 'UniformValues', false);
+            s_cache_state = sprintf('%d file(s)', map_old.Count);
+        else
+            s_cache_state = 'of another tool version or release, ignored';
         end
     catch
+        if isfile(s_cache_file)
+            s_cache_state = 'unreadable, ignored';
+        end
     end
     map_new = containers.Map('KeyType', 'char', 'ValueType', 'any');
     cell_rel = cellfun(@(f) strrep(extractAfter(f, [s_root, filesep]), '\', '/'), cell_read(:, 1), 'UniformOutput', false);
@@ -264,19 +270,25 @@ function sct_units = build_units(sct_scan, sct_ctx, s_root)
         n_cached = n_cached + (isKey(map_old, cell_rel{i_file}) ...
             && strcmp(map_old(cell_rel{i_file}).Hash, map_hash(cell_read{i_file, 1})));
     end
-    fprintf("  Call graph: reading %d files (%d cached) ... ", size(cell_read, 1), n_cached)
+    fprintf("  Reads the .m files of %d System classes: %d file(s) under _GUILDAsystem\n", numel(cell_system), size(cell_read, 1))
+    fprintf("  Cache %s: %s; %d file(s) unchanged from it, %d parsed with mtree\n", ...
+        s_cache_rel, s_cache_state, n_cached, size(cell_read, 1) - n_cached)
     t_start = tic;
     for i_file = 1:size(cell_read, 1)
         sct_units = [sct_units, read_file_units(cell_read{i_file, :}, cell_rel{i_file}, ...
             map_hash(cell_read{i_file, 1}), map_old, map_new, sct_ctx)]; %#ok<AGROW>
     end
-    fprintf("done (%.1f s)\n", toc(t_start))
+    fprintf("  Read %d functions   (%.1f s)\n", numel(sct_units), toc(t_start))
     if n_cached < size(cell_read, 1) || map_old.Count ~= map_new.Count
         try
             sct_cache = struct('Key', s_cache_key, 'Paths', {keys(map_new)}, 'Entries', {values(map_new)});
             save(s_cache_file, 'sct_cache');
-        catch
+            fprintf("  Wrote %s   %d file(s), local, not published\n", s_cache_rel, map_new.Count)
+        catch ME
+            fprintf("  Cache %s not written: %s\n", s_cache_rel, ME.message)
         end
+    else
+        fprintf("  Cache %s unchanged\n", s_cache_rel)
     end
     sct_units = link_helpers(sct_units);
 end

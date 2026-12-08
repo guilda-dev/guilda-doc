@@ -33,7 +33,7 @@ function make_about_opf_formulation(opt)
         opt.OutDir (1,1) string = ""   % Output folder; "" for images/about/analysis.
     end
     s_root = fileparts(fileparts(fileparts(mfilename("fullpath"))));   % scripts/figures -> scripts -> site root
-    addpath(s_root);
+    addpath(fullfile(s_root, "scripts"));   % setup_guilda
     setup_guilda();
     s_out = opt.OutDir;
     if s_out == ""

@@ -54,16 +54,24 @@ function sct_scan = find_doc_classes(option)
     sct_scan.Tool    = get_tool_signature(s_root);
 
     % System and Object
+    fprintf("\n  -- Scan: find the classes to document --\n")
+    fprintf("  Reads the folders under _GUILDAsystem and _GUILDAobject that are on the GUILDA path\n")
+    fprintf("  (@GUILDA/config/ListPath.txt); paths relative to the GUILDA root.\n")
     for s_origin = ["System", "Object"]
         s_root_path = fullfile(s_root, "_GUILDA" + lower(s_origin));
         if ~isfolder(s_root_path)
+            fprintf("    %-14s not found, skipped\n", "_GUILDA" + lower(s_origin))
             continue
         end
         sct_scan.Roots(end+1) = struct('Name', char(s_origin), 'Origin', char(s_origin), 'Path', char(s_root_path));
-        [sct_cls, sct_files] = scan_source_root(char(s_root_path), ...
-            get_source_path_folders(s_root, char(s_root_path)), sct_cache);
+        cell_path = get_source_path_folders(s_root, char(s_root_path));
+        [sct_cls, sct_files] = scan_source_root(char(s_root_path), cell_path, sct_cache);
         [sct_cls.Origin] = deal(char(s_origin));
         [sct_cls.Root]   = deal(char(s_root_path));
+        fprintf("    %-14s %2d path folder(s)  %4d .m file(s)  %4d class(es)\n", "_GUILDA" + lower(s_origin), ...
+            numel(cell_path), numel(sct_files), sum([sct_cls.Classdef]))
+        cell_rel = cellfun(@(f) strrep(extractAfter(f, [s_root, filesep]), '\', '/'), cell_path, 'UniformOutput', false);
+        fprintf("      %s\n", strjoin(cell_rel, ", "))
         sct_scan.Classes = [sct_scan.Classes, sct_cls];
         sct_scan.Files   = [sct_scan.Files, sct_files];
     end
@@ -72,7 +80,11 @@ function sct_scan = find_doc_classes(option)
 
     % User
     if option.user
+        n_before = numel(sct_scan.Classes);
         sct_scan = add_user_classes(sct_scan, s_root, sct_cache);
+        fprintf("    %-14s %4d class(es) in folders of the MATLAB path outside GUILDA\n", "User", numel(sct_scan.Classes) - n_before)
+    else
+        fprintf("    %-14s not scanned (user classes are not published)\n", "User")
     end
 
     sct_scan.Classes = rmfield(sct_scan.Classes, {'Classdef', 'Supers'});
@@ -84,6 +96,7 @@ function sct_scan = find_doc_classes(option)
     [~, iv_order] = sort(lower({sct_scan.Classes.Name}));
     sct_scan.Classes = sct_scan.Classes(iv_order);
     sct_scan.Images = find_class_images(sct_scan.Classes);
+    fprintf("  Found %d classes to document, %d with an @Class/image.svg.\n", numel(sct_scan.Classes), numel(sct_scan.Images))
 end
 
 function sct_images = find_class_images(sct_classes)

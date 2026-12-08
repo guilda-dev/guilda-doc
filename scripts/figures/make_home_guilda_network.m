@@ -36,7 +36,7 @@ function net = make_home_guilda_network(opt)
         opt.Colors (1,1) double {mustBeInteger, mustBeInRange(opt.Colors, 2, 256)} = 128  % Colors of the GIF palette.
     end
     s_root = fileparts(fileparts(fileparts(mfilename("fullpath"))));   % scripts/figures -> scripts -> site root
-    addpath(s_root);
+    addpath(fullfile(s_root, "scripts"));   % setup_guilda
     setup_guilda();
     s_out = opt.OutDir;
     if s_out == ""
