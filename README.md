@@ -1,7 +1,7 @@
 # GUILDA Documentation
 
 Source of the GUILDA documentation site, <https://guilda-dev.github.io/guilda-doc/>:
-Home, About, Getting Started, Tutorial and the "Understanding power systems" pages (`lecture/`).
+Home, About, Getting Started and Tutorial (`index.html`).
 
 GUILDA itself is developed in [guilda-dev/guilda](https://github.com/guilda-dev/guilda).
 The class reference, the For Developer pages and the update log change with the code, so their
