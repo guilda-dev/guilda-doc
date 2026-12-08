@@ -1787,11 +1787,11 @@ img, video { height: auto; }
    Root pages (index.html, 404.html): neutral cards, and one colour per analysis.
    The chrome, headings, lists and cards stay ink and grey, with the brand blue for links and the
    active tab on every tab. Colour means one thing only: which analysis an item is about.
-   Each analysis has a colour from MATLAB's "gem" order (not --gem-1, which is close to --brand):
-     PF  潮流計算                  green    --an-pf
-     OPF 最適潮流計算              orange   --an-opf
+   Each analysis has a colour, hues spread around the wheel (sky blue, not the brand blue, for PF):
+     PF  潮流計算                  sky blue --an-pf
+     OPF 最適潮流計算              green    --an-opf
      CPF 連続潮流計算              yellow   --an-cpf
-     ODE 時間応答シミュレーション  magenta  --an-ode
+     ODE 時間応答シミュレーション  red      --an-ode
      LIN 近似線形化・線形解析      purple   --an-lin
    --an-x is the colour of a shape (a border, a dot); --an-x-ink a darker shade for text, at
    WCAG AA (4.5:1 or more) on white and on the tint; --an-x-tint a light background.
@@ -1800,11 +1800,11 @@ img, video { height: auto; }
    cue. Model building, controllers, figures and settings stay neutral. No dark theme here.
 ========================================= */
 :root {
-  --an-pf: #3BAA32;  --an-pf-ink: #287522;  --an-pf-tint: #EBF7EB;
-  --an-opf: #DD5400; --an-opf-ink: #A84000; --an-opf-tint: #FCEEE6;
+  --an-pf: #2FBEEF;  --an-pf-ink: #06637A;  --an-pf-tint: #EAF9FD;
+  --an-opf: #3BAA32; --an-opf-ink: #287522; --an-opf-tint: #EBF7EB;
   --an-cpf: #EDB120; --an-cpf-ink: #7A5A00; --an-cpf-tint: #FDF7E9;
-  --an-ode: #D1048B; --an-ode-ink: #A3036C; --an-ode-tint: #FAE6F3;
-  --an-lin: #8516D1; --an-lin-ink: #7412B8; --an-lin-tint: #F3E8FA;
+  --an-ode: #E5504D; --an-ode-ink: #B42323; --an-ode-tint: #FCEEED;
+  --an-lin: #A365DD; --an-lin-ink: #7A2FC0; --an-lin-tint: #F6F0FC;
 }
 .an-pf  { --an: var(--an-pf);  --an-ink: var(--an-pf-ink);  --an-tint: var(--an-pf-tint); }
 .an-opf { --an: var(--an-opf); --an-ink: var(--an-opf-ink); --an-tint: var(--an-opf-tint); }
