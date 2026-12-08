@@ -2,3 +2,4 @@
 	path = guilda
 	url = https://github.com/guilda-dev/guilda.git
 	shallow = true
+	branch = version4.0
