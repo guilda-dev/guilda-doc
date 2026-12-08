@@ -200,19 +200,8 @@
         /* About tab: layout and figures drawn with the page tokens */
         .ab-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 32px; align-items: center; margin: 18px 0 12px; }
         .ab-row > * { min-width: 0; }
-        .ab-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 16px 0; }
-        .ab-cards.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .ab-card { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
-        .ab-card h3 { margin: 4px 0 8px; font-size: 1rem; }
-        .ab-card p, .ab-card ol, .ab-card ul { margin: 0; font-size: 0.92rem; }
-        .ab-card ol, .ab-card ul { padding-left: 1.2em; }
-        .ab-card li + li { margin-top: 4px; }
-        .ab-glyph { display: block; width: 40px; height: 40px; }
-        .ab-glyph .g { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
-        .ab-glyph .gf { fill: var(--ink); }
         .ab-row pre { margin: 0; }
         .about-fig { margin: 0; }
-        .ab-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
         .about-fig.is-vision { max-width: 680px; margin: 18px auto 12px; }
         .about-fig .plat { fill: var(--brand-tint); stroke: var(--brand); stroke-width: 1.5; }
         .about-fig .blk { fill: var(--surface); stroke: var(--ink); stroke-width: 1.2; }
@@ -240,7 +229,7 @@
         .about-fig .sym { font-family: "Times New Roman", Times, serif; font-style: italic; font-size: 20px; }
         .about-fig figcaption { margin-top: 8px; color: var(--muted); font-size: 0.88rem; }
         @media (max-width: 760px) {
-          .ab-row, .ab-cards, .ab-cards.is-two { grid-template-columns: minmax(0, 1fr); }
+          .ab-row { grid-template-columns: minmax(0, 1fr); }
         }
         @media (max-width: 480px) {
               .about-fig text.nm { font-size: 17px; }
@@ -252,112 +241,27 @@
         }
       </style>
 
-      <svg class="ab-sprite" width="0" height="0" aria-hidden="true" focusable="false">
-        <symbol id="ab-ic-plant" viewBox="0 0 60 50"><rect x="10" y="3" width="8" height="20" style="fill:var(--surface);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round"/><rect x="24" y="9" width="8" height="14" style="fill:var(--surface);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round"/><rect x="2" y="22" width="56" height="26" style="fill:var(--brand-tint);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round"/><path d="M10 33 H18 M26 33 H34 M42 33 H50" style="fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round"/></symbol>
-        <symbol id="ab-ic-tower" viewBox="0 0 40 70"><path d="M20 2 L8 68 M20 2 L32 68 M3 14 H37 M7 27 H33 M12 40 L28 54 M28 40 L12 54" style="fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round"/></symbol>
-        <symbol id="ab-ic-factory" viewBox="0 0 60 44"><path d="M2 42 V18 L16 26 V18 L30 26 V18 L44 26 V5 H54 V42 Z" style="fill:var(--surface);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round"/><rect x="8" y="31" width="9" height="11" style="fill:var(--brand-tint);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round"/><path d="M24 34 H36" style="fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round"/></symbol>
-        <symbol id="ab-ic-house" viewBox="0 0 40 36"><path d="M3 17 L20 3 L37 17 V34 H3 Z" style="fill:var(--surface);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round"/><rect x="16" y="22" width="8" height="12" style="fill:var(--brand-tint);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round"/></symbol>
-        <symbol id="ab-ic-pvhouse" viewBox="0 0 40 36"><path d="M3 17 L20 3 L37 17 V34 H3 Z" style="fill:var(--surface);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round"/><path d="M8 14 L17 6.6 L21 10 L12 17.4 Z" style="fill:var(--brand);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round"/><rect x="24" y="22" width="8" height="12" style="fill:var(--brand-tint);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round"/></symbol>
-        <symbol id="ab-ic-wind" viewBox="0 0 40 60"><path d="M20 24 V58 M14 58 H26" style="fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round"/><path d="M20 22 L20 2 M20 22 L37 32 M20 22 L3 32" style="fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round"/><circle cx="20" cy="22" r="3.5" style="fill:var(--brand);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round"/></symbol>
-        <symbol id="ab-ic-buildings" viewBox="0 0 44 56"><rect x="3" y="16" width="18" height="38" style="fill:var(--surface);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round"/><rect x="22" y="3" width="18" height="51" style="fill:var(--brand-tint);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round"/><path d="M8 24 H16 M8 32 H16 M8 40 H16 M27 12 H35 M27 20 H35 M27 28 H35 M27 36 H35 M27 44 H35" style="fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round"/></symbol>
-      </svg>
-
       <h1><span lang="en">About GUILDA</span><span lang="ja">GUILDA について</span></h1>
       <p lang="en">GUILDA (Grid &amp; Utility Infrastructure Linkage Dynamics Analyzer) is a power-system simulator for MATLAB, made for students and researchers in systems and control. It is developed with the textbook <a href="https://lim.ishizaki-lab.jp/guilda#h.66rvn04iyvio" target="_blank">「電力系統のシステム制御工学」</a> (<em>Systems Control Engineering of Power Systems</em>, Corona Publishing, 2022), whose numerical examples are computed with GUILDA.</p>
       <p lang="ja">GUILDA（Grid &amp; Utility Infrastructure Linkage Dynamics Analyzer）は、システム制御を学ぶ学生や研究者のための、MATLAB で動く電力系統シミュレータです。教科書<a href="https://lim.ishizaki-lab.jp/guilda#h.66rvn04iyvio" target="_blank">「電力系統のシステム制御工学」</a>（コロナ社、2022 年）と一緒に開発しており、教科書の数値例は GUILDA で計算しています。</p>
-      <p lang="en">The whole grid is a set of differential-algebraic equations with named states and inputs, so control methods apply to it directly.</p>
-      <p lang="ja">系統全体を、状態と入力に名前の付いた微分代数方程式として扱うので、制御の手法をそのまま使えます。</p>
+      <p lang="en">GUILDA builds the whole grid as one set of differential-algebraic equations whose states, inputs and outputs have names. Power flow, optimal power flow, continuation power flow, time-domain simulation and linearization run on the same network model in the same calling form, and their results can be read by the names of the variables.</p>
+      <p lang="ja">系統全体を、状態・入力・出力に名前の付いた一つの微分代数方程式として組み立てます。潮流計算、最適潮流計算、連続潮流計算、時間応答シミュレーション、近似線形化を、同じ系統モデルに対して共通の書き方で実行でき、結果は変数の名前で取り出せます。</p>
 
       <h2 id="about-background"><span lang="en">Background</span><span lang="ja">開発の背景</span></h2>
-      <div class="ab-row">
-        <figure class="about-fig">
-          <svg viewBox="0 0 340 190" role="img" aria-labelledby="about-past-cap">
-            <defs>
-              <marker id="about-bg-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="hd" d="M0 1 L10 5 L0 9 Z"/></marker>
-            </defs>
-            <use href="#ab-ic-plant" x="0" y="48" width="100" height="72"/>
-            <use href="#ab-ic-tower" x="124" y="30" width="36" height="100"/>
-            <use href="#ab-ic-factory" x="205" y="8" width="110" height="70"/>
-            <use href="#ab-ic-house" x="205" y="117" width="38" height="34"/><use href="#ab-ic-house" x="246" y="117" width="38" height="34"/><use href="#ab-ic-house" x="288" y="117" width="38" height="34"/>
-            <path class="ln" d="M102 84 H120" marker-end="url(#about-bg-arr)"/>
-            <path class="ln" d="M164 64 L200 46" marker-end="url(#about-bg-arr)"/>
-            <path class="ln" d="M164 104 L200 128" marker-end="url(#about-bg-arr)"/>
-            <text class="mu" lang="en" x="50" y="140" text-anchor="middle">Thermal plant</text>
-            <text class="mu" lang="ja" x="50" y="140" text-anchor="middle">火力発電所</text>
-            <text class="mu" lang="en" x="142" y="148" text-anchor="middle">Transmission</text>
-            <text class="mu" lang="ja" x="142" y="148" text-anchor="middle">送電</text>
-            <text class="mu" lang="en" x="260" y="94" text-anchor="middle">Factories</text>
-            <text class="mu" lang="ja" x="260" y="94" text-anchor="middle">工場</text>
-            <text class="mu" lang="en" x="265" y="174" text-anchor="middle">Homes</text>
-            <text class="mu" lang="ja" x="265" y="174" text-anchor="middle">住宅</text>
-          </svg>
-          <figcaption id="about-past-cap"><span lang="en">Conventional grid. Power flows one way, from power plants to consumers.</span><span lang="ja">これまでの電力系統。電力は発電所から需要家へ一方向に流れます。</span></figcaption>
-        </figure>
-        <figure class="about-fig">
-          <svg viewBox="0 0 340 222" role="img" aria-labelledby="about-future-cap">
-            <text class="mu" lang="en" x="52" y="14" text-anchor="middle">Thermal plant</text>
-            <text class="mu" lang="ja" x="52" y="14" text-anchor="middle">火力発電所</text>
-            <text class="mu" lang="en" x="165" y="14" text-anchor="middle">Wind</text>
-            <text class="mu" lang="ja" x="165" y="14" text-anchor="middle">風力発電</text>
-            <text class="mu" lang="en" x="282" y="14" text-anchor="middle">Home with PV</text>
-            <text class="mu" lang="ja" x="282" y="14" text-anchor="middle">太陽光付き住宅</text>
-            <use href="#ab-ic-plant" x="17" y="26" width="70" height="50"/>
-            <use href="#ab-ic-wind" x="137" y="22" width="56" height="56"/>
-            <use href="#ab-ic-pvhouse" x="255" y="24" width="56" height="50"/>
-            <path class="bus" d="M10 108 H330"/>
-            <path class="ln" d="M52 80 V104" marker-end="url(#about-bg-arr)"/>
-            <path class="ln" d="M165 84 V104" marker-start="url(#about-bg-arr)" marker-end="url(#about-bg-arr)"/>
-            <path class="ln" d="M282 80 V104" marker-start="url(#about-bg-arr)" marker-end="url(#about-bg-arr)"/>
-            <path class="ln" d="M52 112 V134" marker-end="url(#about-bg-arr)"/>
-            <path class="ln" d="M160 112 V140" marker-end="url(#about-bg-arr)"/>
-            <path class="ln" d="M282 112 V130" marker-start="url(#about-bg-arr)" marker-end="url(#about-bg-arr)"/>
-            <use href="#ab-ic-buildings" x="27" y="138" width="50" height="57"/>
-            <use href="#ab-ic-house" x="112" y="150" width="30" height="27"/><use href="#ab-ic-house" x="145" y="150" width="30" height="27"/><use href="#ab-ic-house" x="178" y="150" width="30" height="27"/>
-            <rect class="grp" x="236" y="134" width="94" height="62" rx="6"/>
-            <use href="#ab-ic-house" x="246" y="150" width="34" height="30"/>
-            <use href="#ab-ic-house" x="288" y="150" width="34" height="30"/>
-            <text class="mu" lang="en" x="52" y="214" text-anchor="middle">Buildings</text>
-            <text class="mu" lang="ja" x="52" y="214" text-anchor="middle">ビル</text>
-            <text class="mu" lang="en" x="160" y="214" text-anchor="middle">Homes</text>
-            <text class="mu" lang="ja" x="160" y="214" text-anchor="middle">住宅</text>
-            <text class="mu" lang="en" x="283" y="214" text-anchor="middle">Microgrid</text>
-            <text class="mu" lang="ja" x="283" y="214" text-anchor="middle">マイクログリッド</text>
-          </svg>
-          <figcaption id="about-future-cap"><span lang="en">Future grid. Renewable plants and prosumers join, and power flows both ways.</span><span lang="ja">これからの電力系統。再生可能エネルギーの発電所やプロシューマが加わり、電力は双方向に流れます。</span></figcaption>
-        </figure>
-      </div>
-      <p lang="en">Wind and solar plants, homes with rooftop PV, batteries and microgrids now connect to the grid, and many of them are controllable. Keeping the supply stable with them is a control problem. Power engineering and control engineering, however, expect different things from a simulator.</p>
-      <p lang="ja">風力・太陽光発電所、太陽光パネル付きの住宅、蓄電池、マイクログリッドが系統につながり、その多くは制御できます。こうした系統で電力を安定に届けることは制御の問題です。ただし、電力工学と制御工学ではシミュレータに求めるものが違います。</p>
-      <div class="ab-cards is-two">
-        <div class="ab-card">
-          <h3><span lang="en">Power-system and power-electronics tools</span><span lang="ja">電力系統・パワーエレクトロニクスの解析ツール</span></h3>
-          <ul lang="en">
-            <li>Detailed models</li>
-            <li>Fast computation</li>
-            <li>Faithful reproduction of real events</li>
-            <li>One module per device</li>
-          </ul>
-          <ul lang="ja">
-            <li>精緻なモデル</li>
-            <li>高速な計算</li>
-            <li>現実の事象の忠実な再現</li>
-            <li>設備ごとのモジュール</li>
-          </ul>
-        </div>
-        <div class="ab-card is-accent">
-          <h3><span lang="en">Control engineering</span><span lang="ja">制御工学</span></h3>
-          <ul lang="en">
-            <li>Models with only the essential dynamics</li>
-            <li>Principles derived from the mathematical model</li>
-          </ul>
-          <ul lang="ja">
-            <li>本質的な動特性だけを残したモデル</li>
-            <li>数理モデルから導く原理原則</li>
-          </ul>
-        </div>
-      </div>
-      <p lang="en">A control researcher who turns to power systems therefore first spends a long time learning the power domain.</p>
-      <p lang="ja">そのため、制御の研究者が電力系統に取り組むと、まず電力分野の知識の習得に時間がかかります。</p>
+      <p lang="en">General-purpose power-system simulators are built from one module per device, and they compute detailed models fast. Rewriting part of a model or adding a new analysis method, however, often requires changes inside these modules, which can make them hard to extend.</p>
+      <p lang="ja">一般的な電力系統シミュレータは設備ごとのモジュールを組み合わせて作られており、精緻なモデルで高速に計算できます。一方で、モデルの一部を書き換えたり新しい解析手法を加えたりするには、モジュールの内部に手を入れる必要があり、拡張しにくいことがあります。</p>
+      <p lang="en">GUILDA is a simulator designed from the start around the analyses commonly done in theoretical studies of power systems. It provides the following.</p>
+      <p lang="ja">GUILDA は、電力系統の理論解析でよく行われる解析に合わせて、はじめから設計したシミュレータです。次のことができます。</p>
+      <ul lang="en">
+        <li>A model of a component, branch or controller is a MATLAB class. Registered by its Key, it can be added to a network or replace an existing model. Classes in folders outside GUILDA are used when the folders are listed in <code>Startup.ModelFolder</code>.</li>
+        <li>Power flow, optimal power flow, continuation power flow, time-domain simulation and linearization are methods of the same network model (<code>calculate_powerflow</code>, <code>calculate_optimal_powerflow</code>, <code>calculate_continuation_powerflow</code>, <code>simulate</code>, <code>get_sys</code>), and each returns its result as an object.</li>
+        <li>Intermediate quantities, such as the equilibrium, the matrices of the linearized model and the trajectories of a simulation, can be taken out with the names of their variables and used in your own analyses.</li>
+      </ul>
+      <ul lang="ja">
+        <li>機器・ブランチ・制御器のモデルは MATLAB のクラスです。Key で登録すると、系統に追加したり、既存のモデルと差し替えたりできます。GUILDA の外のフォルダにあるクラスも、そのフォルダを <code>Startup.ModelFolder</code> に指定すれば使えます。</li>
+        <li>潮流計算、最適潮流計算、連続潮流計算、時間応答シミュレーション、近似線形化は、同じ系統モデルのメソッド（<code>calculate_powerflow</code>、<code>calculate_optimal_powerflow</code>、<code>calculate_continuation_powerflow</code>、<code>simulate</code>、<code>get_sys</code>）で、それぞれ結果をオブジェクトとして返します。</li>
+        <li>平衡点、近似線形化したモデルの行列、時間応答の軌道などの途中の量を、変数の名前とともに取り出し、自分の解析に使えます。</li>
+      </ul>
 
       <h2 id="about-model"><span lang="en">Building a model</span><span lang="ja">モデルの構成</span></h2>
       <p lang="en">As in most power-system simulators, a model is built by connecting objects. Buses, branches, generators, loads and controllers are classes, and methods such as <code>add_bus</code>, <code>add_branch</code>, <code>add_component</code>, <code>add_local_controller</code> and <code>add_global_controller</code> add them to a <code>PowerNetwork</code>, so a model takes only a few lines. GUILDA derives the admittance matrix, the equations of the whole system and the operating point.</p>
@@ -962,22 +866,6 @@ net.a_Bus{9}.a_Component{1}.tab_parameter.powerflow.P = -0.6;
       <p lang="en">Each turn of the cycle is meant to leave reusable models and analyses, so that the knowledge does not depend on particular people. The name GUILDA comes from <em>guild</em>: researchers and engineers who learn from one another and build things together.</p>
       <p lang="ja">サイクルを回すたびに再利用できるモデルや解析が残り、知識が個人に依存しなくなることを目指しています。GUILDA の名前は、学び合いながら一緒にものを作る研究者や技術者の集まりを<em>ギルド</em>になぞらえたものです。</p>
 
-      <h2 id="about-compare"><span lang="en">Comparison with other tools</span><span lang="ja">他のツールとの比較</span></h2>
-      <div class="compare-scroll">
-        <table class="compare-table">
-          <thead>
-            <tr><th><span lang="en">Analysis</span><span lang="ja">解析の種類</span></th><th><span lang="en">Typical analysis package</span><span lang="ja">一般的な解析パッケージ</span></th><th>GUILDA</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><span lang="en">Power flow</span><span lang="ja">潮流計算</span></td><td><span class="mark-yes">✓</span></td><td><span class="mark-yes">✓</span></td></tr>
-            <tr><td><span lang="en">Small-signal stability via linearization</span><span lang="ja">近似線形化による小信号安定度</span></td><td><span class="mark-yes">✓</span></td><td><span class="mark-yes">✓</span></td></tr>
-            <tr><td><span lang="en">Time-domain (transient) response</span><span lang="ja">時間応答（過渡応答）</span></td><td><span class="mark-yes">✓</span></td><td><span class="mark-yes">✓</span></td></tr>
-            <tr><td><span lang="en">Interfaces for control engineering</span><span lang="ja">制御工学向けのインタフェース</span></td><td><span class="mark-part"><span lang="en">Limited</span><span lang="ja">限定的</span></span></td><td><span class="mark-core"><span lang="en">Core focus</span><span lang="ja">中心的な目標</span></span></td></tr>
-          </tbody>
-        </table>
-      </div>
-
-
     </div>
 
     <div id="tab-getting-started" class="tab-content">
@@ -1240,7 +1128,7 @@ res.plot_eigenvalue();</code></pre>
     }
 
     // Open the tab named by the fragment, or the tab that holds the element it names
-    // (#tab-about, #about-compare, #step1_buildnetwork_mlx, ...), and scroll to that element.
+    // (#tab-about, #about-background, #step1_buildnetwork_mlx, ...), and scroll to that element.
     function openFragment() {
       const id = decodeURIComponent(location.hash.replace(/^#/, ''));
       const target = id ? document.getElementById(id) : null;

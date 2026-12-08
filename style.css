@@ -312,15 +312,7 @@ body.home-layout main { max-width: 1000px; width: 100%; box-sizing: border-box; 
 .about-seci .about-seci-logo { position: absolute; left: 50%; top: 50%; width: 15%; height: auto; transform: translate(-50%, -50%) rotate(-8deg); border-radius: 14%; }
 .about-guild { margin: 0 0 8px; }
 
-.about-compare { padding: 44px 0 20px; border-top: 1px solid var(--line); }
-.compare-scroll { overflow-x: auto; }
-.compare-table { display: table; min-width: 480px; margin: 8px 0 10px; }
-.compare-table th:not(:first-child), .compare-table td:not(:first-child) { text-align: center; width: 24%; }
-.compare-table tr:hover { background: none; }
 .mark-yes { color: var(--ink); font-weight: 600; font-size: 1.05rem; }
-.mark-part { color: var(--muted); font-size: 0.88rem; }
-.mark-core { color: var(--ink); font-size: 0.88rem; font-weight: 600; }
-.compare-note { color: var(--muted); font-size: 0.88rem; max-width: 760px; }
 
 .about-reading { padding: 28px 0 0; border-top: 1px solid var(--line); }
 .about-reading h2 { font-size: 1.2rem; }
@@ -1777,7 +1769,7 @@ img, video { height: auto; }
   .tab-content { padding: 4px 16px 24px; }
   body.home-layout main { margin-top: 8px; }
   pre { padding: 10px 12px; font-size: 0.8rem; }
-  table:not(.req-table):not(.compare-table) { font-size: 0.85rem; }
+  table:not(.req-table) { font-size: 0.85rem; }
   th, td { padding: 8px 10px; }
   th { min-width: 0; }
   .home-intro { font-size: 1rem; margin-top: 18px; }
