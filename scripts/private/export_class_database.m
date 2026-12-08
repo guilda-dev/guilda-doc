@@ -102,7 +102,7 @@ function sct_summary = export_class_database(sct_scan, option)
         option.full   (1,1) logical = false  % Ignore database/manifest.json and export every class.
     end
     arguments (Output)
-        sct_summary (1,1) struct  % Export summary (ClassCount, ExportedCount, WarningCount, ErrorCount).
+        sct_summary (1,1) struct  % Export summary (ClassCount, ExportedCount, WarningCount, ErrorCount, Images).
     end
     sct_classes = sct_scan.Classes;
     cell_names  = {sct_classes.Name};
@@ -112,8 +112,6 @@ function sct_summary = export_class_database(sct_scan, option)
     s_db_path      = fullfile(s_GUILDApath, '_GUILDAdoc', 'database');
     s_manifest     = fullfile(s_db_path, 'manifest.json');
 
-    disp(" ")
-    disp(" === Update Documentation Database === ")
 
     sct_old  = read_manifest(s_manifest);
     bln_full = option.full || option.strict || isempty(sct_old) || ~strcmp(sct_old.exporter, sct_scan.Tool);
@@ -164,12 +162,16 @@ function sct_summary = export_class_database(sct_scan, option)
         end
     end
 
+    fprintf("\n  -- Export: one data file per class --\n")
+    fprintf("  Reads each class with meta.class and the comments of its source files; writes\n")
+    fprintf("  _GUILDAdoc/database/<GUILDAsystem|GUILDAobject>/<Class>.js in the GUILDA folder.\n")
     if bln_full
-        fprintf("  Exporting all %d classes to '_GUILDAdoc/database' ...\n", n_class)
+        fprintf("  Exporting all %d classes.\n", n_class)
     else
-        fprintf("  Exporting %d of %d classes to '_GUILDAdoc/database' (changed and their descendants) ...\n", ...
+        fprintf("  Exporting %d of %d classes (changed and their descendants; the others from manifest.json).\n", ...
             sum(bln_export), n_class)
     end
+    fprintf("  props/methods: own/total; examples: class+methods; doc: class summary; image: @Class/image.svg\n")
 
     sct_ctx = struct();
     sct_ctx.root      = s_GUILDApath;
@@ -182,8 +184,12 @@ function sct_summary = export_class_database(sct_scan, option)
     sct_ctx.guilda    = containers.Map('KeyType', 'char', 'ValueType', 'logical');
     sct_ctx.strict    = option.strict;
 
-    r_indent = max([strlength(string(cell_names(bln_export))), 0]) + 2;
     iv_export = find(bln_export);
+    cell_src = cellfun(@(f) relative_path(f, struct('root', s_GUILDApath)), {sct_classes.File}, 'UniformOutput', false);
+    r_name = max([cellfun(@length, cell_names(iv_export)), 0]);
+    r_src  = max([cellfun(@length, cell_src(iv_export)), 0]);
+    r_num  = length(num2str(numel(iv_export)));
+    cell_image_classes = {sct_scan.Images.Class};
     cell_entries = cell(1, n_class);
     for i_class = 1:n_class
         if ~bln_export(i_class)
@@ -193,11 +199,9 @@ function sct_summary = export_class_database(sct_scan, option)
     for k = 1:numel(iv_export)
         i_class = iv_export(k);
         s_class_char = cell_names{i_class};
-        s_indent = repmat(' ', 1, r_indent - length(s_class_char));
-
-        fprintf("  export(%.3d/%d): %s%s ... ", k, numel(iv_export), s_class_char, s_indent)
+        s_head = sprintf("  [%*d/%d] %-*s  %-*s", r_num, k, numel(iv_export), r_name, s_class_char, r_src, cell_src{i_class});
         try
-            [sct_info_i, sct_validation_i, sct_coverage_i] = export_class_doc(s_class_char, sct_ctx);
+            [sct_info_i, sct_validation_i, sct_coverage_i, sct_stats_i] = export_class_doc(s_class_char, sct_ctx);
             cell_entries{i_class} = struct( ...
                 'Name',       s_class_char, ...
                 'Origin',     sct_classes(i_class).Origin, ...
@@ -208,25 +212,22 @@ function sct_summary = export_class_database(sct_scan, option)
                 'Info',       sct_info_i, ...
                 'Validation', sct_validation_i, ...
                 'Coverage',   sct_coverage_i);
-            n_warning_i = numel(sct_validation_i.Warnings);
-            n_error_i   = numel(sct_validation_i.Errors);
-            if n_warning_i == 0 && n_error_i == 0
-                disp("ok")
+            fprintf("%s  props %3d/%-3d  methods %3d/%-3d  events %d  examples %d+%-2d  doc %-3s  image %-3s  citations %-3s  -> _GUILDAdoc/database/%s\n", ...
+                s_head, sct_stats_i.Properties, sct_stats_i.Methods, sct_stats_i.Events, sct_stats_i.Examples, ...
+                yes_no(sct_info_i.Documented), yes_no(any(strcmp(cell_image_classes, s_class_char))), ...
+                yes_no(sct_stats_i.Citations), cell_entries{i_class}.Js)
+            if option.strict
+                cellfun(@(msg) fprintf("      warning: %s\n", msg), sct_validation_i.Warnings);
             else
-                fprintf("ok (%d warning(s), %d error(s))\n", n_warning_i, n_error_i)
-                if option.strict
-                    cellfun(@(msg) fprintf("    warning: %s\n", msg), sct_validation_i.Warnings);
-                else
-                    % Removed tag names are shown even without "strict".
-                    cellfun(@(msg) fprintf("    warning: %s\n", msg), ...
-                        sct_validation_i.Warnings(contains(sct_validation_i.Warnings, 'is no longer supported')));
-                end
-                cellfun(@(msg) fprintf("    error: %s\n", msg), sct_validation_i.Errors);
+                % Removed tag names are shown even without "strict".
+                cellfun(@(msg) fprintf("      warning: %s\n", msg), ...
+                    sct_validation_i.Warnings(contains(sct_validation_i.Warnings, 'is no longer supported')));
             end
+            cellfun(@(msg) fprintf("      error: %s\n", msg), sct_validation_i.Errors);
         catch ME
             % A failed class is left out of the manifest, so the next run
             % tries it again.
-            disp("failed")
+            fprintf("%s  failed\n", s_head)
             s_report = getReport(ME, 'extended', 'hyperlinks', 'off');
             fprintf("%s\n", s_report)
             cell_entries{i_class} = struct( ...
@@ -240,7 +241,9 @@ function sct_summary = export_class_database(sct_scan, option)
     cell_class_info = cellfun(@(e) e.Info, cell_entries(bln_ok), 'UniformOutput', false);
     cell_class_info = add_subclasses(cell_class_info);
     cell_class_info = cellfun(@normalize_references, cell_class_info, 'UniformOutput', false);
-    cell_class_info = sync_images(cell_class_info, sct_scan, s_db_path);
+    fprintf("\n  -- Images --\n")
+    [cell_class_info, n_image] = sync_images(cell_class_info, sct_scan, s_db_path);
+    fprintf("  Copied %d @Class/image.svg -> _GUILDAdoc/database/images/<Class>.svg\n", n_image)
     if isempty(cell_class_info)
         show_msg("warning", "GUILDA:export_class_database:NoClassExported");
     end
@@ -272,12 +275,12 @@ function sct_summary = export_class_database(sct_scan, option)
     sct_database.validation.warningCount = sum(cellfun(@(v) numel(v.Warnings), cell_validation));
     sct_database.validation.errorCount   = sum(cellfun(@(v) numel(v.Errors), cell_validation));
     sct_database.validation.classes      = cell_validation;
-    fprintf("  Writing list_Classes.js ... ")
+    fprintf("\n  -- Index files --\n")
     t_start = tic;
     s_json         = jsonencode(sct_database, 'PrettyPrint', true);
     s_js_content   = sprintf('window.GUILDA_DOC_INDEX = %s;\n', s_json);
     write_text_file(s_file_name, s_js_content);
-    fprintf("done (%.1f s)\n", toc(t_start))
+    fprintf("  Wrote _GUILDAdoc/database/list_Classes.js   %d classes, folder tree  (%.1f s)\n", numel(cell_class_info), toc(t_start))
 
     sct_manifest = struct( ...
         'name',     'GUILDA documentation manifest', ...
@@ -286,20 +289,20 @@ function sct_summary = export_class_database(sct_scan, option)
         'files',    rmfield(sct_scan.Files, 'Changed'), ...
         'images',   image_state(sct_scan), ...
         'classes',  {cell_entries(bln_ok)});
-    fprintf("  Writing manifest.json ... ")
     t_start = tic;
     write_text_file(s_manifest, jsonencode(sct_manifest));
-    fprintf("done (%.1f s)\n", toc(t_start))
+    fprintf("  Wrote _GUILDAdoc/database/manifest.json     export state for the next run, local (%.1f s)\n", toc(t_start))
     write_call_graph(sct_scan, fullfile(s_db_path, 'list_CallGraph.js'));
 
     sct_summary = struct( ...
         'ClassCount',    numel(cell_class_info), ...
         'ExportedCount', numel(iv_export), ...
         'WarningCount',  sct_database.validation.warningCount, ...
-        'ErrorCount',    sct_database.validation.errorCount ...
+        'ErrorCount',    sct_database.validation.errorCount, ...
+        'Images',        n_image ...
     );
-    fprintf("  %d classes, %d warning(s), %d error(s). Documented: classes %d/%d, public methods %d/%d, public properties %d/%d.\n", ...
-        sct_summary.ClassCount, sct_summary.WarningCount, sct_summary.ErrorCount, ...
+    fprintf("\n  Exported %d classes. Documented: classes %d/%d, public methods %d/%d, public properties %d/%d.\n", ...
+        sct_summary.ClassCount, ...
         sct_coverage.Classes(1), sct_coverage.Classes(2), ...
         sct_coverage.Methods(1), sct_coverage.Methods(2), ...
         sct_coverage.Properties(1), sct_coverage.Properties(2));
@@ -314,11 +317,12 @@ function write_call_graph(sct_scan, s_file_name)
     if isfile(s_file_name)
         delete(s_file_name);
     end
+    fprintf("\n  -- Call graph: members each System method uses --\n")
     try
         sct_graph = collect_call_graph(sct_scan);
         s_json = jsonencode(encode_call_graph(sct_graph));
         write_text_file(s_file_name, sprintf('window.GUILDA_DOC_CALLGRAPH = %s;\n', s_json));
-        fprintf("  Call graph: %d edges between %d members.\n", numel(sct_graph.Edges), numel(sct_graph.Nodes));
+        fprintf("  Wrote _GUILDAdoc/database/list_CallGraph.js   %d edges between %d members\n", numel(sct_graph.Edges), numel(sct_graph.Nodes));
     catch ME
         show_msg("warning", "GUILDA:export_class_database:CallGraphFailed", ME.message);
     end
@@ -471,7 +475,7 @@ function sct_info = normalize_references(sct_info)
     end
 end
 
-function cell_class_info = sync_images(cell_class_info, sct_scan, s_db_path)
+function [cell_class_info, n_copied] = sync_images(cell_class_info, sct_scan, s_db_path)
     % Copy each @Class/image.svg to database/images/<Class>.svg (User
     % classes: database/User/images/, never published), remove the copies
     % of images that are gone, and set Image on every class.
@@ -512,6 +516,7 @@ function cell_class_info = sync_images(cell_class_info, sct_scan, s_db_path)
             end
         end
     end
+    n_copied = numel(cell_keep);
     for i_class = 1:numel(cell_class_info)
         s_name = cell_class_info{i_class}.Name;
         if isKey(map_image, s_name)
@@ -631,7 +636,7 @@ end
 
 
 
-function [sct_info, sct_validation, sct_coverage] = export_class_doc(s_class_name, sct_ctx)
+function [sct_info, sct_validation, sct_coverage, sct_stats] = export_class_doc(s_class_name, sct_ctx)
     % Combine MATLAB reflection (meta.class) with the comments in the
     % source files and write one JavaScript file for the class.
     meta_class = get_meta_class(s_class_name, sct_ctx);
@@ -667,6 +672,15 @@ function [sct_info, sct_validation, sct_coverage] = export_class_doc(s_class_nam
     sct_doc_data.validation = struct('Warnings', {cell_warnings}, 'Errors', {cell_errors});
     sct_validation = struct('ClassName', s_class_name, 'Warnings', {cell_warnings}, 'Errors', {cell_errors});
     sct_coverage = struct('Classes', [double(sct_info.Documented), 1], 'Properties', rv_prop_cov, 'Methods', rv_method_cov);
+    % What was extracted, for the log: [own total] members, examples of the class and of its own methods.
+    bln_own_method = cellfun(@(m) strcmp(m.Defining, s_class_name), cell_methods);
+    n_method_examples = sum(cellfun(@(m) isfield(m, 'Examples') && ~isempty(strtrim(m.Examples)), cell_methods(bln_own_method)));
+    sct_stats = struct( ...
+        'Properties', [sct_info.PropertyCount.Own, sct_info.PropertyCount.Total], ...
+        'Methods',    [sct_info.MethodCount.Own, sct_info.MethodCount.Total], ...
+        'Events',     numel(sct_doc_data.events), ...
+        'Examples',   [double(isfield(sct_info, 'Examples') && ~isempty(strtrim(sct_info.Examples))), n_method_examples], ...
+        'Citations',  isfield(sct_info, 'Citations') && ~isempty(strtrim(sct_info.Citations)));
 
     % Output JS file
     s_js = get_js_path(struct('Name', s_class_name, 'Origin', sct_ctx.origins(s_class_name)));
@@ -2132,4 +2146,19 @@ end
 function bln_public = is_public_access(s_access)
     s_access   = lower(strtrim(char(string(s_access))));
     bln_public = strcmp(s_access, 'public') || isempty(s_access);
+end
+
+
+function s_word = yes_no(bln)
+    % "yes" or "no" for the columns of the export log.
+    arguments (Input)
+        bln (1,1) logical  % Value to show.
+    end
+    arguments (Output)
+        s_word (1,1) string  % "yes" or "no".
+    end
+    s_word = "no";
+    if bln
+        s_word = "yes";
+    end
 end
