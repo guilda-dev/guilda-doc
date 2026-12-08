@@ -1780,3 +1780,171 @@ img, video { height: auto; }
   .handson-copy { padding: 0 8px; }
   hr.line-divider, .tutorial-divider { margin: 28px 0; }
 }
+
+/* =========================================
+   Colour layer of the root pages (index.html, 404.html): the MATLAB "gem" colours as accents.
+   Each tab has its own accent (--tab-acc: Home blue, About purple, Getting Started green,
+   Tutorial orange) for its tab button, heading bars and list markers; repeated items (analyses,
+   quick examples, Steps, courses) cycle through the palette. --acc is the colour of a shape
+   (bars, borders, tints); --acc-ink a darker shade of it that keeps text and white-on-colour
+   badges at WCAG AA (4.5:1 or more on white and on the tints). No dark theme on these pages.
+========================================= */
+:root {
+  --c-blue: #1171BE;   --c-blue-ink: #0E5E9E;
+  --c-orange: #DD5400; --c-orange-ink: #A84000;
+  --c-yellow: #EDB120; --c-yellow-ink: #7A5A00;
+  --c-green: #3BAA32;  --c-green-ink: #287522;
+  --c-purple: #8516D1; --c-purple-ink: #8516D1;
+  --c-cyan: #2FBEEF;   --c-cyan-ink: #0A7499;
+  --c-stripe: linear-gradient(90deg, var(--c-blue) 0 20%, var(--c-cyan) 20% 40%, var(--c-green) 40% 60%, var(--c-yellow) 60% 80%, var(--c-orange) 80% 100%);
+}
+.home-layout { --acc: var(--c-blue); --acc-ink: var(--c-blue-ink); --tab-acc: var(--c-blue); --tab-acc-ink: var(--c-blue-ink); }
+#tab-home { --acc: var(--c-blue); --acc-ink: var(--c-blue-ink); }
+#tab-home { --tab-acc: var(--c-blue); --tab-acc-ink: var(--c-blue-ink); }
+#tab-about { --tab-acc: var(--c-purple); --tab-acc-ink: var(--c-purple-ink); --acc: var(--c-purple); --acc-ink: var(--c-purple-ink); }
+#tab-getting-started { --tab-acc: var(--c-green); --tab-acc-ink: var(--c-green-ink); --acc: var(--c-green); --acc-ink: var(--c-green-ink); }
+#tab-tutorial { --tab-acc: var(--c-orange); --tab-acc-ink: var(--c-orange-ink); --acc: var(--c-orange); --acc-ink: var(--c-orange-ink); }
+
+/* Header: a thin five-colour stripe on top; each tab button lights up in the accent of its tab */
+body.home-layout > header { border-top: 0; }
+body.home-layout > header::before { content: ""; display: block; height: 4px; background: var(--c-stripe); }
+.tabs > .tab-button:nth-child(1) { --acc: var(--c-blue); --acc-ink: var(--c-blue-ink); }
+.tabs > .tab-button:nth-child(2) { --acc: var(--c-purple); --acc-ink: var(--c-purple-ink); }
+.tabs > .tab-button:nth-child(3) { --acc: var(--c-green); --acc-ink: var(--c-green-ink); }
+.tabs > .tab-button:nth-child(4) { --acc: var(--c-orange); --acc-ink: var(--c-orange-ink); }
+.tabs > .tab-button:nth-child(5) { --acc: var(--c-cyan); --acc-ink: var(--c-cyan-ink); }
+.tabs > .tab-button:nth-child(6) { --acc: var(--c-yellow); --acc-ink: var(--c-yellow-ink); }
+.tabs > .tab-button { border-radius: 8px 8px 0 0; transition: color 0.15s, border-color 0.15s, background-color 0.15s; }
+.tabs > .tab-button .tab-icon { color: var(--acc); }
+.tabs > .tab-button:hover { color: var(--acc-ink); border-bottom-color: color-mix(in srgb, var(--acc) 45%, transparent); background-color: color-mix(in srgb, var(--acc) 6%, transparent); }
+.tabs > .tab-button.active { color: var(--acc-ink); border-bottom-color: var(--acc); background-color: color-mix(in srgb, var(--acc) 10%, transparent); }
+.tabs > .tab-button.active .tab-icon { color: var(--acc-ink); }
+.tabs > .tab-button:focus-visible { outline-color: var(--acc-ink); }
+
+/* Home hero: a light blue band with soft colour spots and the five-colour stripe at its foot */
+.hero {
+  position: relative; overflow: hidden; margin-top: 4px; padding: 28px clamp(18px, 4vw, 40px) 34px; border: 0; border-radius: 16px;
+  background:
+    radial-gradient(circle at 88% 18%, color-mix(in srgb, var(--c-cyan) 22%, transparent) 0, transparent 34%),
+    radial-gradient(circle at 70% 110%, color-mix(in srgb, var(--c-yellow) 20%, transparent) 0, transparent 32%),
+    linear-gradient(120deg, color-mix(in srgb, var(--c-blue) 9%, #FFFFFF) 0%, color-mix(in srgb, var(--c-purple) 5%, #FFFFFF) 100%);
+}
+.hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--c-stripe); }
+.hero-subtitle { color: var(--ink-2); }
+
+/* Section headings: h1 with a short two-colour bar below, h2 with an accent bar in front, a plain h3 with a small square */
+.tab-content > h1::after { content: ""; display: block; width: 72px; height: 5px; margin-top: 12px; border-radius: 3px; background: linear-gradient(90deg, var(--tab-acc) 0 60%, var(--c-yellow) 60% 100%); }
+.tab-content > h2, .tab-content > section > h2 { display: flex; align-items: center; gap: 12px; margin-top: 48px; }
+.tab-content > h2::before, .tab-content > section > h2::before { content: ""; flex: none; align-self: stretch; width: 6px; min-height: 1.15em; border-radius: 3px; background: linear-gradient(180deg, var(--tab-acc), color-mix(in srgb, var(--tab-acc) 45%, #FFFFFF)); }
+.tab-content > h3 { display: flex; align-items: center; gap: 10px; margin-top: 28px; }
+.tab-content > h3::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--tab-acc); transform: rotate(45deg); }
+/* The lead paragraph under a page title reads a little larger */
+.tab-content > h1 + p, .tab-content > h1 + p + p[lang="ja"] { font-size: 1.05rem; color: var(--ink); }
+/* Lists in the prose: coloured bullets */
+.tab-content ul:not([class]) > li::marker, .tab-content section ul:not([class]) > li::marker { color: var(--tab-acc); }
+/* Dividers: a rule that fades out from the accent */
+hr.line-divider, .tutorial-divider { height: 3px; border: 0; border-radius: 2px; background: linear-gradient(90deg, var(--tab-acc), color-mix(in srgb, var(--tab-acc) 25%, transparent) 40%, transparent); }
+
+/* Code: a coloured left edge in the accent of where it stands */
+body.home-layout pre { border-left: 3px solid var(--acc); }
+.about-cite { background: color-mix(in srgb, var(--acc) 5%, #FFFFFF); }
+
+/* Buttons: the primary one carries a soft blue shadow */
+.btn { border-radius: 8px; }
+.btn-primary { box-shadow: 0 2px 8px color-mix(in srgb, var(--brand) 28%, transparent); }
+
+/* Supported Analyses: one card per analysis, its pictogram on a tinted chip in its own colour */
+.analysis-list { display: grid; gap: 10px; border-top: 0; }
+.analysis-item { grid-template-columns: 48px minmax(0, 1fr); gap: 18px; padding: 14px 18px 14px 14px; border: 1px solid var(--line); border-left: 4px solid var(--acc); border-radius: 10px; background: var(--surface); }
+.analysis-item:nth-child(6n+1) { --acc: var(--c-blue); --acc-ink: var(--c-blue-ink); }
+.analysis-item:nth-child(6n+2) { --acc: var(--c-orange); --acc-ink: var(--c-orange-ink); }
+.analysis-item:nth-child(6n+3) { --acc: var(--c-purple); --acc-ink: var(--c-purple-ink); }
+.analysis-item:nth-child(6n+4) { --acc: var(--c-green); --acc-ink: var(--c-green-ink); }
+.analysis-item:nth-child(6n+5) { --acc: var(--c-cyan); --acc-ink: var(--c-cyan-ink); }
+.analysis-item:nth-child(6n+6) { --acc: var(--c-yellow); --acc-ink: var(--c-yellow-ink); }
+.analysis-icon { box-sizing: border-box; width: 48px; height: 48px; margin-top: 0; padding: 7px; border-radius: 12px; background: color-mix(in srgb, var(--acc) 13%, #FFFFFF); }
+.analysis-icon .ai-brand { stroke: var(--acc-ink); }
+.analysis-icon .ai-brand-dot { fill: var(--acc-ink); }
+.analysis-body h3 { color: var(--acc-ink); font-size: 1.02rem; }
+@media (max-width: 560px) {
+  .analysis-item { grid-template-columns: 40px minmax(0, 1fr); gap: 4px 12px; padding: 12px 12px 12px 10px; }
+  .analysis-icon { width: 40px; height: 40px; padding: 5px; border-radius: 10px; }
+}
+
+/* Getting Started: the requirements table in green tints, a green tick */
+.req-scroll { border-radius: 10px; border-color: color-mix(in srgb, var(--c-green) 30%, var(--line)); }
+.req-table thead th, .req-table thead th:first-child { background: color-mix(in srgb, var(--c-green) 12%, #FFFFFF); }
+.req-table .req-cat > th, .req-table .req-cat > td { background: color-mix(in srgb, var(--c-green) 5%, #FFFFFF); }
+.req-table .req-opt:hover > th, .req-table .req-opt:hover > td { background: color-mix(in srgb, var(--c-green) 9%, #FFFFFF); }
+.mark-yes { color: var(--c-green-ink); }
+.btn-github { border-radius: 6px; }
+.gs-demo img, .gs-settings-img { border-radius: 10px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08); }
+
+/* About: the carousels carry the accent on their top edge */
+.vc { border-top: 4px solid var(--tab-acc); border-radius: 12px; background: color-mix(in srgb, var(--tab-acc) 4%, var(--surface-subtle)); }
+.vc-dot[aria-current="true"]::before { background: var(--tab-acc); }
+.vc-prev, .vc-next { border-radius: 8px; color: var(--tab-acc-ink); }
+
+/* Tutorial: section links as coloured pills */
+.tutorial-toc { gap: 8px; padding-bottom: 16px; border-bottom: 0; }
+main .tutorial-toc a { --acc: var(--c-blue); --acc-ink: var(--c-blue-ink); padding: 4px 14px; border: 1px solid color-mix(in srgb, var(--acc) 35%, #FFFFFF); border-radius: 999px; background: color-mix(in srgb, var(--acc) 8%, #FFFFFF); color: var(--acc-ink); font-weight: 600; text-decoration: none; transition: background-color 0.15s, border-color 0.15s; }
+main .tutorial-toc a:nth-child(5n+2) { --acc: var(--c-orange); --acc-ink: var(--c-orange-ink); }
+main .tutorial-toc a:nth-child(5n+3) { --acc: var(--c-green); --acc-ink: var(--c-green-ink); }
+main .tutorial-toc a:nth-child(5n+4) { --acc: var(--c-purple); --acc-ink: var(--c-purple-ink); }
+main .tutorial-toc a:nth-child(5n+5) { --acc: var(--c-cyan); --acc-ink: var(--c-cyan-ink); }
+main .tutorial-toc a:hover, main .tutorial-toc a:focus-visible { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 16%, #FFFFFF); color: var(--acc-ink); animation: none; }
+
+/* Tutorial: each quick example a tinted card in its own colour */
+.quick-example { box-sizing: border-box; padding: 18px 22px 20px; margin: 0 0 20px; border: 1px solid color-mix(in srgb, var(--acc) 25%, var(--line)); border-top: 5px solid var(--acc); border-radius: 12px; background: color-mix(in srgb, var(--acc) 4%, #FFFFFF); }
+#tab-tutorial > .quick-example:nth-of-type(5n+1) { --acc: var(--c-blue); --acc-ink: var(--c-blue-ink); }
+#tab-tutorial > .quick-example:nth-of-type(5n+2) { --acc: var(--c-orange); --acc-ink: var(--c-orange-ink); }
+#tab-tutorial > .quick-example:nth-of-type(5n+3) { --acc: var(--c-green); --acc-ink: var(--c-green-ink); }
+#tab-tutorial > .quick-example:nth-of-type(5n+4) { --acc: var(--c-purple); --acc-ink: var(--c-purple-ink); }
+#tab-tutorial > .quick-example:nth-of-type(5n+5) { --acc: var(--c-cyan); --acc-ink: var(--c-cyan-ink); }
+.quick-example h3 { color: var(--acc-ink); font-size: 1.15rem; }
+.quick-example pre { background: #FFFFFF; }
+.quick-example-figure img { border-radius: 8px; }
+@media (max-width: 560px) { .quick-example { padding: 14px 14px 16px; } }
+
+/* Tutorial: Step numbers as colour badges; Step 0 and the course cards tinted */
+.handson-list { border-top: 0; }
+.handson-index, .handson-row { --acc: var(--c-blue); --acc-ink: var(--c-blue-ink); }
+.handson-row:nth-child(6n+2) { --acc: var(--c-orange); --acc-ink: var(--c-orange-ink); }
+.handson-row:nth-child(6n+3) { --acc: var(--c-green); --acc-ink: var(--c-green-ink); }
+.handson-row:nth-child(6n+4) { --acc: var(--c-purple); --acc-ink: var(--c-purple-ink); }
+.handson-row:nth-child(6n+5) { --acc: var(--c-cyan); --acc-ink: var(--c-cyan-ink); }
+.handson-row:nth-child(6n+6) { --acc: var(--c-yellow); --acc-ink: var(--c-yellow-ink); }
+.handson-index .tutorial-step, .handson-row > .tutorial-step {
+  display: inline-grid; place-items: center; box-sizing: border-box; width: 30px; min-width: 30px; height: 30px; border-radius: 50%;
+  background: var(--acc-ink); color: #FFFFFF; font-family: var(--font-sans); font-size: 0.82rem; font-weight: 700; line-height: 1;
+}
+.handson-row { grid-template-columns: 30px minmax(0, 1fr) minmax(19em, 29em); padding: 10px 8px; border-radius: 10px; transition: background-color 0.15s; }
+.handson-row:hover { background: color-mix(in srgb, var(--acc) 6%, #FFFFFF); }
+.handson-part { color: var(--acc-ink); font-weight: 700; }
+.handson-index { border: 1px solid color-mix(in srgb, var(--acc) 25%, var(--line)); border-top: 5px solid var(--acc); border-radius: 12px; background: color-mix(in srgb, var(--acc) 4%, #FFFFFF); }
+.handson-media { border-radius: 8px; }
+.handson-copy { border-radius: 6px; }
+.handson-copy:hover { border-color: var(--acc-ink); color: var(--acc-ink); }
+.handson-course { --acc: var(--c-orange); --acc-ink: var(--c-orange-ink); border: 1px solid color-mix(in srgb, var(--acc) 25%, var(--line)); border-top: 5px solid var(--acc); border-radius: 12px; background: color-mix(in srgb, var(--acc) 4%, #FFFFFF); }
+.handson-course:nth-child(even) { --acc: var(--c-green); --acc-ink: var(--c-green-ink); }
+.handson-course > .tutorial-title { color: var(--acc-ink); font-size: 1.08rem; }
+.handson-stages { border-top-color: color-mix(in srgb, var(--acc) 25%, var(--line)); }
+.handson-stages li { grid-template-columns: 24px minmax(0, 1fr) auto; }
+.handson-stages .tutorial-step { display: inline-grid; place-items: center; width: 22px; min-width: 22px; height: 22px; border-radius: 50%; background: color-mix(in srgb, var(--acc) 15%, #FFFFFF); color: var(--acc-ink); font-family: var(--font-sans); font-size: 0.76rem; font-weight: 700; line-height: 1; align-self: start; margin-top: 1px; }
+@media (max-width: 760px) {
+  .handson-row { grid-template-columns: 30px minmax(0, 1fr); }
+}
+/* Reference material: rows with an accent edge */
+.tutorial-ref-list { border-top: 0; display: grid; gap: 8px; }
+.tutorial-ref-list li { padding: 10px 14px; border: 1px solid var(--line); border-left: 4px solid var(--c-cyan); border-radius: 10px; }
+.tutorial-ref-title { color: var(--c-cyan-ink); }
+
+/* Hover lift on the cards, only where motion is welcome */
+@media (prefers-reduced-motion: no-preference) {
+  .analysis-item, .quick-example, .handson-course, .handson-index, .tutorial-ref-list li { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+  .analysis-item:hover, .quick-example:hover, .handson-course:hover, .handson-index:hover, .tutorial-ref-list li:hover {
+    transform: translateY(-2px); box-shadow: 0 6px 18px color-mix(in srgb, var(--acc) 16%, transparent);
+  }
+  .btn-primary { transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, transform 0.15s ease; }
+  .btn-primary:hover { transform: translateY(-1px); }
+}
