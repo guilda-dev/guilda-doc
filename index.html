@@ -15,9 +15,9 @@
     .about-section.index-stacked .about-figure { max-width: 720px; }
     .about-cite { font-size: 0.85rem; white-space: pre-wrap; }
     /* Tutorial tab, quick examples: the text and code beside the figure they draw; stacked on narrow screens */
-    .quick-example { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; align-items: start; margin: 0 0 28px; scroll-margin-top: 104px; }
+    .quick-example { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 28px; align-items: start; margin: 0 0 28px; scroll-margin-top: 104px; }
     .quick-example h3 { margin-top: 8px; }
-    .quick-example pre { margin-bottom: 8px; }
+    .quick-example pre { margin-bottom: 8px; font-size: 0.84rem; }
     .quick-example-class { margin: 0; color: var(--muted); font-size: 0.9rem; }
     .quick-example-figure { margin: 8px 0 0; }
     .quick-example-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
@@ -1093,8 +1093,8 @@ net.a_Bus{9}.a_Component{1}.tab_parameter.powerflow.P = -0.6;
       </nav>
 
       <h1 id="quick-examples"><span lang="en">Quick Examples</span><span lang="ja">解析の例</span></h1>
-      <p lang="en">Each analysis in a few lines: load a bundled network (here the IEEE 14-bus system), run the analysis, and call a method of its result to draw it. The figure beside each code is the one it draws. The code assumes GUILDA has been started as in <a href="#tab-getting-started" onclick="openTab('tab-getting-started'); return false;">Getting Started</a>; the class of each result lists its other methods in the Reference.</p>
-      <p lang="ja">解析ごとに数行で試せる例です。同梱の系統モデル（ここでは IEEE 14 母線系統）を読み込み、解析を実行し、結果のメソッドを呼んで図を描きます。各コードの横の図は、そのコードで描いたものです。コードは、<a href="#tab-getting-started" onclick="openTab('tab-getting-started'); return false;">はじめに</a>のとおりに GUILDA を起動してあるものとします。結果のクラスのリファレンスに、ほかのメソッドが載っています。</p>
+      <p lang="en">Each analysis in a few lines: load a bundled network (here the IEEE 14-bus system), run the analysis, and call a method of its result to draw it. Each code comes with the figure it draws. The code assumes GUILDA has been started as in <a href="#tab-getting-started" onclick="openTab('tab-getting-started'); return false;">Getting Started</a>; the class of each result lists its other methods in the Reference.</p>
+      <p lang="ja">解析ごとに数行で試せる例です。同梱の系統モデル（ここでは IEEE 14 母線系統）を読み込み、解析を実行し、結果のメソッドを呼んで図を描きます。各コードには、そのコードで描いた図を添えています。コードは、<a href="#tab-getting-started" onclick="openTab('tab-getting-started'); return false;">はじめに</a>のとおりに GUILDA を起動してあるものとします。結果のクラスのリファレンスに、ほかのメソッドが載っています。</p>
       <section class="quick-example" id="quick-powerflow">
         <div class="quick-example-text">
           <h3><span lang="en">Power flow</span><span lang="ja">潮流計算</span></h3>
@@ -1129,7 +1129,8 @@ res.plot_dispatch();</code></pre>
           <p lang="en">Increases the loads of buses B009 and B014 step by step and draws their PV curves through the point of maximum loading λmax.</p>
           <p lang="ja">母線 B009 と B014 の負荷を少しずつ増やし、最大負荷 λmax の点を越えて PV カーブを描きます。</p>
 <pre><code>net = network.IEEE14bus();
-res = net.calculate_continuation_powerflow(LoadBus=["B009","B014"]);
+net.solver_CPF.LoadBus = ["B009","B014"];
+res = net.calculate_continuation_powerflow();
 res.plot_pvcurve();</code></pre>
           <p class="quick-example-class"><span lang="en">Result:</span><span lang="ja">結果:</span> <a href="_GUILDAdoc/class.html?class=ResultCPF"><code>ResultCPF</code></a></p>
         </div>
