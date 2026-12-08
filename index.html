@@ -14,22 +14,9 @@
     .about-section.index-stacked .about-text { max-width: 760px; }
     .about-section.index-stacked .about-figure { max-width: 720px; }
     .about-cite { font-size: 0.85rem; white-space: pre-wrap; }
-    /* Tutorial tab: the two audience cards at the top (Understanding power systems / how to use GUILDA) */
-    .tutorial-audience { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 28px; }
-    .tutorial-audience-card { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-decoration: none; }
-    .tutorial-audience-card:hover, .tutorial-audience-card:focus-visible { border-color: var(--line-strong); color: var(--ink); }
-    .tutorial-audience-card:hover .tutorial-audience-more, .tutorial-audience-card:focus-visible .tutorial-audience-more { color: var(--brand-strong); text-decoration-color: currentColor; }
-    .tutorial-audience-label { color: var(--muted); font-size: 0.88rem; }
-    .tutorial-audience-title { font-size: 1rem; font-weight: 600; line-height: 1.45; word-break: auto-phrase; }
-    .tutorial-audience-text { color: var(--ink-2); font-size: 0.9rem; line-height: 1.6; }
-    .tutorial-audience-text code { font-size: 0.82rem; }
-    .tutorial-audience-nowrap { white-space: nowrap; }
-    .tutorial-audience-more { margin-top: auto; padding-top: 4px; color: var(--brand); font-size: 0.9rem; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--brand) 45%, transparent); text-underline-offset: 0.18em; }
-    @media (max-width: 760px) { .tutorial-audience { grid-template-columns: minmax(0, 1fr); } }
   </style>
   
   <script src="./database/list_Tutorials.js?v=20261126f"></script>
-  <script src="./database/list_Lectures.js?v=20261126f"></script>
 </head>
 <body class="home-layout">
 
@@ -1060,8 +1047,8 @@ net.a_Bus{9}.a_Component{1}.tab_parameter.powerflow.P = -0.6;
       </ul>
 
       <h2 id="gs-next"><span lang="en">Next Step: the Tutorial</span><span lang="ja">次のステップ: チュートリアル</span></h2>
-      <p lang="en">Continue from the tutorial Live Script that just opened (<code>Main.mlx</code>, Step 0): it is the table of contents of the Live Scripts in <code>_GUILDAtutorial</code>, with the usage manual (Steps 1–12) and the texts on the analyses (Parts 0–8). If you are new to GUILDA, start with Step 1. Close it by mistake? <code>GUILDA.tutorial()</code> opens it again. The Tutorial tab introduces what you can analyze with the Live Script of each Part, gives the basic workflow as plain code and lists Steps 1–12.</p>
-      <p lang="ja">続きは、起動時に開いたチュートリアルの Live Script（<code>Main.mlx</code>、Step 0）から進めます。これは <code>_GUILDAtutorial</code> にある Live Script の目次で、使い方のマニュアル（Step 1〜12）と、解析を学ぶテキスト（<span class="tutorial-audience-nowrap">Part 0〜8</span>）を並べています。初めて使う人は Step 1 から読んでください。閉じてしまったときは <code>GUILDA.tutorial()</code> でもう一度開けます。チュートリアルタブでは、解析できることを Part ごとの Live Script とあわせて紹介し、基本的な流れのコードと、Step 1〜12 の一覧を見られます。</p>
+      <p lang="en">Continue from the tutorial Live Script that just opened (<code>Main.mlx</code>, Step 0): it is the table of contents of the usage manual in <code>_GUILDAtutorial</code>, Steps 1–12, one Live Script per feature. If you are new to GUILDA, start with Step 1. Close it by mistake? <code>GUILDA.tutorial()</code> opens it again. The Tutorial tab gives a short example of each analysis, the basic workflow and the list of Steps 1–12.</p>
+      <p lang="ja">続きは、起動時に開いたチュートリアルの Live Script（<code>Main.mlx</code>、Step 0）から進めます。これは <code>_GUILDAtutorial</code> にある使い方のマニュアル（Step 1〜12）の目次で、1 つの Step で 1 つの機能を扱います。初めて使う人は Step 1 から読んでください。閉じてしまったときは <code>GUILDA.tutorial()</code> でもう一度開けます。チュートリアルタブでは、解析ごとの短い例、基本的な流れ、Step 1〜12 の一覧を見られます。</p>
       <div class="home-actions">
         <a class="btn btn-primary btn-chevron" href="#tab-tutorial" onclick="openTab('tab-tutorial'); return false;"><span lang="en">Go to the Tutorial</span><span lang="ja">チュートリアルへ</span></a>
       </div>
@@ -1091,36 +1078,11 @@ net.a_Bus{9}.a_Component{1}.tab_parameter.powerflow.P = -0.6;
 
     <div id="tab-tutorial" class="tab-content">
       <nav class="tutorial-toc" aria-label="Tutorial tab">
-        <a href="#what-you-can-analyze" onclick="openTab('tab-tutorial', 'what-you-can-analyze'); return false;"><span lang="en">Understanding power systems</span><span lang="ja">電力系統を理解する</span></a>
         <a href="#how-to-use" onclick="openTab('tab-tutorial', 'how-to-use'); return false;"><span lang="en">How to use GUILDA</span><span lang="ja">GUILDA の使い方</span></a>
         <a href="#basic-workflow" onclick="openTab('tab-tutorial', 'basic-workflow'); return false;"><span lang="en">Basic workflow</span><span lang="ja">基本的な流れ</span></a>
         <a href="#hands-on-tutorial" onclick="openTab('tab-tutorial', 'hands-on-tutorial'); return false;"><span lang="en">Hands-on tutorials</span><span lang="ja">ハンズオンチュートリアル</span></a>
         <a href="#tutorial-references" onclick="openTab('tab-tutorial', 'tutorial-references'); return false;"><span lang="en">Reference material</span><span lang="ja">参考資料</span></a>
       </nav>
-
-      <div class="tutorial-audience">
-        <a class="tutorial-audience-card" href="#what-you-can-analyze" onclick="openTab('tab-tutorial', 'what-you-can-analyze'); return false;">
-          <span class="tutorial-audience-label"><span lang="en">To learn power system engineering</span><span lang="ja">電力系統工学を学びたい人へ</span></span>
-          <span class="tutorial-audience-title"><span lang="en">Understanding power systems (<span class="tutorial-audience-nowrap">Part 0–8</span>)</span><span lang="ja">電力系統を理解する（<span class="tutorial-audience-nowrap">Part 0〜8</span>）</span></span>
-          <span class="tutorial-audience-text" lang="en">The basics of power system engineering. Each Part explains one kind of analysis with figures and comes with a Live Script that computes it in GUILDA. No prior knowledge of power systems is assumed.</span>
-          <span class="tutorial-audience-text" lang="ja">電力系統工学の基礎を学べます。各 Part で解析を図で説明し、その内容を GUILDA で計算する Live Script も付いています。電力系統の予備知識は前提にしていません。</span>
-          <span class="tutorial-audience-more flow-edge"><span lang="en">Go to the Parts</span><span lang="ja">Part の一覧へ</span></span>
-        </a>
-        <a class="tutorial-audience-card" href="#how-to-use" onclick="openTab('tab-tutorial', 'how-to-use'); return false;">
-          <span class="tutorial-audience-label"><span lang="en">To learn to use GUILDA</span><span lang="ja">GUILDA の使い方を学びたい人へ</span></span>
-          <span class="tutorial-audience-title"><span lang="en">How to use GUILDA (hands-on <span class="tutorial-audience-nowrap">Step 1–12</span>)</span><span lang="ja">GUILDA の使い方（ハンズオン <span class="tutorial-audience-nowrap">Step 1〜12</span>）</span></span>
-          <span class="tutorial-audience-text" lang="en">The usage manual: Live Scripts in <code>_GUILDAtutorial</code>, one feature per Step. The basic workflow, the hands-on Steps and reference material to look things up.</span>
-          <span class="tutorial-audience-text" lang="ja">使い方のマニュアルです。<code>_GUILDAtutorial</code> の Live Script で、1 つの Step で 1 つの機能を扱います。基本的な流れ、ハンズオンの Step、調べものに使う参考資料があります。</span>
-          <span class="tutorial-audience-more flow-edge"><span lang="en">Go to how to use GUILDA</span><span lang="ja">GUILDA の使い方へ</span></span>
-        </a>
-      </div>
-
-      <h1 id="what-you-can-analyze"><span lang="en">Understanding power systems</span><span lang="ja">電力系統を理解する</span></h1>
-      <p lang="en">For readers who want to learn the basics of power system engineering; no prior knowledge of power systems is assumed. The analyses of power systems, one field per card, each tied to the power system engineering behind it. Each card opens the page of one Part, which explains the field with figures, and gives the command that opens the Live Script of the Part, which computes the same with GUILDA.</p>
-      <p lang="ja">電力系統工学の基礎を学びたい人向けで、電力系統の予備知識は前提にしていません。電力系統の解析を分野ごとに、背景にある電力系統工学の知識と結びつけて紹介します。各カードから、その分野を図で説明する Part のページを開けます。各カードには、その内容を GUILDA で計算して確かめる、Part の Live Script を開くコマンドもあります。</p>
-      <ol id="lecture-list" class="analysis-cards"></ol>
-
-      <hr class="tutorial-divider">
 
       <h1 id="how-to-use"><span lang="en">How to use GUILDA</span><span lang="ja">GUILDA の使い方</span></h1>
       <p lang="en">For readers who want to learn to use GUILDA: a short overview of the basic workflow, then the hands-on Steps (Live Scripts in <code>_GUILDAtutorial</code>, one feature per Step) and reference material to look things up.</p>
@@ -1332,42 +1294,6 @@ sol.plot_trajectory(Quantity="omega");    % frequency deviation of the generator
       else fallback();
     }
 
-    // One card per lecture Part (database/list_Lectures.js) under "What you can analyze with GUILDA",
-    // in one column: the field, the title and what the analysis shows, linking to the page of the Part. A Part whose
-    // page is not written yet (ready: false) has no link and is marked "In preparation".
-    // Beside the link, the command that opens the Live Script of the Part (file).
-    function renderLectures() {
-      const list = document.getElementById('lecture-list');
-      if (!list) return;
-      const data = typeof lectureData !== 'undefined' && Array.isArray(lectureData) ? lectureData : [];
-      if (!data.length) {
-        list.outerHTML = `<p style="color: var(--muted);">${bilingual('No Part data found.', 'Part のデータがありません。')}</p>`;
-        return;
-      }
-      list.innerHTML = data.map(t => {
-        const inner = `
-            <span class="analysis-card-head">
-              <span class="tutorial-step" aria-hidden="true">${escapeHtml(t.part)}</span>
-              <span class="analysis-card-field">${bilingual(escapeHtml(t.field || ''), escapeHtml(t.field_ja || t.field || ''))}</span>
-            </span>
-            <h3 class="analysis-card-title">${bilingual(escapeHtml(t.title), escapeHtml(t.title_ja || t.title))}</h3>
-            <p class="analysis-card-summary">${bilingual(escapeHtml(t.summary), escapeHtml(t.summary_ja || t.summary))}</p>
-            ${t.ready
-              ? `<span class="analysis-card-more flow-edge">${bilingual('Open this Part', 'この Part を開く')}</span>`
-              : `<span class="lec-pending">${bilingual('In preparation', '準備中')}</span>`}`;
-        const script = t.file ? `
-            <div class="analysis-card-script">
-              <span class="analysis-card-script-label">Live Script</span>
-              ${commandBlock(`open _GUILDAtutorial/${t.file}`)}
-            </div>` : '';
-        return `
-          <li class="analysis-card${t.ready ? '' : ' is-pending'}"${t.file ? ` id="${tutorialAnchorId(t.file)}"` : ''}>
-            ${t.ready ? `<a class="analysis-card-link" href="${escapeHtml(t.link)}">${inner}</a>` : `<div class="analysis-card-link">${inner}</div>`}${script}
-          </li>`;
-      }).join('');
-      wireCopyButtons(list);
-    }
-
     // Videos that play by themselves (the carousel items) start from their first frame,
     // only while their tab is open. With prefers-reduced-motion they do not start by themselves: they show
     // their poster and controls. A browser that refuses autoplay keeps the poster.
@@ -1484,7 +1410,6 @@ sol.plot_trajectory(Quantity="omega");    % frequency deviation of the generator
 
     window.addEventListener('DOMContentLoaded', () => {
       renderTutorials();
-      renderLectures();
       document.querySelectorAll('.vc').forEach(wireCarousel);
       openFragment();
       applyLanguageAttributes();

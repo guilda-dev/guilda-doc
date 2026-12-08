@@ -5,14 +5,13 @@
 // step: Step number; file: path under _GUILDAtutorial; title/summary: one line each, *_ja for Japanese.
 // The command shown is "open _GUILDAtutorial/<file>". The rows have no GIF; Step 0 shows the
 // one GIF of the list, images/tutorial/main.gif (Main.mlx scrolled from top to bottom).
-// The Live Scripts of the lecture Parts (Part0-8) are listed in list_Lectures.js.
 const tutorialIndex = {
   step: "0",
   file: "Main.mlx",
   title: "Table of contents",
   title_ja: "目次",
-  summary: "Lists Steps 1-12 and Parts 0-8 with a line on each, and suggests where to start. GUILDA.tutorial() opens it.",
-  summary_ja: "Step1〜12 と Part0〜8 を一言の説明つきで並べ、どこから読めばよいかを案内します。GUILDA.tutorial() で開けます。"
+  summary: "Lists Steps 1-12 with a line on each, and suggests where to start. GUILDA.tutorial() opens it.",
+  summary_ja: "Step1〜12 を一言の説明つきで並べ、どこから読めばよいかを案内します。GUILDA.tutorial() で開けます。"
 };
 
 const tutorialData = [
