@@ -3,6 +3,9 @@
 // rendered by renderTutorials() in index.html.
 // tutorialIndex: Step 0, shown above the list. tutorialData: one row per Step.
 // step: Step number; file: path under _GUILDAtutorial; title/summary: one line each, *_ja for Japanese.
+// analyses (optional): the analyses the Step is about, "pf", "opf", "cpf", "ode" (time simulation) or
+// "lin" (linearization); the row takes the colour of the first and a label for each (style.css, .an-*).
+// Steps on models, controllers, figures, settings and data have none.
 // The command shown is "open _GUILDAtutorial/<file>". The rows have no GIF; Step 0 shows the
 // one GIF of the list, images/tutorial/main.gif (Main.mlx scrolled from top to bottom).
 const tutorialIndex = {
@@ -42,6 +45,7 @@ const tutorialData = [
   {
     step: "4",
     file: "Step4_PowerFlow.mlx",
+    analyses: ["pf"],
     title: "Power flow",
     title_ja: "潮流計算",
     summary: "Check the power-flow conditions, run calculate_powerflow with its options, and read ResultPF as tables and figures.",
@@ -50,6 +54,7 @@ const tutorialData = [
   {
     step: "5",
     file: "Step5_SimulationScenario.mlx",
+    analyses: ["ode"],
     title: "Simulation scenarios",
     title_ja: "時間シミュレーションの条件",
     summary: "Create a scenario, add faults, branch openings, trips, offsets and inputs, and edit, copy and save it.",
@@ -58,6 +63,7 @@ const tutorialData = [
   {
     step: "6",
     file: "Step6_SimulationResult.mlx",
+    analyses: ["ode"],
     title: "Simulation results",
     title_ja: "シミュレーションの結果",
     summary: "Set the options of simulate and take the time series, variables and controller signals out of ResultODE.",
@@ -74,6 +80,7 @@ const tutorialData = [
   {
     step: "8",
     file: "Step8_Linearization.mlx",
+    analyses: ["lin"],
     title: "Approximate linearization",
     title_ja: "近似線形化",
     summary: "Linearize with get_sys, choose the model type, inputs and outputs, plot the eigenvalues and linearize parts of the network.",
@@ -82,6 +89,7 @@ const tutorialData = [
   {
     step: "9",
     file: "Step9_OptimalPowerFlow.mlx",
+    analyses: ["opf"],
     title: "Optimal power flow",
     title_ja: "最適潮流計算",
     summary: "Set costs and constraints, run ELD, DC OPF and AC OPF, and read the binding constraints and the LMP.",
@@ -90,6 +98,7 @@ const tutorialData = [
   {
     step: "10",
     file: "Step10_ContinuationPowerFlow.mlx",
+    analyses: ["cpf"],
     title: "Continuation power flow",
     title_ja: "連続潮流計算",
     summary: "Run calculate_continuation_powerflow, read ResultCPF, plot the PV curve and handle the operating limits.",
@@ -143,6 +152,7 @@ const tutorialReferenceData = [
 // Live Scripts (Stage1_Task, Stage2_Learn, Stage3_Explore, Stage4_Solve), run in order.
 // folder: folder under _GUILDAtutorial; title/summary: *_ja for Japanese;
 // stages: what each Stage does and its run time, as in the table of Stage1_Task.mlx.
+// analyses: the analyses the course runs (as for the Steps above), the main one first.
 // The command shown opens Stage1_Task.mlx of the folder.
 const tutorialHandsOnStageNames = [
   { en: "Task", ja: "課題" },
@@ -154,6 +164,7 @@ const tutorialHandsOnStageNames = [
 const tutorialHandsOnData = [
   {
     folder: "HandsOn-TransientStability",
+    analyses: ["ode"],
     title: "Transient stability and fault clearing time",
     title_ja: "過渡安定度と故障除去時間",
     summary: "On the IEEE 9-bus system, find the critical clearing time of a three-phase fault on a line by bisection with time simulations. Then compare remedies that raise it to 0.20 s or more: generator output, inertia, AVR gain with output limits, and an extra circuit.",
@@ -167,6 +178,7 @@ const tutorialHandsOnData = [
   },
   {
     folder: "HandsOn-RenewableFrequency",
+    analyses: ["ode", "pf"],
     title: "Renewables and frequency",
     title_ja: "再エネ導入と周波数",
     summary: "On the IEEJ EAST 10-machine system at night, replace synchronous generators by grid-following inverters and see how far the frequency falls after a load step. Then vary the virtual inertia M and droop R of grid-forming inverters (VSG) to keep the lowest frequency at 49.8 Hz or above, a criterion set for this course.",
