@@ -17,44 +17,37 @@ The folders `Reference/`, `SeriesAnalysis/`, `SetEnvironment/`, `SourceCode/` an
 hold only redirect pages: they keep the URLs of the old MkDocs site (until 2026) working by
 forwarding each page to its new place.
 
-## GUILDA for the scripts
+## Updating the site
 
-The scripts in `scripts/` run GUILDA. `setup_guilda.m` finds it, puts it on the MATLAB path and
-returns its folder, in this order:
-
-1. the environment variable `GUILDA_ROOT`, for a GUILDA checkout of your own:
-   ```matlab
-   setenv("GUILDA_ROOT", "/path/to/guilda");
-   ```
-2. the submodule `guilda/` (the GUILDA release snapshot `version4.0`), once it is checked out:
-   ```bash
-   git submodule update --init --depth 1 guilda
-   ```
-
-Without either, `setup_guilda` stops with an error that explains both. The scripts call it themselves;
-run `setup_guilda` from the root of this repository to use the same GUILDA by hand.
-
-## Publishing the class reference
-
-`scripts/publish_doc.m` rebuilds the class reference from the GUILDA that `setup_guilda` finds
-(GUILDA classes only, no user classes) and replaces `_GUILDAdoc/` with the GUILDA `_GUILDAdoc`:
-the reference, the For Developer pages and the update log. This repository and the GUILDA source
-must have no uncommitted changes. It commits `_GUILDAdoc/` to the current branch as
-`docs: publish reference from guilda@<sha>` and never pushes:
+Clone with the submodule `guilda/` (the GUILDA release snapshot `version4.0`), run `publish` in
+MATLAB at the root of this repository, then push:
 
 ```bash
-matlab -batch "run('scripts/publish_doc.m')"
+git clone --recurse-submodules --shallow-submodules https://github.com/guilda-dev/guilda-doc-preview.git
 ```
 
-User classes (`database/User`), `database/manifest.json` and `database/callgraph_cache.mat` are
-local data and are not copied. The builders in `scripts/private/` are copies of those in GUILDA
-`@GUILDA/private`; keep them in step with GUILDA.
-
-## Figures of Home and About
-
-`scripts/figures/` makes the images and animations of the Home and About tabs into `images/home/`
-and `images/about/` (see the help of each script for its options and requirements), for example:
+```matlab
+>> publish                  % figures of Home/About, then the reference
+>> publish(Figures=false)   % the reference only
+```
 
 ```bash
-matlab -batch "addpath('scripts/figures'); make_home_guilda_network();"
+git push origin main
 ```
+
+`publish` needs a clean working tree. It runs every figure script in `scripts/figures/` and commits
+the changed `images/` as `docs: regenerate figures from guilda@<sha>`, then runs
+`scripts/publish_doc.m`, which commits `_GUILDAdoc/` as `docs: publish reference from guilda@<sha>`.
+It never pushes. If a figure script fails, it stops, names the script and commits nothing.
+
+## Details
+
+- GUILDA: `setup_guilda.m` uses the environment variable `GUILDA_ROOT` when it is set
+  (`setenv("GUILDA_ROOT", "/path/to/guilda")`, a GUILDA checkout of your own), else the submodule
+  `guilda/` (`git submodule update --init --depth 1 guilda` in an existing clone).
+- `scripts/publish_doc.m` rebuilds the class reference (GUILDA classes only) and replaces
+  `_GUILDAdoc/` with the GUILDA `_GUILDAdoc`: the reference, the For Developer pages and the update
+  log. Its builders in `scripts/private/` are copies of those in GUILDA `@GUILDA/private`; keep them
+  in step with GUILDA.
+- `scripts/figures/make_*.m` each make some images or animations of Home and About into `images/`;
+  see the help of each script for its options.
