@@ -622,13 +622,13 @@ window.GUILDA_DOC_INDEX = {
       "Sealed": false,
       "Hidden": false,
       "Summary": "Classical generator model: swing equation with a constant internal voltage.",
-      "Desc": "The rotor follows the swing equation. The internal voltage is the field input\n`Vfield` behind the reactances `Xd` and `Xq`; the model has no flux dynamics.\n\n**Dynamic model**\nThe model is a dynamical system with state $x$, input $u$ and output $y$, connected\nto its bus through the bus voltage $V$ and the current $I$ it injects.\n\n**State variables** $x$ (`sv_x`)\n- `delta` [rad]: Rotor angle in the network reference frame.\n- `omega` [pu]: Rotor speed deviation from the network frequency.\n\n**Input signals** $u$ (`sv_u`; the ports driven by local controllers)\n- `Pmech` [pu]: Mechanical power (governor output).\n- `Vfield` [pu]: Field voltage (AVR output).\n\n**Output signals** $y$ (`sv_y`; read by local controllers)\n- `omega` [pu]: Rotor speed deviation from the network frequency.\n\n**Parameters** (`sv_para`, the columns of `tab_parameter.dynamics`)\n- `M` [s]: Inertia constant (`M = 2H`).\n- `D` [pu]: Damping coefficient.\n- `Xd` [pu]: d-axis synchronous reactance.\n- `Xq` [pu]: q-axis synchronous reactance.\n\n**Equations** ($\\omega_0$ is the network frequency `get_Hz()`; $V_d$, $V_q$, $I_d$, $I_q$\nare the bus voltage and current in the rotor dq frame)\n```math\n\\left\\{\n\\begin{aligned}\n\\dot{\\delta} &= 2\\pi\\omega_0\\,\\omega \\\\\nM\\dot{\\omega} &= -D\\,\\omega - P + P_\\mathrm{mech}\n\\end{aligned}\n\\right.\n```\nwith\n```math\nI_d = \\frac{V_\\mathrm{field} - V_q}{X_d}, \\quad I_q = \\frac{V_d}{X_q}, \\quad P = V_d I_d + V_q I_q\n```",
+      "Desc": "The rotor follows the swing equation. The internal voltage is the field input\n`Vfield` behind the reactances `Xd` and `Xq`; the model has no flux dynamics.\n\n**Dynamic model**\nThe model is a dynamical system with state $x$, input $u$ and output $y$, connected\nto its bus through the bus voltage $V$ and the current $I$ it injects.\n\n**State variables** $x$ (`sv_x`)\n- `delta` [rad]: Rotor angle in the network reference frame.\n- `omega` [pu]: Rotor speed deviation from the network frequency.\n\n**Input signals** $u$ (`sv_u`; the ports driven by local controllers)\n- `Pmech` [pu]: Mechanical power (governor output).\n- `Vfield` [pu]: Field voltage (AVR output).\n\n**Output signals** $y$ (`sv_y`; read by local controllers)\n- `omega` [pu]: Rotor speed deviation from the network frequency.\n\n**Parameters** (`sv_para`, the columns of `tab_parameter.dynamics`)\n- `M` [s]: Inertia constant (`M = 2H`).\n- `D` [pu]: Damping coefficient.\n- `Xd` [pu]: d-axis synchronous reactance.\n- `Xq` [pu]: q-axis synchronous reactance.\n\n**Equations** ($\\omega_0$ is the network frequency `get_Hz()`; $V_d$, $V_q$, $I_d$, $I_q$\nare the bus voltage and current in the rotor dq frame)\n```math\n\\left\\{\n\\begin{aligned}\n\\dot{\\delta} &= 2\\pi\\omega_0\\,\\omega \\\\\nM\\dot{\\omega} &= -D\\,\\omega - P + P_\\mathrm{mech}\n\\end{aligned}\n\\right.\n```\nwith\n```math\nI_d = \\frac{V_\\mathrm{field} - V_q}{X_d}, \\quad I_q = \\frac{V_d}{X_q}, \\quad P = V_d I_d + V_q I_q\n```\n\nThe classical model in the cited textbook (a constant voltage behind the transient\nreactance $X_d'$) is the case $X_d = X_q = X_d'$; with the synchronous reactances, the\nequations are the steady-state circuit.",
       "SeeAlso": [
         "component.generator.abstract",
         "Bus.add_component"
       ],
       "Examples": "```matlab\nnet = PowerNetwork();\nbus = net.add_bus();\ngen = bus.add_component(\"gen-classical\", \"P\", 0.5);\ngen.sv_x                          % delta, omega\ngen.tab_parameter.dynamics        % M, D, Xd, Xq\ngen.add_local_controller(\"avr-ST1\")\n```",
-      "Citations": "- P. W. Sauer, M. A. Pai, and J. H. Chow, *Power System Dynamics and Stability: With\n  Synchrophasor Measurement and Power System Toolbox*, 2nd ed. Hoboken, NJ, USA:\n  Wiley-IEEE Press, 2017, Sect. 5.6, doi:\n  [10.1002/9781119355755](https://doi.org/10.1002/9781119355755).\n- P. M. Anderson and A. A. Fouad, *Power System Control and Stability*, 2nd ed.\n  Piscataway, NJ, USA: IEEE Press / Wiley-Interscience, 2003, doi:\n  [10.1109/9780470545577](https://doi.org/10.1109/9780470545577).\n- 加藤政一, 『詳解 電力系統工学』, 東京電機大学出版局, 2017, ISBN 978-4-501-11770-2.",
+      "Citations": "- P. W. Sauer, M. A. Pai, and J. H. Chow, *Power System Dynamics and Stability: With\n  Synchrophasor Measurement and Power System Toolbox*, 2nd ed. Hoboken, NJ, USA:\n  Wiley-IEEE Press, 2017, Sects. 3.6, 5.6, pp. 40–41, 84–86, doi:\n  [10.1002/9781119355755](https://doi.org/10.1002/9781119355755).\n- 加藤政一, 『詳解 電力系統工学』, 東京電機大学出版局, 2017, ISBN 978-4-501-11770-2.",
       "Deprecated": "",
       "Documented": true,
       "References": [],
@@ -722,7 +722,7 @@ window.GUILDA_DOC_INDEX = {
         "Bus.add_component"
       ],
       "Examples": "```matlab\nnet = PowerNetwork();\nbus = net.add_bus();\ngen = bus.add_component(\"gen-1axis\", \"P\", 0.5);\ngen.sv_x                          % delta, omega, Eq\ngen.tab_parameter.dynamics        % M, D, Xd, Xq, ...\ngen.add_local_controller(\"avr-ST1\")\n```",
-      "Citations": "- 石崎孝幸 編著, 川口貴弘, 河辺賢一 著, 『電力系統のシステム制御工学\n  ―システム数理とMATLABシミュレーション―』 (計測・制御セレクションシリーズ 4),\n  計測自動制御学会 編, コロナ社, 2022, Sect. 2.3.2, ISBN 978-4-339-03384-7,\n  [publisher page](https://www.coronasha.co.jp/np/isbn/9784339033847/).\n- P. W. Sauer, M. A. Pai, and J. H. Chow, *Power System Dynamics and Stability: With\n  Synchrophasor Measurement and Power System Toolbox*, 2nd ed. Hoboken, NJ, USA:\n  Wiley-IEEE Press, 2017, Sect. 5.5, doi:\n  [10.1002/9781119355755](https://doi.org/10.1002/9781119355755).\n- P. M. Anderson and A. A. Fouad, *Power System Control and Stability*, 2nd ed.\n  Piscataway, NJ, USA: IEEE Press / Wiley-Interscience, 2003, doi:\n  [10.1109/9780470545577](https://doi.org/10.1109/9780470545577).\n- N. Tsolas, A. Arapostathis, and P. Varaiya, \"A structure preserving energy function\n  for power system transient stability analysis,\" *IEEE Trans. Circuits Syst.*, vol.\n  CAS-32, no. 10, pp. 1041–1049, 1985, doi:\n  [10.1109/TCS.1985.1085625](https://doi.org/10.1109/TCS.1985.1085625).\n- P. Varaiya, F. F. Wu, and R.-L. Chen, \"Direct methods for transient stability analysis\n  of power systems: Recent results,\" *Proc. IEEE*, vol. 73, no. 12, pp. 1703–1715, 1985,\n  doi: [10.1109/PROC.1985.13366](https://doi.org/10.1109/PROC.1985.13366).\n- H.-D. Chiang, *Direct Methods for Stability Analysis of Electric Power Systems:\n  Theoretical Foundation, BCU Methodologies, and Applications*. Hoboken, NJ, USA: Wiley,\n  2011, doi: [10.1002/9780470872130](https://doi.org/10.1002/9780470872130).",
+      "Citations": "- 石崎孝幸 編著, 川口貴弘, 河辺賢一 著, 『電力系統のシステム制御工学\n  ―システム数理とMATLABシミュレーション―』 (計測・制御セレクションシリーズ 4),\n  計測自動制御学会 編, コロナ社, 2022, Sect. 2.3.2, ISBN 978-4-339-03384-7,\n  [publisher page](https://www.coronasha.co.jp/np/isbn/9784339033847/).\n- P. W. Sauer, M. A. Pai, and J. H. Chow, *Power System Dynamics and Stability: With\n  Synchrophasor Measurement and Power System Toolbox*, 2nd ed. Hoboken, NJ, USA:\n  Wiley-IEEE Press, 2017, Sects. 5.5, 7.9, pp. 83–84, 171–172, doi:\n  [10.1002/9781119355755](https://doi.org/10.1002/9781119355755).\n- N. Tsolas, A. Arapostathis, and P. Varaiya, \"A structure preserving energy function\n  for power system transient stability analysis,\" *IEEE Trans. Circuits Syst.*, vol.\n  CAS-32, no. 10, pp. 1041–1049, 1985, doi:\n  [10.1109/TCS.1985.1085625](https://doi.org/10.1109/TCS.1985.1085625).\n- P. Varaiya, F. F. Wu, and R.-L. Chen, \"Direct methods for transient stability analysis\n  of power systems: Recent results,\" *Proc. IEEE*, vol. 73, no. 12, pp. 1703–1715, 1985,\n  doi: [10.1109/PROC.1985.13366](https://doi.org/10.1109/PROC.1985.13366).\n- H.-D. Chiang, *Direct Methods for Stability Analysis of Electric Power Systems:\n  Theoretical Foundation, BCU Methodologies, and Applications*. Hoboken, NJ, USA: Wiley,\n  2011, doi: [10.1002/9780470872130](https://doi.org/10.1002/9780470872130).",
       "Deprecated": "",
       "Documented": true,
       "References": [],
@@ -769,7 +769,7 @@ window.GUILDA_DOC_INDEX = {
         "Bus.add_component"
       ],
       "Examples": "```matlab\nnet = PowerNetwork();\nbus = net.add_bus();\ngen = bus.add_component(\"gen-park\", \"P\", 0.5);\ngen.sv_x                          % delta, omega, Eq, Ed, psiq, psid\ngen.tab_parameter.dynamics        % M, D, Xd, Xd_p, ...\ngen.add_local_controller(\"avr-ST1\")\n```",
-      "Citations": "- P. W. Sauer, M. A. Pai, and J. H. Chow, *Power System Dynamics and Stability: With\n  Synchrophasor Measurement and Power System Toolbox*, 2nd ed. Hoboken, NJ, USA:\n  Wiley-IEEE Press, 2017, doi:\n  [10.1002/9781119355755](https://doi.org/10.1002/9781119355755).\n- P. Kundur, *Power System Stability and Control*. New York, NY, USA: McGraw-Hill, 1994,\n  Sects. 3.4.9, 4.2, 5.1, ISBN 0-07-035958-X.\n- F. Milano, *Power System Modelling and Scripting* (Power Systems). Berlin Heidelberg,\n  Germany: Springer, 2010, Sect. 15.1.5, pp. 329–332, doi:\n  [10.1007/978-3-642-13669-6](https://doi.org/10.1007/978-3-642-13669-6).\n- 電気協同研究会 系統安定化専門委員会, 「電力系統の安定度」, 『電気協同研究』, vol. 34,\n  no. 5, 1979.",
+      "Citations": "- P. W. Sauer, M. A. Pai, and J. H. Chow, *Power System Dynamics and Stability: With\n  Synchrophasor Measurement and Power System Toolbox*, 2nd ed. Hoboken, NJ, USA:\n  Wiley-IEEE Press, 2017, Sects. 3.4, 5.3, pp. 29–35, 76–81, doi:\n  [10.1002/9781119355755](https://doi.org/10.1002/9781119355755).\n- P. Kundur, *Power System Stability and Control*. New York, NY, USA: McGraw-Hill, 1994,\n  Sects. 3.4.9, 4.2, 5.1, ISBN 0-07-035958-X.\n- F. Milano, *Power System Modelling and Scripting* (Power Systems). Berlin Heidelberg,\n  Germany: Springer, 2010, Sect. 15.1.5, pp. 329–332, doi:\n  [10.1007/978-3-642-13669-6](https://doi.org/10.1007/978-3-642-13669-6).",
       "Deprecated": "",
       "Documented": true,
       "References": [],
@@ -816,7 +816,7 @@ window.GUILDA_DOC_INDEX = {
         "Bus.add_component"
       ],
       "Examples": "```matlab\nnet = PowerNetwork();\nbus = net.add_bus();\ngen = bus.add_component(\"gen-2axis\", \"P\", 0.5);\ngen.sv_x                          % delta, omega, Eq, Ed\ngen.tab_parameter.dynamics        % M, D, Xd, Xd_p, ...\ngen.add_local_controller(\"avr-ST1\")\n```",
-      "Citations": "- P. W. Sauer, M. A. Pai, and J. H. Chow, *Power System Dynamics and Stability: With\n  Synchrophasor Measurement and Power System Toolbox*, 2nd ed. Hoboken, NJ, USA:\n  Wiley-IEEE Press, 2017, Sect. 5.4, doi:\n  [10.1002/9781119355755](https://doi.org/10.1002/9781119355755).\n- F. Milano, *Power System Modelling and Scripting* (Power Systems). Berlin Heidelberg,\n  Germany: Springer, 2010, Sect. 15.1.6, p. 334, doi:\n  [10.1007/978-3-642-13669-6](https://doi.org/10.1007/978-3-642-13669-6).",
+      "Citations": "- P. W. Sauer, M. A. Pai, and J. H. Chow, *Power System Dynamics and Stability: With\n  Synchrophasor Measurement and Power System Toolbox*, 2nd ed. Hoboken, NJ, USA:\n  Wiley-IEEE Press, 2017, Sect. 5.4, pp. 81–83, doi:\n  [10.1002/9781119355755](https://doi.org/10.1002/9781119355755).\n- F. Milano, *Power System Modelling and Scripting* (Power Systems). Berlin Heidelberg,\n  Germany: Springer, 2010, Sect. 15.1.6, p. 334, doi:\n  [10.1007/978-3-642-13669-6](https://doi.org/10.1007/978-3-642-13669-6).",
       "Deprecated": "",
       "Documented": true,
       "References": [],
@@ -1117,7 +1117,7 @@ window.GUILDA_DOC_INDEX = {
         "Bus.add_component"
       ],
       "Examples": "```matlab\nnet = PowerNetwork();\nbus = net.add_bus();\nld  = bus.add_component(\"load-current\", \"P\", -0.8, \"Q\", -0.3);\nld.s_tag                          % \"B001LI1\"\nld.sv_u                           % Ip, Iq\n```",
-      "Citations": "- 石崎孝幸 編著, 川口貴弘, 河辺賢一 著, 『電力系統のシステム制御工学\n  ―システム数理とMATLABシミュレーション―』 (計測・制御セレクションシリーズ 4),\n  計測自動制御学会 編, コロナ社, 2022, Sect. 2.4.1, ISBN 978-4-339-03384-7,\n  [publisher page](https://www.coronasha.co.jp/np/isbn/9784339033847/).",
+      "Citations": "- 石崎孝幸 編著, 川口貴弘, 河辺賢一 著, 『電力系統のシステム制御工学\n  ―システム数理とMATLABシミュレーション―』 (計測・制御セレクションシリーズ 4),\n  計測自動制御学会 編, コロナ社, 2022, Sect. 2.4.1, ISBN 978-4-339-03384-7,\n  [publisher page](https://www.coronasha.co.jp/np/isbn/9784339033847/).\n- 電力系統安定運用技術専門委員会, 「電力系統安定運用技術」, 『電気協同研究』, vol. 47,\n  no. 1, 電気協同研究会, 1991, Sect. 3-1-1, p. 19.",
       "Deprecated": "",
       "Documented": true,
       "References": [],
@@ -1165,7 +1165,7 @@ window.GUILDA_DOC_INDEX = {
         "Bus.add_component"
       ],
       "Examples": "```matlab\nnet = PowerNetwork();\nbus = net.add_bus();\nld  = bus.add_component(\"load-impedance\", \"P\", -0.8, \"Q\", -0.3);\nld.s_tag                          % \"B001LRX1\"\nld.sv_u                           % R, X\n```",
-      "Citations": "- 石崎孝幸 編著, 川口貴弘, 河辺賢一 著, 『電力系統のシステム制御工学\n  ―システム数理とMATLABシミュレーション―』 (計測・制御セレクションシリーズ 4),\n  計測自動制御学会 編, コロナ社, 2022, Sect. 2.4.1, ISBN 978-4-339-03384-7,\n  [publisher page](https://www.coronasha.co.jp/np/isbn/9784339033847/).\n- F. Milano, *Power System Modelling and Scripting* (Power Systems). Berlin Heidelberg,\n  Germany: Springer, 2010, Sect. 10.3.1, pp. 257–259, doi:\n  [10.1007/978-3-642-13669-6](https://doi.org/10.1007/978-3-642-13669-6).",
+      "Citations": "- 石崎孝幸 編著, 川口貴弘, 河辺賢一 著, 『電力系統のシステム制御工学\n  ―システム数理とMATLABシミュレーション―』 (計測・制御セレクションシリーズ 4),\n  計測自動制御学会 編, コロナ社, 2022, Sect. 2.4.1, ISBN 978-4-339-03384-7,\n  [publisher page](https://www.coronasha.co.jp/np/isbn/9784339033847/).\n- 電力系統安定運用技術専門委員会, 「電力系統安定運用技術」, 『電気協同研究』, vol. 47,\n  no. 1, 電気協同研究会, 1991, Sect. 3-1-1, p. 19.\n- F. Milano, *Power System Modelling and Scripting* (Power Systems). Berlin Heidelberg,\n  Germany: Springer, 2010, Sect. 10.3.1, pp. 257–259, doi:\n  [10.1007/978-3-642-13669-6](https://doi.org/10.1007/978-3-642-13669-6).",
       "Deprecated": "",
       "Documented": true,
       "References": [],
@@ -1213,7 +1213,7 @@ window.GUILDA_DOC_INDEX = {
         "Bus.add_component"
       ],
       "Examples": "```matlab\nnet = PowerNetwork();\nbus = net.add_bus();\nld  = bus.add_component(\"load-power\", \"P\", -0.8, \"Q\", -0.3);\nld.s_tag                          % \"B001LPQ1\"\nld.sv_u                           % Pload, Qload\n```",
-      "Citations": "- 石崎孝幸 編著, 川口貴弘, 河辺賢一 著, 『電力系統のシステム制御工学\n  ―システム数理とMATLABシミュレーション―』 (計測・制御セレクションシリーズ 4),\n  計測自動制御学会 編, コロナ社, 2022, Sect. 2.4.1, ISBN 978-4-339-03384-7,\n  [publisher page](https://www.coronasha.co.jp/np/isbn/9784339033847/).\n- F. Milano, *Power System Modelling and Scripting* (Power Systems). Berlin Heidelberg,\n  Germany: Springer, 2010, Sect. 10.3.1, pp. 257–259, doi:\n  [10.1007/978-3-642-13669-6](https://doi.org/10.1007/978-3-642-13669-6).",
+      "Citations": "- 石崎孝幸 編著, 川口貴弘, 河辺賢一 著, 『電力系統のシステム制御工学\n  ―システム数理とMATLABシミュレーション―』 (計測・制御セレクションシリーズ 4),\n  計測自動制御学会 編, コロナ社, 2022, Sect. 2.4.1, ISBN 978-4-339-03384-7,\n  [publisher page](https://www.coronasha.co.jp/np/isbn/9784339033847/).\n- 電力系統安定運用技術専門委員会, 「電力系統安定運用技術」, 『電気協同研究』, vol. 47,\n  no. 1, 電気協同研究会, 1991, Sect. 3-1-1, p. 19.\n- F. Milano, *Power System Modelling and Scripting* (Power Systems). Berlin Heidelberg,\n  Germany: Springer, 2010, Sect. 10.3.1, pp. 257–259, doi:\n  [10.1007/978-3-642-13669-6](https://doi.org/10.1007/978-3-642-13669-6).",
       "Deprecated": "",
       "Documented": true,
       "References": [],
@@ -1262,7 +1262,7 @@ window.GUILDA_DOC_INDEX = {
         "Bus.add_component"
       ],
       "Examples": "```matlab\nnet = PowerNetwork();\nbus = net.add_bus();\nld  = bus.add_component(\"load-ZIP\", \"P\", -0.8, \"Q\", -0.3);\nld.s_tag                          % \"B001LZIP1\"\nld.tab_parameter.dynamics         % kPI = 1, kQZ = 1, VswitchP = VswitchI = 0.7\nld2 = bus.add_component(\"load-ZIP\", \"P\", -0.5, \"Q\", -0.1, ...\n          \"parameter\", struct(\"kPZ\", 0.3, \"kPI\", 0.3, \"kPP\", 0.4));\n```",
-      "Citations": "- 電気学会 電力系統モデル標準化調査専門委員会, 「電力系統の標準モデル」,\n  電気学会技術報告 第754号, 1999.\n- 電気学会 電力・エネルギー部門, 「電力系統の標準モデル」,\n  [https://www.iee.jp/pes/ele_systems/base_model](https://www.iee.jp/pes/ele_systems/base_model)\n  (accessed 2026-11-25).\n- F. Milano, *Power System Modelling and Scripting* (Power Systems). Berlin Heidelberg,\n  Germany: Springer, 2010, Sect. 14.2, pp. 315–316, doi:\n  [10.1007/978-3-642-13669-6](https://doi.org/10.1007/978-3-642-13669-6).",
+      "Citations": "- 電気学会 電力系統モデル標準化調査専門委員会, 「電力系統の標準モデル」,\n  電気学会技術報告 第754号, 1999.\n- 電気学会 電力・エネルギー部門, 「電力系統の標準モデル」,\n  [https://www.iee.jp/pes/ele_systems/base_model](https://www.iee.jp/pes/ele_systems/base_model)\n  (accessed 2026-11-25).\n- 電力系統安定運用技術専門委員会, 「電力系統安定運用技術」, 『電気協同研究』, vol. 47,\n  no. 1, 電気協同研究会, 1991, Table 6-2-2, p. 75.\n- F. Milano, *Power System Modelling and Scripting* (Power Systems). Berlin Heidelberg,\n  Germany: Springer, 2010, Sect. 14.2, pp. 315–316, doi:\n  [10.1007/978-3-642-13669-6](https://doi.org/10.1007/978-3-642-13669-6).",
       "Deprecated": "",
       "Documented": true,
       "References": [],
@@ -1451,7 +1451,7 @@ window.GUILDA_DOC_INDEX = {
         "controller.avr.abstract"
       ],
       "Examples": "Attach the AVR and a PSS to a generator and simulate a fault:\n\n```matlab\nnet = network.IEEE9bus(LocalController=false);\ngen = net.a_Bus{1}.a_Component{1};\ngen.add_local_controller(\"avr-DC1\", parameter=struct(kap=20));\ngen.add_local_controller(\"pss-PSS1\");\nnet.initialize;\nsc  = net.add_scenario(\"fault\");\nsc.add_fault(\"B007\", [1,1.05]);\nsol = net.simulate(\"fault\");\n```",
-      "Citations": "- 石崎孝幸 編著, 川口貴弘, 河辺賢一 著, 『電力系統のシステム制御工学\n  ―システム数理とMATLABシミュレーション―』 (計測・制御セレクションシリーズ 4),\n  計測自動制御学会 編, コロナ社, 2022, Sect. 5.3.2, ISBN 978-4-339-03384-7,\n  [publisher page](https://www.coronasha.co.jp/np/isbn/9784339033847/).\n- *IEEE Recommended Practice for Excitation System Models for Power System Stability\n  Studies*, IEEE Std 421.5-2016, 2016, Clauses 6.2–6.3, Fig. 4, doi:\n  [10.1109/IEEESTD.2016.7553421](https://doi.org/10.1109/IEEESTD.2016.7553421).\n- P. Kundur, *Power System Stability and Control*. New York, NY, USA: McGraw-Hill, 1994,\n  Sect. 8.6, ISBN 0-07-035958-X.\n- P. M. Anderson and A. A. Fouad, *Power System Control and Stability*, 2nd ed.\n  Piscataway, NJ, USA: IEEE Press / Wiley-Interscience, 2003, doi:\n  [10.1109/9780470545577](https://doi.org/10.1109/9780470545577).\n- F. Milano, *Power System Modelling and Scripting* (Power Systems). Berlin Heidelberg,\n  Germany: Springer, 2010, Sect. 16.2.1, pp. 363–364, doi:\n  [10.1007/978-3-642-13669-6](https://doi.org/10.1007/978-3-642-13669-6).\n- 電気学会 電力系統モデル標準化調査専門委員会, 「電力系統の標準モデル」,\n  電気学会技術報告 第754号, 1999.\n- 電気学会 電力・エネルギー部門, 「電力系統の標準モデル」,\n  [https://www.iee.jp/pes/ele_systems/base_model](https://www.iee.jp/pes/ele_systems/base_model)\n  (accessed 2026-11-25).",
+      "Citations": "- 石崎孝幸 編著, 川口貴弘, 河辺賢一 著, 『電力系統のシステム制御工学\n  ―システム数理とMATLABシミュレーション―』 (計測・制御セレクションシリーズ 4),\n  計測自動制御学会 編, コロナ社, 2022, Sect. 5.3.2, ISBN 978-4-339-03384-7,\n  [publisher page](https://www.coronasha.co.jp/np/isbn/9784339033847/).\n- *IEEE Recommended Practice for Excitation System Models for Power System Stability\n  Studies*, IEEE Std 421.5-2016, 2016, Clauses 6.2–6.3, Fig. 4, doi:\n  [10.1109/IEEESTD.2016.7553421](https://doi.org/10.1109/IEEESTD.2016.7553421).\n- P. Kundur, *Power System Stability and Control*. New York, NY, USA: McGraw-Hill, 1994,\n  Sect. 8.6, ISBN 0-07-035958-X.\n- P. W. Sauer, M. A. Pai, and J. H. Chow, *Power System Dynamics and Stability: With\n  Synchrophasor Measurement and Power System Toolbox*, 2nd ed. Hoboken, NJ, USA:\n  Wiley-IEEE Press, 2017, Sects. 4.2–4.3, pp. 53–62, Table 7.3, doi:\n  [10.1002/9781119355755](https://doi.org/10.1002/9781119355755).\n- F. Milano, *Power System Modelling and Scripting* (Power Systems). Berlin Heidelberg,\n  Germany: Springer, 2010, Sect. 16.2.1, pp. 363–364, doi:\n  [10.1007/978-3-642-13669-6](https://doi.org/10.1007/978-3-642-13669-6).\n- 電気学会 電力系統モデル標準化調査専門委員会, 「電力系統の標準モデル」,\n  電気学会技術報告 第754号, 1999.\n- 電気学会 電力・エネルギー部門, 「電力系統の標準モデル」,\n  [https://www.iee.jp/pes/ele_systems/base_model](https://www.iee.jp/pes/ele_systems/base_model)\n  (accessed 2026-11-25).",
       "Deprecated": "",
       "Documented": true,
       "References": [],
@@ -3592,7 +3592,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 51
+        "Total": 52
       },
       "path": "./database/GUILDAobject/network.GUILDAlogo.js",
       "Image": ""
@@ -3639,7 +3639,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 51
+        "Total": 52
       },
       "path": "./database/GUILDAobject/network.IEEE14bus.js",
       "Image": ""
@@ -3685,7 +3685,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 51
+        "Total": 52
       },
       "path": "./database/GUILDAobject/network.IEEE14bus_lossless.js",
       "Image": ""
@@ -3731,7 +3731,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 51
+        "Total": 52
       },
       "path": "./database/GUILDAobject/network.IEEE14bus_NoTap.js",
       "Image": ""
@@ -3777,7 +3777,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 51
+        "Total": 52
       },
       "path": "./database/GUILDAobject/network.IEEE39Bus.js",
       "Image": ""
@@ -3824,7 +3824,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 51
+        "Total": 52
       },
       "path": "./database/GUILDAobject/network.IEEE68bus.js",
       "Image": ""
@@ -3854,14 +3854,14 @@ window.GUILDA_DOC_INDEX = {
       "Sealed": false,
       "Hidden": false,
       "Summary": "IEEE 9-bus test system (WSCC 3-machine), with AVRs and PSSs on request.",
-      "Desc": "The 9-bus, 3-machine system of the Western System Coordinating Council, as it\nwas used in the simulator that preceded GUILDA (network.IEEE9bus_past of\nGUILDA v2). It has 9 buses, 9 branches (6 lines and 3 transformers),\n3 generators and 3 loads; 60 Hz, 100 MVA base.\n\nBus types:\n\n- Slack bus: bus 1\n- PV buses: buses 2 and 3\n- PQ buses: the other buses\n\nData:\n\nThe values are those of the v2 CSV files (kept in `archive/IEEE9bus_past`); only\nthe format is converted:\n\n- Lines are pi lines and transformers pi_transformer branches (tap 1); the line\n  charging is given at each end (`C = b/2`), as in the v2 files.\n- Generators are gen-1axis models. Their `M`, `D` and reactances are the values of\n  the earlier simulator, not the textbook (Anderson & Fouad) machine data.\n- Loads are load-impedance models (constant impedance at the power-flow solution).\n- By default (`LocalController=false`) each generator keeps the Static AVR and governor\n  (`avr-static`, `gov-static`), which hold `Vfield` and `Pmech` at their equilibrium.\n  With `LocalController=true` each generator has an AVR and a PSS\n  (`local_controller/avr-ST1`, `local_controller/pss-PSS1`):\n  - The v2 AVR sadamoto2019 (`Ka`, `Te`) is controller.avr.AVR_ST1 with `kap = Ka`,\n    `tap = Te`, `ttr = 0` (no transducer lag), `kst = tst = 0` and no limits\n    (`Vap_max = Inf`, `Vap_min = -Inf`, `Limiter = 1`).\n  - The v2 PSS (`Kpss`, `Tpss`, `TL1p`, `TL1`, `TL2p`, `TL2`) has the transfer function\n    `Kpss/Tpss * Tpss*s/(1+Tpss*s) * (1+TL1p*s)/(1+TL1*s) * (1+TL2p*s)/(1+TL2*s)`,\n    which is controller.pss.PSS1 with `kpss = Kpss/Tpss`, `tWS = Tpss`, `tn1 = TL1p`,\n    `td1 = TL1`, `tn2 = TL2p`, `td2 = TL2`.\n- The v2 files have no voltage limits, base voltages or OPF data; these are the\n  GUILDA defaults (`Vmin` 0.5, `Vmax` 1.5, `baseKV` 230, OPF cost `HP = fP = 1` for\n  generators and 0 for loads).\n\nDiagram:\n\n```\n             (2)          (7)        (8)        (9)          (3)\n     SG ---=====--~~~--=======-----=====-----=======--~~~--=====--- SG\n                           |          |          |\n                           |          LL         |\n                           |                     |\n                       LL ===== (5)        (6) ===== LL\n                           |                     |\n                           └-------┐     ┌-------┘\n                                   |     |\n                                  ======== (4)\n                                      |\n                                     ~~~\n                                      |\n                                    ===== (1)\n                                      |\n                                      SG\n\n< symbol >       < name >\n  --, | :   Transmission Line\n   ~~~  :   Transformer\n   SG   :   Synchronous Generator\n   LL   :   Load\n   ===  :   Bus\n   (.)  :   Bus Number\n```",
+      "Desc": "The 9-bus, 3-machine system of the Western System Coordinating Council, as it\nwas used in the simulator that preceded GUILDA (network.IEEE9bus_past of\nGUILDA v2). It has 9 buses, 9 branches (6 lines and 3 transformers),\n3 generators and 3 loads; 60 Hz, 100 MVA base.\n\nBus types:\n\n- Slack bus: bus 1\n- PV buses: buses 2 and 3\n- PQ buses: the other buses\n\nData:\n\nThe values are those of the v2 CSV files (kept in `archive/IEEE9bus_past`); only\nthe format is converted:\n\n- Lines are pi lines and transformers pi_transformer branches (tap 1); the line\n  charging is given at each end (`C = b/2`), as in the v2 files.\n- Generators are gen-1axis models. Their `M`, `D` and reactances are the values of\n  the earlier simulator, not the machine data of the textbook example (Table 7.3).\n- Loads are load-impedance models (constant impedance at the power-flow solution).\n- By default (`LocalController=false`) each generator keeps the Static AVR and governor\n  (`avr-static`, `gov-static`), which hold `Vfield` and `Pmech` at their equilibrium.\n  With `LocalController=true` each generator has an AVR and a PSS\n  (`local_controller/avr-ST1`, `local_controller/pss-PSS1`):\n  - The v2 AVR sadamoto2019 (`Ka`, `Te`) is controller.avr.AVR_ST1 with `kap = Ka`,\n    `tap = Te`, `ttr = 0` (no transducer lag), `kst = tst = 0` and no limits\n    (`Vap_max = Inf`, `Vap_min = -Inf`, `Limiter = 1`).\n  - The v2 PSS (`Kpss`, `Tpss`, `TL1p`, `TL1`, `TL2p`, `TL2`) has the transfer function\n    `Kpss/Tpss * Tpss*s/(1+Tpss*s) * (1+TL1p*s)/(1+TL1*s) * (1+TL2p*s)/(1+TL2*s)`,\n    which is controller.pss.PSS1 with `kpss = Kpss/Tpss`, `tWS = Tpss`, `tn1 = TL1p`,\n    `td1 = TL1`, `tn2 = TL2p`, `td2 = TL2`.\n- The v2 files have no voltage limits, base voltages or OPF data; these are the\n  GUILDA defaults (`Vmin` 0.5, `Vmax` 1.5, `baseKV` 230, OPF cost `HP = fP = 1` for\n  generators and 0 for loads).\n\nDiagram:\n\n```\n             (2)          (7)        (8)        (9)          (3)\n     SG ---=====--~~~--=======-----=====-----=======--~~~--=====--- SG\n                           |          |          |\n                           |          LL         |\n                           |                     |\n                       LL ===== (5)        (6) ===== LL\n                           |                     |\n                           └-------┐     ┌-------┘\n                                   |     |\n                                  ======== (4)\n                                      |\n                                     ~~~\n                                      |\n                                    ===== (1)\n                                      |\n                                      SG\n\n< symbol >       < name >\n  --, | :   Transmission Line\n   ~~~  :   Transformer\n   SG   :   Synchronous Generator\n   LL   :   Load\n   ===  :   Bus\n   (.)  :   Bus Number\n```",
       "SeeAlso": [
         "controller.avr.AVR_ST1",
         "controller.pss.PSS1",
         "network.IEEE68bus"
       ],
       "Examples": "Run the power flow and simulate a fault at bus 7:\n\n```matlab\nnet = network.IEEE9bus();      % Static AVRs and governors only\nres = net.calculate_powerflow();\nsc  = net.add_scenario(\"fault\");\nsc.add_fault(\"B007\", [1,1.05]);\nsol = net.simulate(\"fault\");\n\n% With the AVRs and PSSs\nnet = network.IEEE9bus(LocalController=true);\n```",
-      "Citations": "- P. M. Anderson and A. A. Fouad, *Power System Control and Stability*, 2nd ed.\n  Piscataway, NJ, USA: IEEE Press / Wiley-Interscience, 2003, doi:\n  [10.1109/9780470545577](https://doi.org/10.1109/9780470545577).",
+      "Citations": "- P. W. Sauer, M. A. Pai, and J. H. Chow, *Power System Dynamics and Stability: With\n  Synchrophasor Measurement and Power System Toolbox*, 2nd ed. Hoboken, NJ, USA:\n  Wiley-IEEE Press, 2017, Example 7.1, Sect. 7.3.4, pp. 142–145, doi:\n  [10.1002/9781119355755](https://doi.org/10.1002/9781119355755).",
       "Deprecated": "",
       "Documented": true,
       "References": [],
@@ -3871,7 +3871,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 51
+        "Total": 52
       },
       "path": "./database/GUILDAobject/network.IEEE9bus.js",
       "Image": ""
@@ -3920,7 +3920,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 51
+        "Total": 52
       },
       "path": "./database/GUILDAobject/network.IEEJ_EAST10.js",
       "Image": ""
@@ -3969,7 +3969,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 51
+        "Total": 52
       },
       "path": "./database/GUILDAobject/network.IEEJ_EAST30.js",
       "Image": ""
@@ -4017,7 +4017,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 51
+        "Total": 52
       },
       "path": "./database/GUILDAobject/network.IEEJ_WEST10.js",
       "Image": ""
@@ -4067,7 +4067,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 51
+        "Total": 52
       },
       "path": "./database/GUILDAobject/network.IEEJ_WEST30.js",
       "Image": ""
@@ -4112,7 +4112,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 51
+        "Total": 52
       },
       "path": "./database/GUILDAobject/network.TEST31bus.js",
       "Image": ""
@@ -4160,7 +4160,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 51
+        "Total": 52
       },
       "path": "./database/GUILDAobject/network.Tutorial10bus.js",
       "Image": ""
@@ -4207,7 +4207,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 51
+        "Total": 52
       },
       "path": "./database/GUILDAobject/network.Tutorial3bus.js",
       "Image": ""
@@ -4254,7 +4254,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 51
+        "Total": 52
       },
       "path": "./database/GUILDAobject/network.Tutorial6bus.js",
       "Image": ""
@@ -4299,7 +4299,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 51
+        "Total": 52
       },
       "path": "./database/GUILDAobject/network.Txt3Bus.js",
       "Image": ""
@@ -4395,7 +4395,7 @@ window.GUILDA_DOC_INDEX = {
       "Sealed": false,
       "Hidden": false,
       "Summary": "Root of the model: holds the buses, branches and global controllers of one grid and runs the analyses.",
-      "Desc": "- Owns the topology (which buses, branches and global controllers exist), the system\n  base in `tab_parameter.base` (Hz, baseMVA) and the solver objects `solver_*`.\n- Every analysis starts here: the method reads its settings from a solver object, hands\n  the network to it and returns a result object.\n- Not where the numbers are: bus voltages belong to `Bus`, the model equations to\n  `Component` and the controllers, the numerical methods to the Solver classes.\n- Results are returned, never stored in the network. The one exception: `initialize`\n  writes the equilibrium into the buses, components and controllers.\n- Top of the object tree, with no parent. It is the parent of its buses, branches,\n  global controllers and scenarios; only the network sets their back references\n  (`Bus.a_PowerNetwork`, `Branch.a_PowerNetwork`, `Branch.a_Bus`,\n  `GlobalController.a_PowerNetwork`, `Scenario.a_PowerNetwork`). The remove methods\n  delete the buses, branches, global controllers and scenarios they take out.\n- Every edit is reported to the network's `handle_edit` (`LayerPackage.log_edit`), also\n  before the first initialize. It keeps at most one slack bus, and marks the stale tag\n  `powerflow` (`sct_stale`) for the edits that change the power flow: baseMVA, buses and\n  branches added, removed or replaced, bus parameters (powerflow, dynamics), the slack\n  bus, components connected, replaced or removed, branch dynamics and component\n  powerflow parameters. A Hz edit marks its stale tag `odefcn` (the function handles of\n  every model; the edit does not reach them). The components and controllers mark\n  their own stale tags.\n- `initialize` brings every layer up to date; the analyses only read the stale tags\n  they need and stop with their own error (GUILDA:PowerNetwork:SimulateStale,\n  SolverCPF:Stale, and PowerSystemModel:Stale of get_sys), naming the\n  reasons, until it has run.\n\nA network is built by adding buses (`add_bus`) and branches (`add_branch`); the\ncomponents (generators, loads, ...) are added to the buses (`Bus.add_component`) and\nlocal controllers to the components. The network runs the analyses:\n\n- power flow (`calculate_powerflow`), power flow with the inputs of the components held\n  (`calculate_fixed_input_powerflow`) and optimal power flow (`calculate_optimal_powerflow`)\n- the data of the power flow and the OPF (`get_pf_condition`, `get_opf_condition`)\n- continuation power flow (`calculate_continuation_powerflow`)\n- equilibrium (`initialize`), time simulation (`simulate`) of the scenarios it holds\n  (`add_scenario`, `remove_scenario`, `a_Scenario`)\n- linearization and eigenvalue analysis (`get_sys`)\n- network diagrams (`plot_diagram`, the black-and-white `plot_single_line_diagram`) and their layout (`get_layout`, `set_layout`), spring-mass pictures of the equilibrium\n  (`plot_spring_model`), the signal connections of the controllers\n  (`disp_connection`, `plot_connection`) and CSV / MATPOWER import and export\n- the check of the model functions of every component and local controller (`validate`)\n\nEach analysis runs a solver object stored in a `solver_*` property; a subclass of the\nnetwork may replace it with a subclass of the solver. `solver_PF` keeps no settings\n(they are in GUILDA.setting), only the warm start solution; the other solvers hold\nstored defaults, kept between runs. Name-Value options of a call override the settings\nfor that call only. Results are returned (calculate_powerflow and initialize: in the\nform of their Format option) and never stored in the network or the solver.\n\nThe scenarios (`a_Scenario`) are created by `add_scenario` and deleted by\n`remove_scenario`; their tags share the name space of the other children, but they are\nnot model data and do not make the equilibrium stale.\n\nThe parameters of the network (`tab_parameter.base`):\n\n- `Hz` [Hz]: nominal frequency. Models read it with get_Hz() and receive it as omega0.\n  Set by the constructor (GUILDA.config(\"PowerSystemModel\",\"Hz\")), by writing the table and by\n  import. An edit marks the stale tag `odefcn` of the network: initialize only\n  rebuilds the function handles (each model compares the frequency it was built with).\n- `baseMVA` [MVA]: system base of all per-unit values (default 100). Stored per-unit\n  values are not converted when it changes. Set by the constructor, by writing the\n  table, import and import_matpower. An edit makes the power flow stale.\n\nPower-flow settings are parameters of the buses (`tab_parameter.powerflow`: V, Varg)\nand the components (`tab_parameter.powerflow`: P, Q). OPF limits and costs are in\n`tab_parameter.operation` and `tab_parameter.OPF` of the buses, components and\nbranches; user-defined costs and constraints are the options Cost and Constraint of\n`calculate_optimal_powerflow` and `build_opf_problem`.",
+      "Desc": "- Owns the topology (which buses, branches and global controllers exist), the system\n  base in `tab_parameter.base` (Hz, baseMVA) and the solver objects `solver_*`.\n- Every analysis starts here: the method reads its settings from a solver object, hands\n  the network to it and returns a result object.\n- Not where the numbers are: bus voltages belong to `Bus`, the model equations to\n  `Component` and the controllers, the numerical methods to the Solver classes.\n- Results are returned, never stored in the network. The one exception: `initialize`\n  writes the equilibrium into the buses, components and controllers.\n- Top of the object tree, with no parent. It is the parent of its buses, branches,\n  global controllers and scenarios; only the network sets their back references\n  (`Bus.a_PowerNetwork`, `Branch.a_PowerNetwork`, `Branch.a_Bus`,\n  `GlobalController.a_PowerNetwork`, `Scenario.a_PowerNetwork`). The remove methods\n  delete the buses, branches, global controllers and scenarios they take out.\n- Every edit is reported to the network's `handle_edit` (`LayerPackage.log_edit`), also\n  before the first initialize. It keeps at most one slack bus, and marks the stale tag\n  `powerflow` (`sct_stale`) for the edits that change the power flow: baseMVA, buses and\n  branches added, removed or replaced, bus parameters (powerflow, dynamics), the slack\n  bus, components connected, replaced or removed, branch dynamics and component\n  powerflow parameters. A Hz edit marks its stale tag `odefcn` (the function handles of\n  every model; the edit does not reach them). The components and controllers mark\n  their own stale tags.\n- `initialize` brings every layer up to date; the analyses only read the stale tags\n  they need and stop with their own error (GUILDA:PowerNetwork:SimulateStale,\n  SolverCPF:Stale, and PowerSystemModel:Stale of get_sys), naming the\n  reasons, until it has run.\n\nA network is built by adding buses (`add_bus`) and branches (`add_branch`); the\ncomponents (generators, loads, ...) are added to the buses (`Bus.add_component`) and\nlocal controllers to the components. The network runs the analyses:\n\n- power flow (`calculate_powerflow`), power flow with the inputs of the components held\n  (`calculate_fixed_input_powerflow`) and optimal power flow (`calculate_optimal_powerflow`)\n- the data of the power flow and the OPF (`get_pf_condition`, `get_opf_condition`)\n- continuation power flow (`calculate_continuation_powerflow`)\n- equilibrium (`initialize`), time simulation (`simulate`) of the scenarios it holds\n  (`add_scenario`, `remove_scenario`, `a_Scenario`)\n- linearization and eigenvalue analysis (`get_sys`)\n- network diagrams (`plot_diagram`, the black-and-white `plot_single_line_diagram`) and their layout (`get_layout`, `set_layout`), spring-mass pictures of the equilibrium\n  (`plot_spring_model`), the signal connections of the controllers\n  (`disp_connection`, `plot_connection`) and CSV / MATPOWER import and export\n- the check of the model functions of every component and local controller (`validate`)\n  and an HTML report of the whole model (`export_report`)\n\nEach analysis runs a solver object stored in a `solver_*` property; a subclass of the\nnetwork may replace it with a subclass of the solver. `solver_PF` keeps no settings\n(they are in GUILDA.setting), only the warm start solution; the other solvers hold\nstored defaults, kept between runs. Name-Value options of a call override the settings\nfor that call only. Results are returned (calculate_powerflow and initialize: in the\nform of their Format option) and never stored in the network or the solver.\n\nThe scenarios (`a_Scenario`) are created by `add_scenario` and deleted by\n`remove_scenario`; their tags share the name space of the other children, but they are\nnot model data and do not make the equilibrium stale.\n\nThe parameters of the network (`tab_parameter.base`):\n\n- `Hz` [Hz]: nominal frequency. Models read it with get_Hz() and receive it as omega0.\n  Set by the constructor (GUILDA.config(\"PowerSystemModel\",\"Hz\")), by writing the table and by\n  import. An edit marks the stale tag `odefcn` of the network: initialize only\n  rebuilds the function handles (each model compares the frequency it was built with).\n- `baseMVA` [MVA]: system base of all per-unit values (default 100). Stored per-unit\n  values are not converted when it changes. Set by the constructor, by writing the\n  table, import and import_matpower. An edit makes the power flow stale.\n\nPower-flow settings are parameters of the buses (`tab_parameter.powerflow`: V, Varg)\nand the components (`tab_parameter.powerflow`: P, Q). OPF limits and costs are in\n`tab_parameter.operation` and `tab_parameter.OPF` of the buses, components and\nbranches; user-defined costs and constraints are the options Cost and Constraint of\n`calculate_optimal_powerflow` and `build_opf_problem`.",
       "SeeAlso": [
         "Bus",
         "Branch",
@@ -4431,8 +4431,8 @@ window.GUILDA_DOC_INDEX = {
         "Total": 20
       },
       "MethodCount": {
-        "Own": 65,
-        "Total": 75
+        "Own": 66,
+        "Total": 76
       },
       "path": "./database/GUILDAsystem/PowerNetwork.js",
       "Image": "./database/images/PowerNetwork.svg"
@@ -6230,6 +6230,14 @@ window.GUILDA_DOC_INDEX = {
               "Children": [],
               "Class": "PowerNetwork",
               "Method": "export"
+            },
+            {
+              "Name": "export_report.m",
+              "Kind": "file",
+              "Path": "_GUILDAsystem/@PowerNetwork/export_report.m",
+              "Children": [],
+              "Class": "PowerNetwork",
+              "Method": "export_report"
             },
             {
               "Name": "get_admittance_matrix.m",
