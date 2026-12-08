@@ -189,5 +189,19 @@ const tutorialHandsOnData = [
       { text: "Vary the inverter share, the load step and the governor margin", text_ja: "インバータ電源の割合、負荷の増え方、ガバナの余裕を変えます", time: "1 min", time_ja: "1 分" },
       { text: "Vary the virtual inertia and droop of grid-forming inverters (VSG) and compare", text_ja: "グリッドフォーミングインバータ（VSG）の仮想慣性と垂下特性を変えて比べます", time: "1 min", time_ja: "1 分" }
     ]
+  },
+  {
+    folder: "HandsOn-RetrofitStability",
+    analyses: ["ode", "lin"],
+    title: "Retrofit control and stability",
+    title_ja: "レトロフィット制御と安定性",
+    summary: "On the IEEE 68-bus system, add controllers designed from one generator alone to 13 generators one by one. LQR controllers make the system unstable from the second one; retrofit controllers leave every eigenvalue of the system in place however many are added, and damp the swing after a field-voltage disturbance more with each one. They do not act on a bus fault.",
+    summary_ja: "IEEE 68 母線系統の 13 台の発電機に、その発電機のモデルだけで設計した制御器を 1 台ずつ付け加えます。LQR 制御器は 2 台目から系統を不安定にします。レトロフィット制御器は、何台付けても系統の固有値を動かさず、界磁電圧の外乱のあとの揺れを、付けるたびに小さくします。母線の地絡には働きません。",
+    stages: [
+      { text: "The network, the two disturbances, the L2 norm of the swing and the task", text_ja: "対象の系統と 2 つの外乱、揺れの評価、課題", time: "30 s", time_ja: "30 秒" },
+      { text: "Disturbance scenarios, L2 norm, eigenvalues, attaching LQR and retrofit controllers", text_ja: "外乱のシナリオ、L2 ノルム、固有値、LQR 制御器とレトロフィット制御器の付け方", time: "10 s", time_ja: "10 秒" },
+      { text: "Vary the fault point; add LQR controllers one by one", text_ja: "地絡の場所を変え、LQR 制御器を 1 台ずつ増やします", time: "1.5 min", time_ja: "1.5 分" },
+      { text: "Add retrofit controllers one by one, choose your own set of generators, and compare with LQR", text_ja: "レトロフィット制御器を 1 台ずつ増やし、付ける発電機の組合せを選んで、LQR 制御器と比べます", time: "2.5 min", time_ja: "2.5 分" }
+    ]
   }
 ];
