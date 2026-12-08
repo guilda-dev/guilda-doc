@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title data-title-ja="GUILDA ドキュメント - ホーム">GUILDA Documentation - Home</title>
   <script src="doc-lang.js?v=20261126f"></script>
-  <link rel="stylesheet" href="style.css?v=20261208b">
+  <link rel="stylesheet" href="style.css?v=20261208c">
   <style>
     /* Header links to the pages of _GUILDAdoc/ (class reference, For Developer) */
     a.tab-button.tab-link { text-decoration: none; }
@@ -38,6 +38,7 @@
         <button class="tab-button" onclick="openTab('tab-getting-started')"><svg class="tab-icon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 16H7M17.5 16H21.5M9.4 15 17 8.5"/><circle cx="8.25" cy="16" r="1.25"/><circle cx="16.25" cy="16" r="1.25"/></svg><span lang="en">Getting Started</span><span lang="ja">はじめに</span></button>
         <button class="tab-button" onclick="openTab('tab-tutorial')"><svg class="tab-icon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8h18M12 3v5M6 8v10M12 8v10M18 8v10M4.5 16.5 6 18l1.5-1.5M10.5 16.5 12 18l1.5-1.5M16.5 16.5 18 18l1.5-1.5"/></svg><span lang="en">Tutorial</span><span lang="ja">チュートリアル</span></button>
         <a class="tab-button tab-link" href="_GUILDAdoc/index.html#tab-reference"><svg class="tab-icon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/><path d="M1.5 12h2M20.5 12h2"/></svg><span lang="en">Reference</span><span lang="ja">リファレンス</span></a>
+        <button class="tab-button" onclick="openTab('tab-background')"><svg class="tab-icon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.5C10 5 6.5 4.5 3 5v13.5c3.5-.5 7 0 9 1.5 2-1.5 5.5-2 9-1.5V5c-3.5-.5-7 0-9 1.5ZM12 6.5V20"/></svg><span lang="en">Background</span><span lang="ja">背景知識</span></button>
         <a class="tab-button tab-link" href="_GUILDAdoc/index.html#tab-developer"><svg class="tab-icon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="6.5" width="10" height="11" rx="1.5"/><path d="M1.5 12H7M4.5 9.5 7 12l-2.5 2.5M17 12h5.5M20 9.5l2.5 2.5-2.5 2.5M9.5 12h5M11 9.5h2M10.5 14.5h3"/></svg><span lang="en">For Developer</span><span lang="ja">開発者向け</span></a>
       </div>
     </div>
@@ -1089,6 +1090,321 @@ res.plot_eigenvalue();</code></pre>
       <ul id="tutorial-reference-list" class="tutorial-ref-list"></ul>
     </div>
 
+    <div id="tab-background" class="tab-content">
+      <h1><span lang="en">Power systems as differential-algebraic equations</span><span lang="ja">微分代数方程式で表す電力系統</span></h1>
+      <p lang="en">GUILDA describes a whole power system as one set of differential-algebraic equations (DAE). This page explains how these equations are built, for readers who know ordinary differential equations and state-space models but have not studied power systems. Each part names the GUILDA class or method that does it.</p>
+      <p lang="ja">GUILDA は、電力系統全体を一つの微分代数方程式（DAE）として表します。このページでは、常微分方程式や状態空間モデルは知っているものの電力系統は学んでいない読者に向けて、この方程式の組み立て方を説明します。各項目では、対応する GUILDA のクラスやメソッドも示します。</p>
+
+      <nav class="bg-toc" aria-label="Contents">
+        <ol lang="en">
+          <li><a href="#bg-why">Why differential and algebraic equations</a></li>
+          <li><a href="#bg-phasor">Phasors</a></li>
+          <li><a href="#bg-network">The network: admittance matrix and current balance</a></li>
+          <li><a href="#bg-device">A device: an input-output system at its bus</a></li>
+          <li><a href="#bg-assemble">Assembling the whole system</a></li>
+          <li><a href="#bg-equilibrium">Equilibrium: power flow, then each device</a></li>
+          <li><a href="#bg-linear">Linearization and small-signal stability</a></li>
+        </ol>
+        <ol lang="ja">
+          <li><a href="#bg-why">なぜ微分方程式と代数方程式になるのか</a></li>
+          <li><a href="#bg-phasor">フェーザ</a></li>
+          <li><a href="#bg-network">ネットワーク：アドミタンス行列と電流の釣り合い</a></li>
+          <li><a href="#bg-device">機器：母線につながる入出力システム</a></li>
+          <li><a href="#bg-assemble">系統全体の組み立て</a></li>
+          <li><a href="#bg-equilibrium">平衡点：潮流計算から機器の平衡点へ</a></li>
+          <li><a href="#bg-linear">近似線形化と小信号安定性</a></li>
+        </ol>
+      </nav>
+
+      <!-- 1 -->
+      <h2 id="bg-why"><span lang="en">1. Why differential and algebraic equations</span><span lang="ja">1. なぜ微分方程式と代数方程式になるのか</span></h2>
+      <p lang="en">A power system consists of devices, such as generators, loads and inverters, connected to buses, and of transmission lines between the buses. The quantities that matter for stability, such as the rotor angle and the rotor speed of a generator, change on time scales of, typically, about 0.1 s to tens of seconds. They are states with differential equations.</p>
+      <p lang="ja">電力系統は、母線につながる発電機・負荷・インバータなどの機器と、母線どうしを結ぶ送電線からなります。安定性で問題になる量、たとえば発電機の回転子の位相角や回転速度は、目安としておよそ 0.1 秒から数十秒の時間スケールで変化します。これらは微分方程式をもつ状態です。</p>
+      <p lang="en">The voltages and currents of the lines also follow differential equations of inductors and capacitors, but their transients typically decay within milliseconds. On the time scale of the devices they can be taken as settled at every instant, so the network gives algebraic equations. The bus voltages have no derivative of their own: at each time they are determined by the states and inputs of the devices.</p>
+      <p lang="ja">送電線の電圧・電流もインダクタやキャパシタの微分方程式に従いますが、その過渡現象は目安として数ミリ秒以内に減衰します。機器の時間スケールで見れば各時刻で落ち着いているとみなせるので、ネットワークは代数方程式を与えます。母線電圧はそれ自身の微分をもたず、各時刻の機器の状態と入力によって決まります。</p>
+      <p lang="en">The whole system therefore takes the form below, with the states <span class="bg-math-inline" data-tex="x"></span> of the devices, the bus voltages <span class="bg-math-inline" data-tex="V"></span> and the inputs <span class="bg-math-inline" data-tex="u"></span>. The first line is the differential part, the second the algebraic part, written in GUILDA as the balance of currents at the buses (Section 3).</p>
+      <p lang="ja">そのため系統全体は、機器の状態 <span class="bg-math-inline" data-tex="x"></span>、母線電圧 <span class="bg-math-inline" data-tex="V"></span>、入力 <span class="bg-math-inline" data-tex="u"></span> を使って次の形になります。1 行目が微分方程式、2 行目が代数方程式で、GUILDA では代数方程式を母線での電流の釣り合いとして書きます（3 節）。</p>
+      <div class="bg-math" data-tex="\begin{aligned} M\dot{x} &amp;= f(x, V, u) \\ 0 &amp;= I(x, V, u) - Y V \end{aligned}"></div>
+      <p lang="en">The bus voltages could be eliminated, but GUILDA keeps them as variables. Each device is then described only through the voltage of its own bus and the current it injects into that bus. Device models can therefore be written, added and replaced one by one, and a change of the network, such as a fault or an opened line, changes only the algebraic part.</p>
+      <p lang="ja">母線電圧を消去することもできますが、GUILDA は母線電圧を変数として残します。こうすると、各機器は自分の母線の電圧と、その母線に流し込む電流だけで記述できます。そのため機器のモデルを一つずつ書き、追加し、差し替えることができ、地絡や線路の開放のようなネットワークの変化は代数方程式の側だけを変えます。</p>
+
+      <figure class="bg-fig">
+        <svg viewBox="0 0 680 360" role="img" aria-labelledby="bg-fig-structure-cap">
+          <defs>
+            <marker id="bg-arr-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="hd is-v" d="M0 1 L10 5 L0 9 Z"/></marker>
+            <marker id="bg-arr-i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="hd is-i" d="M0 1 L10 5 L0 9 Z"/></marker>
+          </defs>
+          <!-- devices -->
+          <rect class="bx is-dev" x="10" y="20" width="250" height="76" rx="6"/>
+          <text lang="en" class="nm" x="22" y="44">Generator</text>
+          <text lang="ja" class="nm" x="22" y="44">発電機</text>
+          <text class="mono" x="22" y="66">gen-classical</text>
+          <text class="mu" x="22" y="86">x = (delta, omega), u = (Pmech, Vfield)</text>
+
+          <rect class="bx is-dev" x="10" y="122" width="250" height="76" rx="6"/>
+          <text lang="en" class="nm" x="22" y="146">Load</text>
+          <text lang="ja" class="nm" x="22" y="146">負荷</text>
+          <text class="mono" x="22" y="168">load-impedance</text>
+          <text lang="en" class="mu" x="22" y="188">no state, u = (R, X)</text>
+          <text lang="ja" class="mu" x="22" y="188">状態なし、u = (R, X)</text>
+
+          <rect class="bx is-dev" x="10" y="224" width="250" height="76" rx="6"/>
+          <text lang="en" class="nm" x="22" y="248">Inverter</text>
+          <text lang="ja" class="nm" x="22" y="248">インバータ</text>
+          <text class="mono" x="22" y="270">gfl-static</text>
+          <text lang="en" class="mu" x="22" y="290">no state, u = (Pref, Qref)</text>
+          <text lang="ja" class="mu" x="22" y="290">状態なし、u = (Pref, Qref)</text>
+
+          <!-- bus bars -->
+          <path class="bus" d="M340 30 V86 M340 132 V188 M340 234 V290"/>
+          <text class="mono" x="340" y="22" text-anchor="middle">B001</text>
+          <text class="mono" x="340" y="124" text-anchor="middle">B002</text>
+          <text class="mono" x="340" y="226" text-anchor="middle">B003</text>
+
+          <!-- V into the device, I into the bus -->
+          <path class="ln is-v" d="M336 46 H264" marker-end="url(#bg-arr-v)"/>
+          <path class="ln is-i" d="M262 70 H334" marker-end="url(#bg-arr-i)"/>
+          <text class="sym" x="292" y="40" style="fill: var(--gem-2)">V<tspan font-size="12" baseline-shift="sub">1</tspan></text>
+          <text class="sym" x="292" y="90" style="fill: var(--brand)">I<tspan font-size="12" baseline-shift="sub">1</tspan></text>
+          <path class="ln is-v" d="M336 148 H264" marker-end="url(#bg-arr-v)"/>
+          <path class="ln is-i" d="M262 172 H334" marker-end="url(#bg-arr-i)"/>
+          <text class="sym" x="292" y="142" style="fill: var(--gem-2)">V<tspan font-size="12" baseline-shift="sub">2</tspan></text>
+          <text class="sym" x="292" y="192" style="fill: var(--brand)">I<tspan font-size="12" baseline-shift="sub">2</tspan></text>
+          <path class="ln is-v" d="M336 250 H264" marker-end="url(#bg-arr-v)"/>
+          <path class="ln is-i" d="M262 274 H334" marker-end="url(#bg-arr-i)"/>
+          <text class="sym" x="292" y="244" style="fill: var(--gem-2)">V<tspan font-size="12" baseline-shift="sub">3</tspan></text>
+          <text class="sym" x="292" y="294" style="fill: var(--brand)">I<tspan font-size="12" baseline-shift="sub">3</tspan></text>
+
+          <!-- network: the three buses continue as nodes, joined by branches -->
+          <rect class="bx is-net" x="420" y="20" width="250" height="280" rx="6"/>
+          <path class="ln" d="M342 58 H461 M342 160 H461 M342 262 H461"/>
+          <path class="ln" d="M470 67 V151 M470 169 V253 M478 63 C545 100 545 220 478 257"/>
+          <circle class="nd" cx="470" cy="58" r="9"/>
+          <circle class="nd" cx="470" cy="160" r="9"/>
+          <circle class="nd" cx="470" cy="262" r="9"/>
+          <text lang="en" class="nm" x="600" y="96" text-anchor="middle">Network</text>
+          <text lang="ja" class="nm" x="600" y="96" text-anchor="middle">ネットワーク</text>
+          <text lang="en" class="mu" x="600" y="116" text-anchor="middle">branches, shunts</text>
+          <text lang="ja" class="mu" x="600" y="116" text-anchor="middle">ブランチ・シャント</text>
+          <text class="sym" x="600" y="182" text-anchor="middle" style="fill: var(--gem-2)">I = Y V</text>
+          <text lang="en" class="mu" x="600" y="204" text-anchor="middle">current balance</text>
+          <text lang="ja" class="mu" x="600" y="204" text-anchor="middle">各母線の電流の釣り合い</text>
+          <text lang="en" class="mu" x="600" y="222" text-anchor="middle">of every bus</text>
+
+          <!-- the two parts of the DAE -->
+          <text lang="en" class="br" x="135" y="328" text-anchor="middle">Differential equations</text>
+          <text lang="ja" class="br" x="135" y="328" text-anchor="middle">微分方程式</text>
+          <text class="sym" x="135" y="350" text-anchor="middle">M&#7819; = f(x, V, u)</text>
+          <text lang="en" class="or" x="545" y="328" text-anchor="middle">Algebraic equations</text>
+          <text lang="ja" class="or" x="545" y="328" text-anchor="middle">代数方程式</text>
+          <text class="sym" x="545" y="350" text-anchor="middle">0 = I(x, V, u) &#8722; Y V</text>
+        </svg>
+        <figcaption id="bg-fig-structure-cap"><span lang="en">Each device reads the voltage of its own bus and injects a current into it. The network relates the voltages and currents of all buses.</span><span lang="ja">各機器は自分の母線の電圧を受け取り、その母線に電流を流し込みます。ネットワークはすべての母線の電圧と電流を結び付けます。</span></figcaption>
+      </figure>
+
+      <!-- 2 -->
+      <h2 id="bg-phasor"><span lang="en">2. Phasors</span><span lang="ja">2. フェーザ</span></h2>
+      <p lang="en">An AC voltage oscillates at the network frequency <span class="bg-math-inline" data-tex="\omega_0"></span> (50 Hz or 60 Hz; <code>Hz</code> in <code>tab_parameter.base</code> of <code>PowerNetwork</code>, read by <code>get_Hz()</code>). A sinusoid whose amplitude and phase change slowly is represented by a complex number, its phasor:</p>
+      <p lang="ja">交流の電圧は系統周波数 <span class="bg-math-inline" data-tex="\omega_0"></span>（50 Hz または 60 Hz。<code>PowerNetwork</code> の <code>tab_parameter.base</code> の <code>Hz</code> で、<code>get_Hz()</code> で読めます）で振動します。振幅と位相がゆっくり変わる正弦波は、フェーザと呼ぶ複素数で表します。</p>
+      <div class="bg-math" data-tex="v(t) = \sqrt{2}\,|V|\cos(2\pi\omega_0 t + \theta) \quad\longleftrightarrow\quad V = |V|e^{j\theta} = V_\mathrm{re} + jV_\mathrm{im}"></div>
+      <p lang="en">For a steady sinusoid, the time derivative becomes multiplication by <span class="bg-math-inline" data-tex="j2\pi\omega_0"></span>, so the equations of inductors and capacitors become linear algebraic relations between phasors; an inductance <span class="bg-math-inline" data-tex="L"></span> gives <span class="bg-math-inline" data-tex="V = j2\pi\omega_0 L\, I"></span>. What remains as dynamics are the slow changes of the magnitudes and angles. GUILDA holds a bus voltage as its real and imaginary parts <code>Vre</code> and <code>Vim</code>, and all quantities are per unit on the system base (<code>baseMVA</code> in <code>tab_parameter.base</code>).</p>
+      <p lang="ja">定常な正弦波では時間微分が <span class="bg-math-inline" data-tex="j2\pi\omega_0"></span> 倍になるので、インダクタやキャパシタの式はフェーザどうしの線形な代数式になります。たとえばインダクタンス <span class="bg-math-inline" data-tex="L"></span> では <span class="bg-math-inline" data-tex="V = j2\pi\omega_0 L\, I"></span> です。ダイナミクスとして残るのは、振幅と位相角のゆっくりした変化です。GUILDA は母線電圧を実部 <code>Vre</code> と虚部 <code>Vim</code> で保持し、量はすべてシステム基準（<code>tab_parameter.base</code> の <code>baseMVA</code>）の単位法で表します。</p>
+
+      <!-- 3 -->
+      <h2 id="bg-network"><span lang="en">3. The network: admittance matrix and current balance</span><span lang="ja">3. ネットワーク：アドミタンス行列と電流の釣り合い</span></h2>
+      <p lang="en">A transmission line is modelled as a pi circuit (<a href="_GUILDAdoc/class.html?class=branch.pi"><code>branch.pi</code></a>): a series impedance <span class="bg-math-inline" data-tex="R + jX"></span> and a shunt susceptance <span class="bg-math-inline" data-tex="jC"></span> at each end. With the currents injected into the line at its two ends,</p>
+      <p lang="ja">送電線は π 型回路（<a href="_GUILDAdoc/class.html?class=branch.pi"><code>branch.pi</code></a>）で表します。直列インピーダンス <span class="bg-math-inline" data-tex="R + jX"></span> と、両端のシャントサセプタンス <span class="bg-math-inline" data-tex="jC"></span> からなります。両端から線路に流し込む電流は次のようになります。</p>
+      <div class="bg-math" data-tex="\begin{bmatrix} I_\mathrm{from} \\ I_\mathrm{to} \end{bmatrix} = \begin{bmatrix} y + jC &amp; -y \\ -y &amp; y + jC \end{bmatrix} \begin{bmatrix} V_\mathrm{from} \\ V_\mathrm{to} \end{bmatrix}, \qquad y = \frac{1}{R + jX}"></div>
+      <p lang="en">Adding up these matrices of all branches and the shunt admittances of the buses gives the bus admittance matrix <span class="bg-math-inline" data-tex="Y"></span>, an <span class="bg-math-inline" data-tex="N \times N"></span> complex matrix for <span class="bg-math-inline" data-tex="N"></span> buses (<a href="_GUILDAdoc/method.html?class=PowerNetwork&amp;method=get_admittance_matrix"><code>net.get_admittance_matrix</code></a>). Transformers (<code>branch.pi_transformer</code>, <code>branch.two_winding_transformer</code>) enter in the same way. An off-diagonal entry <span class="bg-math-inline" data-tex="Y_{ij}"></span> is nonzero only when buses <span class="bg-math-inline" data-tex="i"></span> and <span class="bg-math-inline" data-tex="j"></span> are connected, so <span class="bg-math-inline" data-tex="Y"></span> is sparse and has the pattern of the topology.</p>
+      <p lang="ja">すべてのブランチのこの行列と、母線のシャントアドミタンスを足し合わせると、母線アドミタンス行列 <span class="bg-math-inline" data-tex="Y"></span> が得られます。母線が <span class="bg-math-inline" data-tex="N"></span> 個なら <span class="bg-math-inline" data-tex="N \times N"></span> の複素行列です（<a href="_GUILDAdoc/method.html?class=PowerNetwork&amp;method=get_admittance_matrix"><code>net.get_admittance_matrix</code></a>）。変圧器（<code>branch.pi_transformer</code>、<code>branch.two_winding_transformer</code>）も同じように加わります。非対角成分 <span class="bg-math-inline" data-tex="Y_{ij}"></span> は母線 <span class="bg-math-inline" data-tex="i"></span> と <span class="bg-math-inline" data-tex="j"></span> がつながっているときだけ 0 でないので、<span class="bg-math-inline" data-tex="Y"></span> は疎行列で、その非零パターンは系統のつながり方を表します。</p>
+      <p lang="en">At each bus, the current flowing into the network equals the sum of the currents injected by the devices on that bus (Kirchhoff's current law). With <span class="bg-math-inline" data-tex="\mathcal{C}_i"></span> the devices on bus <span class="bg-math-inline" data-tex="i"></span>,</p>
+      <p lang="ja">各母線では、ネットワークへ流れ出す電流が、その母線の機器が流し込む電流の和に等しくなります（キルヒホッフの電流則）。母線 <span class="bg-math-inline" data-tex="i"></span> につながる機器の集合を <span class="bg-math-inline" data-tex="\mathcal{C}_i"></span> とすると、</p>
+      <div class="bg-math" data-tex="\sum_{k \in \mathcal{C}_i} I_k = \sum_{j=1}^{N} Y_{ij} V_j \qquad (i = 1, \dots, N)"></div>
+      <p lang="en">A bus without devices has 0 on the left side. These are <span class="bg-math-inline" data-tex="2N"></span> real equations (real and imaginary parts), as many as the real and imaginary parts of the bus voltages: they are the algebraic equations of the DAE. The power that the devices supply to bus <span class="bg-math-inline" data-tex="i"></span> is <span class="bg-math-inline" data-tex="P_i + jQ_i = V_i \overline{I_i}"></span>, where <span class="bg-math-inline" data-tex="I_i"></span> is the left side above; written with powers, the current balance becomes the power-flow equations of Section 6.</p>
+      <p lang="ja">機器のない母線では左辺が 0 です。実部と虚部で <span class="bg-math-inline" data-tex="2N"></span> 本の実数の式があり、その数は母線電圧の実部と虚部の数と同じです。これが DAE の代数方程式です。機器が母線 <span class="bg-math-inline" data-tex="i"></span> に供給する電力は、上の式の左辺を <span class="bg-math-inline" data-tex="I_i"></span> として <span class="bg-math-inline" data-tex="P_i + jQ_i = V_i \overline{I_i}"></span> です。電流の釣り合いを電力で書き直したものが、6 節の潮流方程式です。</p>
+
+      <!-- 4 -->
+      <h2 id="bg-device"><span lang="en">4. A device: an input-output system at its bus</span><span lang="ja">4. 機器：母線につながる入出力システム</span></h2>
+      <p lang="en">In GUILDA a device connected to a bus is a <a href="_GUILDAdoc/class.html?class=Component"><code>Component</code></a>, added with <code>Bus.add_component</code> and a model key. It is a dynamical system with the state <span class="bg-math-inline" data-tex="x"></span>; its inputs are the voltage <span class="bg-math-inline" data-tex="V"></span> of its bus and the input signals <span class="bg-math-inline" data-tex="u"></span>, and its output is the current <span class="bg-math-inline" data-tex="I"></span> it injects into the bus (positive for generation). It may also have output signals <span class="bg-math-inline" data-tex="y"></span> that controllers read.</p>
+      <p lang="ja">GUILDA では、母線につながる機器は <a href="_GUILDAdoc/class.html?class=Component"><code>Component</code></a> で、<code>Bus.add_component</code> にモデルの Key を与えて追加します。機器は状態 <span class="bg-math-inline" data-tex="x"></span> をもつ動的システムで、入力は母線の電圧 <span class="bg-math-inline" data-tex="V"></span> と入力信号 <span class="bg-math-inline" data-tex="u"></span>、出力は母線に流し込む電流 <span class="bg-math-inline" data-tex="I"></span>（発電の向きが正）です。制御器が読む出力信号 <span class="bg-math-inline" data-tex="y"></span> をもつこともあります。</p>
+      <div class="bg-math" data-tex="M\dot{x} = f(x, V, u), \qquad I = h(x, V, u), \qquad y = g(x, V)"></div>
+      <p lang="en">These are the functions <code>fcn_Mass</code>, <code>fcn_dx</code>, <code>fcn_I</code> and <code>fcn_Y</code> of the class, and the names of <span class="bg-math-inline" data-tex="x"></span>, <span class="bg-math-inline" data-tex="u"></span> and <span class="bg-math-inline" data-tex="y"></span> are its properties <code>sv_x</code>, <code>sv_u</code> and <code>sv_y</code>. None of them takes the voltage of another bus or the current of another device: devices interact only through the network equation of Section 3. <code>GUILDA.disp_equations("gen-classical")</code> prints the equations and variables of a model key, and <code>comp.disp_io()</code> the values of <span class="bg-math-inline" data-tex="x, V, u"></span> and of <span class="bg-math-inline" data-tex="\dot{x}, I, y"></span> of a component at its equilibrium.</p>
+      <p lang="ja">これらはクラスの関数 <code>fcn_Mass</code>、<code>fcn_dx</code>、<code>fcn_I</code>、<code>fcn_Y</code> で、<span class="bg-math-inline" data-tex="x"></span>、<span class="bg-math-inline" data-tex="u"></span>、<span class="bg-math-inline" data-tex="y"></span> の名前はプロパティ <code>sv_x</code>、<code>sv_u</code>、<code>sv_y</code> にあります。どの関数も、ほかの母線の電圧やほかの機器の電流を引数にとりません。機器どうしは 3 節のネットワークの式を通してだけ影響し合います。<code>GUILDA.disp_equations("gen-classical")</code> でモデルの Key の方程式と変数を、<code>comp.disp_io()</code> で機器の平衡点での <span class="bg-math-inline" data-tex="x, V, u"></span> と <span class="bg-math-inline" data-tex="\dot{x}, I, y"></span> の値を表示できます。</p>
+
+      <h3><span lang="en">Generators</span><span lang="ja">発電機</span></h3>
+      <p lang="en">The simplest generator model is the classical model (<a href="_GUILDAdoc/class.html?class=component.generator.classical"><code>gen-classical</code></a>). Its states are the rotor angle <span class="bg-math-inline" data-tex="\delta"></span> [rad], measured in the frame that rotates at <span class="bg-math-inline" data-tex="\omega_0"></span> like the phasors, and the speed deviation <span class="bg-math-inline" data-tex="\omega"></span> [pu]. Its inputs are the mechanical power <span class="bg-math-inline" data-tex="P_\mathrm{mech}"></span> and the field voltage <span class="bg-math-inline" data-tex="V_\mathrm{field}"></span>.</p>
+      <p lang="ja">最も簡単な発電機のモデルは古典モデル（<a href="_GUILDAdoc/class.html?class=component.generator.classical"><code>gen-classical</code></a>）です。状態は、フェーザと同じく <span class="bg-math-inline" data-tex="\omega_0"></span> で回転する座標で測った回転子の位相角 <span class="bg-math-inline" data-tex="\delta"></span> [rad] と、回転速度の偏差 <span class="bg-math-inline" data-tex="\omega"></span> [pu] です。入力は機械入力 <span class="bg-math-inline" data-tex="P_\mathrm{mech}"></span> と界磁電圧 <span class="bg-math-inline" data-tex="V_\mathrm{field}"></span> です。</p>
+      <div class="bg-math" data-tex="\begin{aligned} \dot{\delta} &amp;= 2\pi\omega_0\,\omega \\ M\dot{\omega} &amp;= -D\,\omega - P + P_\mathrm{mech} \end{aligned}"></div>
+      <p lang="en"><span class="bg-math-inline" data-tex="M"></span> is the inertia constant, <span class="bg-math-inline" data-tex="D"></span> the damping coefficient and <span class="bg-math-inline" data-tex="P"></span> the active power supplied to the bus. When the two reactances of the model are equal, <span class="bg-math-inline" data-tex="X_d = X_q = X"></span>, the generator is the voltage source <span class="bg-math-inline" data-tex="V_\mathrm{field}\,e^{j\delta}"></span> behind the reactance <span class="bg-math-inline" data-tex="X"></span>:</p>
+      <p lang="ja"><span class="bg-math-inline" data-tex="M"></span> は慣性定数、<span class="bg-math-inline" data-tex="D"></span> は制動係数、<span class="bg-math-inline" data-tex="P"></span> は母線に供給する有効電力です。モデルの二つのリアクタンスが等しい場合（<span class="bg-math-inline" data-tex="X_d = X_q = X"></span>）、発電機はリアクタンス <span class="bg-math-inline" data-tex="X"></span> の背後にある電圧源 <span class="bg-math-inline" data-tex="V_\mathrm{field}\,e^{j\delta}"></span> になります。</p>
+      <div class="bg-math" data-tex="I = \frac{V_\mathrm{field}\,e^{j\delta} - V}{jX}, \qquad P = \frac{V_\mathrm{field}\,|V|}{X}\sin(\delta - \theta)"></div>
+      <p lang="en">The power depends on the angle difference <span class="bg-math-inline" data-tex="\delta - \theta"></span> between the rotor and the bus voltage. While this difference is within ±90°, a rotor that moves ahead supplies more power and is slowed down, so the generators swing against each other like masses connected by springs (<code>net.plot_spring_model</code> draws this picture of an equilibrium). Other generator models add states of the field and damper circuits: <code>gen-1axis</code> adds <code>Eq</code>, <code>gen-2axis</code> <code>Eq</code> and <code>Ed</code>, and <code>gen-park</code> <code>Eq</code>, <code>Ed</code>, <code>psiq</code> and <code>psid</code>. <code>gen-droop</code> has no inertia and only the angle <code>delta</code>.</p>
+      <p lang="ja">電力は回転子と母線電圧の位相角の差 <span class="bg-math-inline" data-tex="\delta - \theta"></span> で決まります。この差が ±90° の範囲にある間は、先に進んだ回転子ほど多くの電力を送り出して減速するので、発電機どうしはばねでつながった質点のように揺れ合います（<code>net.plot_spring_model</code> は平衡点をこの見方で描きます）。ほかの発電機モデルは界磁回路や制動巻線の状態を加えたもので、<code>gen-1axis</code> は <code>Eq</code>、<code>gen-2axis</code> は <code>Eq</code> と <code>Ed</code>、<code>gen-park</code> は <code>Eq</code>、<code>Ed</code>、<code>psiq</code>、<code>psid</code> をもちます。<code>gen-droop</code> は慣性をもたず、状態は位相角 <code>delta</code> だけです。</p>
+
+      <h3><span lang="en">Loads</span><span lang="ja">負荷</span></h3>
+      <p lang="en">The load models have no states; they differ in how their current depends on the bus voltage. <code>load-power</code> keeps <span class="bg-math-inline" data-tex="P"></span> and <span class="bg-math-inline" data-tex="Q"></span> constant, <code>load-current</code> keeps the in-phase and quadrature parts of the current (so <span class="bg-math-inline" data-tex="P"></span> and <span class="bg-math-inline" data-tex="Q"></span> are proportional to <span class="bg-math-inline" data-tex="|V|"></span>), <code>load-impedance</code> is a fixed impedance <span class="bg-math-inline" data-tex="R + jX"></span> (<span class="bg-math-inline" data-tex="P"></span> and <span class="bg-math-inline" data-tex="Q"></span> proportional to <span class="bg-math-inline" data-tex="|V|^2"></span>), and <code>load-ZIP</code> mixes the three. Their setpoints, such as <code>Pload</code> and <code>Qload</code>, are the inputs <span class="bg-math-inline" data-tex="u"></span>. Because <span class="bg-math-inline" data-tex="I"></span> is the current injected into the bus, the power of a consuming load is negative.</p>
+      <p lang="ja">負荷のモデルは状態をもたず、電流が母線電圧にどう依存するかで分かれます。<code>load-power</code> は <span class="bg-math-inline" data-tex="P"></span> と <span class="bg-math-inline" data-tex="Q"></span> を一定に保ち、<code>load-current</code> は電流の同相分と直交分を一定に保ち（<span class="bg-math-inline" data-tex="P"></span> と <span class="bg-math-inline" data-tex="Q"></span> は <span class="bg-math-inline" data-tex="|V|"></span> に比例）、<code>load-impedance</code> は一定のインピーダンス <span class="bg-math-inline" data-tex="R + jX"></span>（<span class="bg-math-inline" data-tex="P"></span> と <span class="bg-math-inline" data-tex="Q"></span> は <span class="bg-math-inline" data-tex="|V|^2"></span> に比例）です。<code>load-ZIP</code> はこの三つを混ぜたものです。<code>Pload</code>、<code>Qload</code> などの設定値は入力 <span class="bg-math-inline" data-tex="u"></span> です。<span class="bg-math-inline" data-tex="I"></span> は母線に流し込む電流なので、電力を消費する負荷の電力は負になります。</p>
+
+      <h3><span lang="en">Inverters</span><span lang="ja">インバータ</span></h3>
+      <p lang="en"><code>gfl-static</code> is a grid-following inverter that injects the constant power <span class="bg-math-inline" data-tex="P_\mathrm{ref} + jQ_\mathrm{ref}"></span>; it has no states. <code>gfm-vsg-classical</code> is a grid-forming inverter controlled as a virtual synchronous generator: its states <code>delta</code> and <code>omega</code> follow the swing equation of the classical model with a virtual inertia.</p>
+      <p lang="ja"><code>gfl-static</code> は一定の電力 <span class="bg-math-inline" data-tex="P_\mathrm{ref} + jQ_\mathrm{ref}"></span> を注入するグリッドフォローイング型インバータで、状態をもちません。<code>gfm-vsg-classical</code> は仮想同期発電機として制御するグリッドフォーミング型インバータで、状態 <code>delta</code> と <code>omega</code> は仮想的な慣性をもつ古典モデルの動揺方程式に従います。</p>
+
+      <div class="bg-table-wrap">
+        <table class="bg-table">
+          <thead>
+            <tr><th><span lang="en">Key</span><span lang="ja">Key</span></th><th><span lang="en">States <code>sv_x</code></span><span lang="ja">状態 <code>sv_x</code></span></th><th><span lang="en">Inputs <code>sv_u</code></span><span lang="ja">入力 <code>sv_u</code></span></th></tr>
+          </thead>
+          <tbody>
+            <tr><td><a href="_GUILDAdoc/class.html?class=component.generator.classical"><code>gen-classical</code></a></td><td><code>delta, omega</code></td><td><code>Pmech, Vfield</code></td></tr>
+            <tr><td><a href="_GUILDAdoc/class.html?class=component.generator.one_axis"><code>gen-1axis</code></a></td><td><code>delta, omega, Eq</code></td><td><code>Pmech, Vfield</code></td></tr>
+            <tr><td><a href="_GUILDAdoc/class.html?class=component.generator.two_axis"><code>gen-2axis</code></a></td><td><code>delta, omega, Eq, Ed</code></td><td><code>Pmech, Vfield</code></td></tr>
+            <tr><td><a href="_GUILDAdoc/class.html?class=component.generator.park"><code>gen-park</code></a></td><td><code>delta, omega, Eq, Ed, psiq, psid</code></td><td><code>Pmech, Vfield</code></td></tr>
+            <tr><td><a href="_GUILDAdoc/class.html?class=component.generator.droop"><code>gen-droop</code></a></td><td><code>delta</code></td><td><code>Pmech, Vfield</code></td></tr>
+            <tr><td><a href="_GUILDAdoc/class.html?class=component.load.power"><code>load-power</code></a></td><td><span lang="en">none</span><span lang="ja">なし</span></td><td><code>Pload, Qload</code></td></tr>
+            <tr><td><a href="_GUILDAdoc/class.html?class=component.load.current"><code>load-current</code></a></td><td><span lang="en">none</span><span lang="ja">なし</span></td><td><code>Ip, Iq</code></td></tr>
+            <tr><td><a href="_GUILDAdoc/class.html?class=component.load.impedance"><code>load-impedance</code></a></td><td><span lang="en">none</span><span lang="ja">なし</span></td><td><code>R, X</code></td></tr>
+            <tr><td><a href="_GUILDAdoc/class.html?class=component.load.ZIP"><code>load-ZIP</code></a></td><td><span lang="en">none</span><span lang="ja">なし</span></td><td><code>Pload, Qload</code></td></tr>
+            <tr><td><a href="_GUILDAdoc/class.html?class=component.GFLInverter.Static"><code>gfl-static</code></a></td><td><span lang="en">none</span><span lang="ja">なし</span></td><td><code>Pref, Qref</code></td></tr>
+            <tr><td><a href="_GUILDAdoc/class.html?class=component.GFMInverter.VSG_classical"><code>gfm-vsg-classical</code></a></td><td><code>delta, omega</code></td><td><code>Pref, Vref</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 5 -->
+      <h2 id="bg-assemble"><span lang="en">5. Assembling the whole system</span><span lang="ja">5. 系統全体の組み立て</span></h2>
+      <p lang="en"><a href="_GUILDAdoc/class.html?class=PowerNetwork"><code>PowerNetwork</code></a> collects the equations of all devices. Stack the states of all devices into <span class="bg-math-inline" data-tex="x"></span>, their inputs into <span class="bg-math-inline" data-tex="u"></span>, and the bus voltages into <span class="bg-math-inline" data-tex="V = (V_{\mathrm{re},1}, V_{\mathrm{im},1}, V_{\mathrm{re},2}, \dots)"></span>. The whole system is the DAE of Section 1:</p>
+      <p lang="ja"><a href="_GUILDAdoc/class.html?class=PowerNetwork"><code>PowerNetwork</code></a> は、すべての機器の方程式をまとめます。全機器の状態を <span class="bg-math-inline" data-tex="x"></span>、入力を <span class="bg-math-inline" data-tex="u"></span>、母線電圧を <span class="bg-math-inline" data-tex="V = (V_{\mathrm{re},1}, V_{\mathrm{im},1}, V_{\mathrm{re},2}, \dots)"></span> に並べると、系統全体は 1 節の DAE になります。</p>
+      <div class="bg-math" data-tex="\begin{aligned} M\dot{x} &amp;= f(x, V, u) \\ 0 &amp;= I(x, V, u) - Y V \end{aligned}"></div>
+      <p lang="en"><span class="bg-math-inline" data-tex="M"></span> is block diagonal and <span class="bg-math-inline" data-tex="f"></span> has one block per device, which reads only the states and inputs of that device and the voltage of its bus. <span class="bg-math-inline" data-tex="I(x, V, u)"></span> lists the bus currents, each the sum of the currents of the devices on that bus. <a href="_GUILDAdoc/method.html?class=PowerNetwork&amp;method=get_variable_map"><code>net.get_variable_map</code></a> gives the order and names of all variables: for example <code>delta_B001SG1</code> is the rotor angle of the generator <code>SG1</code> on bus <code>B001</code>, and <code>Vre_B001</code> the real part of the voltage of bus <code>B001</code>.</p>
+      <p lang="ja"><span class="bg-math-inline" data-tex="M"></span> はブロック対角で、<span class="bg-math-inline" data-tex="f"></span> は機器ごとのブロックからなり、各ブロックはその機器の状態と入力、その母線の電圧だけを読みます。<span class="bg-math-inline" data-tex="I(x, V, u)"></span> は各母線の電流を並べたもので、それぞれその母線の機器の電流の和です。変数の並び順と名前は <a href="_GUILDAdoc/method.html?class=PowerNetwork&amp;method=get_variable_map"><code>net.get_variable_map</code></a> で確認できます。たとえば <code>delta_B001SG1</code> は母線 <code>B001</code> の発電機 <code>SG1</code> の回転子の位相角、<code>Vre_B001</code> は母線 <code>B001</code> の電圧の実部です。</p>
+      <p lang="en">Controllers are dynamical systems added to the same equations. A local controller, such as an AVR, a PSS or a governor (<code>avr-ST1</code>, <code>pss-PSS1</code>, …), is attached to one component: it reads outputs <span class="bg-math-inline" data-tex="y"></span> of the component and the voltage of its bus, and drives inputs such as <code>Vfield</code> and <code>Pmech</code>. A global controller (<code>agc-PI</code>, …) reads the voltages of all buses and drives several components. Their states are part of <span class="bg-math-inline" data-tex="x"></span>, and the fourth output of <code>get_variable_map</code> (the connection map) lists which signal drives which input.</p>
+      <p lang="ja">制御器も同じ方程式に加わる動的システムです。AVR、PSS、ガバナなどのローカル制御器（<code>avr-ST1</code>、<code>pss-PSS1</code> など）は一つの機器に取り付けられ、その機器の出力 <span class="bg-math-inline" data-tex="y"></span> と母線電圧を読んで、<code>Vfield</code> や <code>Pmech</code> などの入力を動かします。グローバル制御器（<code>agc-PI</code> など）はすべての母線の電圧を読み、複数の機器を動かします。制御器の状態も <span class="bg-math-inline" data-tex="x"></span> に含まれ、どの信号がどの入力を動かすかは <code>get_variable_map</code> の 4 番目の出力（接続表）に並びます。</p>
+      <p lang="en"><a href="_GUILDAdoc/method.html?class=PowerNetwork&amp;method=simulate"><code>net.simulate</code></a> integrates this DAE with a MATLAB solver for DAEs (<code>ode15s</code> by default, or <code>ode23t</code>), so that the bus voltages satisfy the current balance at every time step. A disturbance of a scenario changes the algebraic equations for a time interval: a bus fault holds the voltage of the bus at 0, and a branch fault or an opened line changes <span class="bg-math-inline" data-tex="Y"></span>.</p>
+      <p lang="ja"><a href="_GUILDAdoc/method.html?class=PowerNetwork&amp;method=simulate"><code>net.simulate</code></a> は、この DAE を MATLAB の DAE 用ソルバ（既定は <code>ode15s</code>、ほかに <code>ode23t</code>）で積分します。各時間ステップで、母線電圧は電流の釣り合いを満たします。シナリオの外乱は、ある時間区間の代数方程式を変えます。母線地絡はその母線の電圧を 0 に保ち、ブランチの地絡や線路の開放は <span class="bg-math-inline" data-tex="Y"></span> を変えます。</p>
+<pre><code>net = network.IEEE9bus();
+tab = net.get_variable_map();             % every variable of the DAE, in order
+tab(tab.Kind == "x", ["Owner","Name"])    % the states x
+Y = net.get_admittance_matrix();          % bus admittance matrix (a table)</code></pre>
+
+      <!-- 6 -->
+      <h2 id="bg-equilibrium"><span lang="en">6. Equilibrium: power flow, then each device</span><span lang="ja">6. 平衡点：潮流計算から機器の平衡点へ</span></h2>
+      <p lang="en">Simulation and linearization start from an equilibrium <span class="bg-math-inline" data-tex="(x^\star, V^\star, u^\star)"></span>, at which the states do not change and the current balance holds:</p>
+      <p lang="ja">時間応答シミュレーションと近似線形化は、平衡点 <span class="bg-math-inline" data-tex="(x^\star, V^\star, u^\star)"></span> から始めます。平衡点では状態が変化せず、電流の釣り合いが成り立ちます。</p>
+      <div class="bg-math" data-tex="0 = f(x^\star, V^\star, u^\star), \qquad 0 = I(x^\star, V^\star, u^\star) - Y V^\star"></div>
+      <p lang="en">The inputs <span class="bg-math-inline" data-tex="u^\star"></span> are unknown as well: which mechanical power and field voltage keep each generator at rest is part of the answer. GUILDA finds the equilibrium in two steps.</p>
+      <p lang="ja">入力 <span class="bg-math-inline" data-tex="u^\star"></span> も未知数です。各発電機をどの機械入力と界磁電圧で静止させればよいかも、解として求める必要があります。GUILDA は平衡点を次の 2 段階で求めます。</p>
+      <ol class="bg-steps" lang="en">
+        <li><strong>Power flow</strong> (<a href="_GUILDAdoc/method.html?class=PowerNetwork&amp;method=calculate_powerflow"><code>net.calculate_powerflow</code></a>). Each device is represented only by its power at the bus, and the network equation is solved for the bus voltages. Each bus has one of three types. The slack bus (<code>bus.l_isSlack</code>) has its voltage magnitude and angle fixed (bus parameters <code>V</code> and <code>Varg</code>) and supplies the remaining power, including the losses. A PV bus has its active power and voltage magnitude fixed; it is a bus whose components leave <code>Q</code> as <code>NaN</code>. A PQ bus has its active and reactive power fixed. The result is a <a href="_GUILDAdoc/class.html?class=ResultPF"><code>ResultPF</code></a> with the voltage, current and power of every bus.</li>
+        <li><strong>Device equilibria</strong>. With the voltage <span class="bg-math-inline" data-tex="V_i"></span> and the current <span class="bg-math-inline" data-tex="I_i"></span> of its bus known, each component solves its own equations <span class="bg-math-inline" data-tex="f = 0"></span> and <span class="bg-math-inline" data-tex="h = I_i"></span> for <span class="bg-math-inline" data-tex="x^\star"></span> and <span class="bg-math-inline" data-tex="u^\star"></span> (<code>get_equilibrium</code> of its class). The network has been solved in step 1, so each device is solved alone. For the classical generator with <span class="bg-math-inline" data-tex="X_d = X_q = X"></span>, <span class="bg-math-inline" data-tex="\omega^\star = 0"></span>, <span class="bg-math-inline" data-tex="P_\mathrm{mech}^\star = P"></span>, and <span class="bg-math-inline" data-tex="\delta^\star"></span> and <span class="bg-math-inline" data-tex="V_\mathrm{field}^\star"></span> are the angle and magnitude of the internal voltage <span class="bg-math-inline" data-tex="V_\mathrm{field}^\star e^{j\delta^\star} = V + jXI"></span>. For a load the equilibrium is its input: the impedance load takes <span class="bg-math-inline" data-tex="R + jX = -V/I"></span>. When a bus has several components, the bus power is shared among them (<code>Bus.set_equilibrium</code>).</li>
+      </ol>
+      <ol class="bg-steps" lang="ja">
+        <li><strong>潮流計算</strong>（<a href="_GUILDAdoc/method.html?class=PowerNetwork&amp;method=calculate_powerflow"><code>net.calculate_powerflow</code></a>）。各機器を母線での電力だけで表し、ネットワークの式を母線電圧について解きます。母線は 3 種類に分かれます。スラック母線（<code>bus.l_isSlack</code>）は電圧の大きさと位相角を固定し（母線のパラメータ <code>V</code> と <code>Varg</code>）、損失を含む残りの電力を受け持ちます。PV 母線は有効電力と電圧の大きさを固定した母線で、機器の <code>Q</code> を <code>NaN</code> にした母線がこれにあたります。PQ 母線は有効電力と無効電力を固定します。結果は、各母線の電圧・電流・電力をもつ <a href="_GUILDAdoc/class.html?class=ResultPF"><code>ResultPF</code></a> です。</li>
+        <li><strong>機器の平衡点</strong>。母線の電圧 <span class="bg-math-inline" data-tex="V_i"></span> と電流 <span class="bg-math-inline" data-tex="I_i"></span> がわかっているので、各機器は自分の方程式 <span class="bg-math-inline" data-tex="f = 0"></span>、<span class="bg-math-inline" data-tex="h = I_i"></span> を <span class="bg-math-inline" data-tex="x^\star"></span> と <span class="bg-math-inline" data-tex="u^\star"></span> について解きます（クラスの <code>get_equilibrium</code>）。ネットワークは 1 段階目で解けているので、機器は一つずつ単独で解けます。<span class="bg-math-inline" data-tex="X_d = X_q = X"></span> の古典モデルでは <span class="bg-math-inline" data-tex="\omega^\star = 0"></span>、<span class="bg-math-inline" data-tex="P_\mathrm{mech}^\star = P"></span> で、<span class="bg-math-inline" data-tex="\delta^\star"></span> と <span class="bg-math-inline" data-tex="V_\mathrm{field}^\star"></span> は内部電圧 <span class="bg-math-inline" data-tex="V_\mathrm{field}^\star e^{j\delta^\star} = V + jXI"></span> の位相角と大きさです。負荷では入力が平衡点にあたり、インピーダンス負荷は <span class="bg-math-inline" data-tex="R + jX = -V/I"></span> をとります。一つの母線に複数の機器があるときは、母線の電力を機器に分けます（<code>Bus.set_equilibrium</code>）。</li>
+      </ol>
+      <p lang="en"><a href="_GUILDAdoc/method.html?class=PowerNetwork&amp;method=initialize"><code>net.initialize</code></a> runs both steps and stores the result in the model: <code>c_Vequilibrium</code> of each bus, <code>rv_Xequilibrium</code> and <code>rv_Uequilibrium</code> of each component, and the equilibria of the controllers. <code>simulate</code> and <code>get_sys</code> need it.</p>
+      <p lang="ja"><a href="_GUILDAdoc/method.html?class=PowerNetwork&amp;method=initialize"><code>net.initialize</code></a> はこの 2 段階を実行し、結果をモデルに保存します。各母線の <code>c_Vequilibrium</code>、各機器の <code>rv_Xequilibrium</code> と <code>rv_Uequilibrium</code>、制御器の平衡点です。<code>simulate</code> と <code>get_sys</code> の前に必要です。</p>
+
+      <!-- 7 -->
+      <h2 id="bg-linear"><span lang="en">7. Linearization and small-signal stability</span><span lang="ja">7. 近似線形化と小信号安定性</span></h2>
+      <p lang="en">Small deviations <span class="bg-math-inline" data-tex="\Delta x, \Delta v, \Delta u"></span> from the equilibrium, with <span class="bg-math-inline" data-tex="\Delta v"></span> the deviations of <code>Vre</code> and <code>Vim</code> of all buses, follow the linear DAE below. Its matrices are the Jacobians of the equations at the equilibrium, and the second line is the linearized current balance.</p>
+      <p lang="ja">平衡点からの小さなずれ <span class="bg-math-inline" data-tex="\Delta x, \Delta v, \Delta u"></span>（<span class="bg-math-inline" data-tex="\Delta v"></span> は全母線の <code>Vre</code> と <code>Vim</code> のずれ）は、次の線形 DAE に従います。行列は平衡点での方程式のヤコビ行列で、2 行目は線形化した電流の釣り合いです。</p>
+      <div class="bg-math" data-tex="\begin{aligned} E\,\Delta\dot{x} &amp;= A_{xx}\Delta x + A_{xv}\Delta v + B_x \Delta u \\ 0 &amp;= A_{vx}\Delta x + A_{vv}\Delta v + B_v \Delta u \end{aligned}"></div>
+      <p lang="en">When <span class="bg-math-inline" data-tex="A_{vv}"></span> is invertible, the second line gives <span class="bg-math-inline" data-tex="\Delta v"></span>, and substituting it removes the bus voltages:</p>
+      <p lang="ja"><span class="bg-math-inline" data-tex="A_{vv}"></span> が正則なら、2 行目から <span class="bg-math-inline" data-tex="\Delta v"></span> が求まり、これを代入すると母線電圧が消えます。</p>
+      <div class="bg-math" data-tex="E\,\Delta\dot{x} = \bigl(A_{xx} - A_{xv}A_{vv}^{-1}A_{vx}\bigr)\Delta x + \bigl(B_x - A_{xv}A_{vv}^{-1}B_v\bigr)\Delta u"></div>
+      <p lang="en">This is a state-space model of the kind used in control. <a href="_GUILDAdoc/method.html?class=PowerNetwork&amp;method=get_sys"><code>net.get_sys</code></a> returns it as a <a href="_GUILDAdoc/class.html?class=ResultLIN"><code>ResultLIN</code></a>: <code>Type="ODE"</code> (the default setting) is the model with the bus voltages eliminated, and <code>Type="DAE"</code> keeps them as algebraic variables. Its properties <code>A</code>, <code>B</code>, <code>C</code>, <code>D</code>, <code>E</code> and <code>StateName</code> hold the matrices with the names of the variables of <code>get_variable_map</code>. A single device can be linearized too: <code>comp.get_sys()</code> gives the linear model of a component from its bus voltage and inputs to its current and outputs, and the linear model of the network is these device models connected through <span class="bg-math-inline" data-tex="Y"></span>, which gives the block structure in the figure below.</p>
+      <p lang="ja">これは制御でよく使う状態空間モデルです。<a href="_GUILDAdoc/method.html?class=PowerNetwork&amp;method=get_sys"><code>net.get_sys</code></a> はこれを <a href="_GUILDAdoc/class.html?class=ResultLIN"><code>ResultLIN</code></a> として返します。<code>Type="ODE"</code>（既定の設定）は母線電圧を消去したモデル、<code>Type="DAE"</code> は母線電圧を代数変数として残したモデルです。プロパティ <code>A</code>、<code>B</code>、<code>C</code>、<code>D</code>、<code>E</code>、<code>StateName</code> に、<code>get_variable_map</code> の変数名とともに行列が入ります。機器一つも線形化できます。<code>comp.get_sys()</code> は機器の母線電圧と入力から、電流と出力までの線形モデルを返します。ネットワークの線形モデルは、これらの機器の線形モデルを <span class="bg-math-inline" data-tex="Y"></span> でつないだもので、そのため下の図のようなブロック構造になります。</p>
+
+      <figure class="bg-fig">
+        <svg viewBox="0 0 680 330" role="img" aria-labelledby="bg-fig-jacobian-cap">
+          <!-- column labels -->
+          <text class="sym" x="117" y="40" text-anchor="middle">x<tspan font-size="12" baseline-shift="sub">1</tspan></text>
+          <text class="sym" x="151" y="40" text-anchor="middle">x<tspan font-size="12" baseline-shift="sub">2</tspan></text>
+          <text class="sym" x="185" y="40" text-anchor="middle">x<tspan font-size="12" baseline-shift="sub">3</tspan></text>
+          <text class="sym" x="219" y="40" text-anchor="middle">v<tspan font-size="12" baseline-shift="sub">1</tspan></text>
+          <text class="sym" x="253" y="40" text-anchor="middle">v<tspan font-size="12" baseline-shift="sub">2</tspan></text>
+          <text class="sym" x="287" y="40" text-anchor="middle">v<tspan font-size="12" baseline-shift="sub">3</tspan></text>
+          <text class="sym" x="321" y="40" text-anchor="middle">v<tspan font-size="12" baseline-shift="sub">4</tspan></text>
+          <!-- row labels -->
+          <text class="sym" x="88" y="74" text-anchor="end">x<tspan font-size="12" baseline-shift="sub">1</tspan></text>
+          <text class="sym" x="88" y="108" text-anchor="end">x<tspan font-size="12" baseline-shift="sub">2</tspan></text>
+          <text class="sym" x="88" y="142" text-anchor="end">x<tspan font-size="12" baseline-shift="sub">3</tspan></text>
+          <text class="sym" x="88" y="176" text-anchor="end">v<tspan font-size="12" baseline-shift="sub">1</tspan></text>
+          <text class="sym" x="88" y="210" text-anchor="end">v<tspan font-size="12" baseline-shift="sub">2</tspan></text>
+          <text class="sym" x="88" y="244" text-anchor="end">v<tspan font-size="12" baseline-shift="sub">3</tspan></text>
+          <text class="sym" x="88" y="278" text-anchor="end">v<tspan font-size="12" baseline-shift="sub">4</tspan></text>
+          <!-- grid 7 x 7, cell 34, origin (100, 52) -->
+          <rect class="grid" x="100" y="52" width="238" height="238"/>
+          <path class="ln" style="stroke: var(--line-strong); stroke-width: 1" d="M134 52 V290 M168 52 V290 M236 52 V290 M270 52 V290 M304 52 V290 M100 86 H338 M100 120 H338 M100 188 H338 M100 222 H338 M100 256 H338"/>
+          <!-- device blocks: A_xx diagonal, A_xv and A_vx at the own bus -->
+          <rect class="c-dev" x="101" y="53" width="32" height="32"/>
+          <rect class="c-dev" x="135" y="87" width="32" height="32"/>
+          <rect class="c-dev" x="169" y="121" width="32" height="32"/>
+          <rect class="c-dev" x="203" y="53" width="32" height="32"/>
+          <rect class="c-dev" x="237" y="87" width="32" height="32"/>
+          <rect class="c-dev" x="271" y="121" width="32" height="32"/>
+          <rect class="c-dev" x="101" y="155" width="32" height="32"/>
+          <rect class="c-dev" x="135" y="189" width="32" height="32"/>
+          <rect class="c-dev" x="169" y="223" width="32" height="32"/>
+          <!-- A_vv: Y pattern; buses 1-3 also get the device term (lower-left triangle) -->
+          <rect class="c-net" x="203" y="155" width="32" height="32"/>
+          <rect class="c-net" x="237" y="189" width="32" height="32"/>
+          <rect class="c-net" x="271" y="223" width="32" height="32"/>
+          <rect class="c-net" x="305" y="257" width="32" height="32"/>
+          <rect class="c-net" x="305" y="155" width="32" height="32"/>
+          <rect class="c-net" x="305" y="189" width="32" height="32"/>
+          <rect class="c-net" x="305" y="223" width="32" height="32"/>
+          <rect class="c-net" x="203" y="257" width="32" height="32"/>
+          <rect class="c-net" x="237" y="257" width="32" height="32"/>
+          <rect class="c-net" x="271" y="257" width="32" height="32"/>
+          <path class="c-dev" d="M203 155 V187 H235 Z"/>
+          <path class="c-dev" d="M237 189 V221 H269 Z"/>
+          <path class="c-dev" d="M271 223 V255 H303 Z"/>
+          <!-- partition between x and v -->
+          <path class="sep" d="M202 48 V294 M96 154 H342"/>
+          <text class="sym" x="151" y="312" text-anchor="middle">A<tspan font-size="12" baseline-shift="sub">xx</tspan>, A<tspan font-size="12" baseline-shift="sub">vx</tspan></text>
+          <text class="sym" x="270" y="312" text-anchor="middle">A<tspan font-size="12" baseline-shift="sub">xv</tspan>, A<tspan font-size="12" baseline-shift="sub">vv</tspan></text>
+
+          <!-- the example network -->
+          <path class="ln" d="M440 90 L530 170 M620 90 L530 170 M530 260 L530 170"/>
+          <circle class="nd" cx="440" cy="90" r="16"/>
+          <circle class="nd" cx="620" cy="90" r="16"/>
+          <circle class="nd" cx="530" cy="260" r="16"/>
+          <circle class="nd" cx="530" cy="170" r="16"/>
+          <text class="sym" x="440" y="95" text-anchor="middle">1</text>
+          <text class="sym" x="620" y="95" text-anchor="middle">2</text>
+          <text class="sym" x="530" y="265" text-anchor="middle">3</text>
+          <text class="sym" x="530" y="175" text-anchor="middle">4</text>
+          <text lang="en" class="mu" x="440" y="62" text-anchor="middle">generator 1</text>
+          <text lang="ja" class="mu" x="440" y="62" text-anchor="middle">発電機 1</text>
+          <text lang="en" class="mu" x="620" y="62" text-anchor="middle">generator 2</text>
+          <text lang="ja" class="mu" x="620" y="62" text-anchor="middle">発電機 2</text>
+          <text lang="en" class="mu" x="530" y="296" text-anchor="middle">generator 3</text>
+          <text lang="ja" class="mu" x="530" y="296" text-anchor="middle">発電機 3</text>
+          <text lang="en" class="mu" x="560" y="175">no device</text>
+          <text lang="ja" class="mu" x="560" y="175">機器なし</text>
+
+          <!-- legend -->
+          <rect class="c-dev" x="380" y="16" width="14" height="14"/>
+          <text lang="en" class="mu" x="400" y="28">from the device models</text>
+          <text lang="ja" class="mu" x="400" y="28">機器のモデルから</text>
+          <rect class="c-net" x="560" y="16" width="14" height="14"/>
+          <text lang="en" class="mu" x="580" y="28">from Y</text>
+          <text lang="ja" class="mu" x="580" y="28">Y から</text>
+        </svg>
+        <figcaption id="bg-fig-jacobian-cap"><span lang="en">Nonzero blocks of the Jacobian of the linear DAE for the four-bus network on the right. Device k touches only its own states and its own bus; the bus-bus block has the pattern of Y, and on a bus with a device its diagonal block has a term of the device as well (split cells).</span><span lang="ja">右の 4 母線系統での、線形 DAE のヤコビ行列の非零ブロック。機器 k は自分の状態と自分の母線にだけ現れ、母線どうしのブロックは Y と同じパターンになり、機器のある母線の対角ブロックには機器の項も加わります（斜めに分けたセル）。</span></figcaption>
+      </figure>
+
+      <p lang="en">The equilibrium is small-signal stable when small deviations decay. The eigenvalues of the model are the roots of <span class="bg-math-inline" data-tex="\det(\lambda E - A) = 0"></span> (<code>res.get_eigenvalue</code>; <code>res.plot_eigenvalue</code> draws them, and <code>res.get_mode</code> lists frequencies and damping ratios). Only differences of angles appear in the equations: turning all angles, the rotor angles <span class="bg-math-inline" data-tex="\delta"></span> and the angles of the bus voltages, by the same amount leaves them unchanged. No device model of GUILDA fixes the absolute angle, so the linear model has the eigenvalue 0, once for each island of the network (a part of the network not connected to the rest); <code>res.get_kernel</code> returns these directions. Stability is therefore judged by the other eigenvalues: the equilibrium is small-signal stable when the eigenvalue 0 appears only these times and all the other eigenvalues have negative real parts.</p>
+      <p lang="ja">小さなずれが減衰するとき、平衡点は小信号安定です。モデルの固有値は <span class="bg-math-inline" data-tex="\det(\lambda E - A) = 0"></span> の根です（<code>res.get_eigenvalue</code>。<code>res.plot_eigenvalue</code> で図示でき、<code>res.get_mode</code> で振動数と減衰比を一覧できます）。方程式には位相角の差しか現れないので、回転子の位相角 <span class="bg-math-inline" data-tex="\delta"></span> と母線電圧の位相角をすべて同じだけ回しても、方程式は変わりません。GUILDA の機器モデルはどれも絶対的な位相角を固定しないので、線形モデルは固有値 0 を、系統の島（ほかの部分とつながっていない部分）ごとに一つずつもちます。この方向は <code>res.get_kernel</code> で得られます。そのため安定性は残りの固有値で判定し、固有値 0 がこの数だけで、ほかのすべての固有値の実部が負なら、平衡点は小信号安定です。</p>
+<pre><code>net = network.IEEE9bus();
+net.initialize();                 % power flow, then the equilibrium of each device
+res = net.get_sys();              % linear model (Type "ODE": bus voltages eliminated)
+lambda = res.get_eigenvalue();    % eigenvalues, the largest real part first
+res.plot_eigenvalue();            % eigenvalue map
+resDAE = net.get_sys(Type="DAE"); % keep the bus voltages as algebraic variables</code></pre>
+    </div>
+
   </main>
 
   <script>
@@ -1143,6 +1459,37 @@ res.plot_eigenvalue();</code></pre>
         window.addEventListener('load', () => target.scrollIntoView({ block: 'start' }), { once: true });
       }
     }
+
+    // Background tab: the TeX in [data-tex] is drawn with the bundled KaTeX (vendor/katex),
+    // loaded the first time the tab opens; display style for .bg-math, inline for
+    // .bg-math-inline. If KaTeX cannot be loaded, the TeX source is shown as text.
+    let backgroundMathState = 'idle';
+    function renderBackgroundMath() {
+      document.querySelectorAll('#tab-background [data-tex]').forEach(el => {
+        const tex = el.getAttribute('data-tex');
+        if (!window.katex?.render) { el.textContent = tex; return; }
+        try {
+          window.katex.render(tex, el, { throwOnError: false, displayMode: el.classList.contains('bg-math') });
+        } catch (e) {
+          el.textContent = tex;
+        }
+      });
+    }
+    function loadBackgroundMath() {
+      if (backgroundMathState !== 'idle') return;
+      backgroundMathState = 'loading';
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = 'vendor/katex/katex.min.css';
+      document.head.appendChild(css);
+      const script = document.createElement('script');
+      script.src = 'vendor/katex/katex.min.js';
+      script.onload = script.onerror = () => { backgroundMathState = 'done'; renderBackgroundMath(); };
+      document.head.appendChild(script);
+    }
+    document.addEventListener('guilda-tabchange', e => {
+      if (e.detail?.tabId === 'tab-background') loadBackgroundMath();
+    });
 
     // Same id rule as the hands-on tutorial rows in renderTutorials()
     function tutorialAnchorId(filename) {
