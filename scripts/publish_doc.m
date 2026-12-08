@@ -24,7 +24,7 @@ function publish_doc()
 % collect_call_graph) are copies of those in GUILDA @GUILDA/private, which
 % GUILDA.doc uses; keep them in step with GUILDA.
     s_site = string(fileparts(fileparts(mfilename("fullpath"))));   % scripts -> site root
-    addpath(s_site);
+    addpath(fullfile(s_site, "scripts"));   % setup_guilda
     s_guilda = setup_guilda();
 
     fprintf('\n === Publish Documentation === \n')

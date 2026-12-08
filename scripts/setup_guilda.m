@@ -1,12 +1,13 @@
 function s_root = setup_guilda()
 % Find GUILDA and put it on the MATLAB path.
 %
-% >> setup_guilda              % GUILDA_ROOT, else the submodule guilda/
-% >> s_root = setup_guilda();  % the GUILDA folder that was used
+% >> addpath("scripts"); setup_guilda   % from the root of this repository
+% >> s_root = setup_guilda();            % the GUILDA folder that was used
 %
 % GUILDA is looked for in this order:
 %   1. the environment variable GUILDA_ROOT (a GUILDA checkout of your own),
-%   2. the submodule guilda/ next to this file, when it is checked out.
+%   2. the submodule guilda/ at the root of this repository (the parent of
+%      scripts/, where this file is), when it is checked out.
 % When neither is found, setup_guilda stops with an error that tells how to
 % get one:
 %   git submodule update --init --depth 1 guilda
@@ -22,7 +23,7 @@ function s_root = setup_guilda()
     arguments (Output)
         s_root (1,1) string  % Root folder of the GUILDA that was used.
     end
-    s_here = string(fileparts(mfilename("fullpath")));
+    s_here = string(fileparts(fileparts(mfilename("fullpath"))));   % scripts -> repository root
     s_env  = string(getenv("GUILDA_ROOT"));
 
     if strlength(s_env) > 0
@@ -65,5 +66,10 @@ function s_root = setup_guilda()
         fprintf("%s\n", sv_failed);
     end
 
-    fprintf("GUILDA: %s (%s)\n", s_root, s_source);
+    s_shown = s_root;   % relative to this repository when GUILDA is inside it
+    s_site  = string(char(java.io.File(char(s_here)).getCanonicalPath()));
+    if startsWith(s_root, s_site + filesep)
+        s_shown = extractAfter(s_root, strlength(s_site) + 1);
+    end
+    fprintf("GUILDA: %s (%s)\n", s_shown, s_source);
 end

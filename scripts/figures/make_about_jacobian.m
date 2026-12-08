@@ -27,7 +27,7 @@ function make_about_jacobian(opt)
         opt.OutDir (1,1) string = ""   % Output folder; "" for images/about/analysis.
     end
     s_root__ = fileparts(fileparts(fileparts(mfilename("fullpath"))));   % scripts/figures -> scripts -> site root
-    addpath(s_root__);
+    addpath(fullfile(s_root__, "scripts"));   % setup_guilda
     setup_guilda();
     s_out__ = opt.OutDir;
     if s_out__ == ""

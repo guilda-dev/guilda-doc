@@ -40,7 +40,7 @@ function make_about_carousel(opt)
             = ["lmp", "single-line", "fault-diagram", "spring-3d", "cpf", "explore", "controls", "participation", "gui"]  % Items to make.
     end
     s_root = fileparts(fileparts(fileparts(mfilename("fullpath"))));   % scripts/figures -> scripts -> site root
-    addpath(s_root);
+    addpath(fullfile(s_root, "scripts"));   % setup_guilda
     setup_guilda();
     s_out = opt.OutDir;
     if s_out == ""

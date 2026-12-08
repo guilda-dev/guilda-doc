@@ -23,7 +23,7 @@ function make_about_figures(opt)
         opt.Resolution (1,1) double {mustBePositive} = 144    % [dpi] Resolution of the plots (the model GUI: screen pixels).
     end
     s_root = fileparts(fileparts(fileparts(mfilename("fullpath"))));   % scripts/figures -> scripts -> site root
-    addpath(s_root);
+    addpath(fullfile(s_root, "scripts"));   % setup_guilda
     setup_guilda();
     s_out = opt.OutDir;
     if s_out == ""
