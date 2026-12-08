@@ -1,0 +1,51 @@
+>> folder = fullfile(pwd, "myModels");   % the folder of your own classes
+>> GUILDA.setting("Startup", ModelFolder=folder, PrintPathLog=false);
+>> GUILDA.addpath;   % puts the folder and its subfolders on the path
+>> GUILDA.update_keymap;   % registers the key of the new class
+
+ === Update Key List === 
+
+  @Component: 
+  addkey: <key> gfl-static         --> <class> component.GFLInverter.Static
+  addkey: <key> gfm-vsg-classical  --> <class> component.GFMInverter.VSG_classical
+  addkey: <key> gen-classical      --> <class> component.generator.classical
+  addkey: <key> gen-droop          --> <class> component.generator.droop
+  addkey: <key> gen-1axis          --> <class> component.generator.one_axis
+  addkey: <key> gen-park           --> <class> component.generator.park
+  addkey: <key> gen-2axis          --> <class> component.generator.two_axis
+  addkey: <key> load-ZIP           --> <class> component.load.ZIP
+  addkey: <key> load-current       --> <class> component.load.current
+  addkey: <key> load-impedance     --> <class> component.load.impedance
+  addkey: <key> load-power         --> <class> component.load.power
+
+  @Branch: 
+  addkey: <key> T                        --> <class> branch.T
+  addkey: <key> pi                       --> <class> branch.pi
+  addkey: <key> pi_transformer           --> <class> branch.pi_transformer
+  addkey: <key> two_winding_transformer  --> <class> branch.two_winding_transformer
+
+  @LocalController: 
+  addkey: <key> avr-static    --> <class> controller.avr.Static
+  addkey: <key> gov-static    --> <class> controller.governor.Static
+  addkey: <key> pss-retrofit  --> <class> controller.pss.Retrofit
+  addkey: <key> local-LQR     --> <class> controller.local_LQR
+  addkey: <key> gov-droop     --> <class> controller.governor.Droop
+  addkey: <key> avr-DC1       --> <class> controller.avr.AVR_DC1
+  addkey: <key> avr-ST1       --> <class> controller.avr.AVR_ST1
+  addkey: <key> gov-LPT1      --> <class> controller.governor.IEEJ_LPT1
+  addkey: <key> gov-LPT3      --> <class> controller.governor.IEEJ_LPT3
+  addkey: <key> gov-LPT4      --> <class> controller.governor.IEEJ_LPT4
+  addkey: <key> pss-PSS1      --> <class> controller.pss.PSS1
+
+  @GlobalController: 
+  addkey: <key> agc-PI  --> <class> controller.agc.broadcast_PI_AGC
+>> net = network.IEEE9bus();
+>> sc = net.add_scenario("loss", Time=[0, 30]);
+>> sc.add_input("B002SG1", "Pmech", -0.1, [1, 30]);   % 0.1 pu less Pmech from 1 s
+>> res0 = net.simulate("loss");   % default governors (gov-static)
+>> gens = ["B001SG1", "B002SG1", "B003SG1"];
+>> for s = gens, net.get_element(s).add_local_controller("gov-droop"); end
+>> net.initialize();
+>> res1 = net.simulate("loss");   % gov-droop on the three generators
+>> res0.plot_trajectory(Quantity="omega");
+>> res1.plot_trajectory(Quantity="omega");
