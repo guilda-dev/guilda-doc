@@ -1098,15 +1098,15 @@ net.a_Bus{9}.a_Component{1}.tab_parameter.powerflow.P = -0.6;
       <section class="quick-example" id="quick-powerflow">
         <div class="quick-example-text">
           <h3><span lang="en">Power flow</span><span lang="ja">潮流計算</span></h3>
-          <p lang="en">Solves the power flow of the IEEE 14-bus system and draws the voltage magnitude and angle of each bus; the dashed lines are the voltage limits.</p>
-          <p lang="ja">IEEE 14 母線系統の潮流計算を解き、各母線の電圧の大きさと位相を描きます。破線は電圧の上下限です。</p>
+          <p lang="en">Solves the power flow of the IEEE 14-bus system and draws the solution on the network diagram: the color of each branch and component shows its current magnitude, and the moving white dots show the direction of the active power flow, faster where more power flows.</p>
+          <p lang="ja">IEEE 14 母線系統の潮流計算を解き、その解を系統図に描きます。ブランチと機器の色は電流の大きさを表し、動く白い点は有効電力の流れる向きを表します。流れる電力が大きいほど、点は速く動きます。</p>
 <pre><code>net = network.IEEE14bus();
 res = net.calculate_powerflow();
-res.plot_voltage();</code></pre>
+res.plot_diagram();</code></pre>
           <p class="quick-example-class"><span lang="en">Result:</span><span lang="ja">結果:</span> <a href="_GUILDAdoc/class.html?class=ResultPF"><code>ResultPF</code></a></p>
         </div>
         <figure class="quick-example-figure">
-          <img src="./images/tutorial/quick-pf.png" width="821" height="537" loading="lazy" alt="Bar charts of the voltage magnitude and angle of the 14 buses after the power flow, with the voltage limits as dashed lines" data-alt-ja="潮流計算後の 14 母線の電圧の大きさと位相の棒グラフ。破線は電圧の上下限">
+          <img src="./images/tutorial/quick-pf.gif" width="800" height="681" loading="lazy" alt="Network diagram of the IEEE 14-bus system after the power flow: branches and components colored by current magnitude, with white dots moving in the direction of the active power flow" data-alt-ja="潮流計算後の IEEE 14 母線系統の系統図。ブランチと機器を電流の大きさで色分けし、白い点が有効電力の流れる向きに動く">
         </figure>
       </section>
       <section class="quick-example" id="quick-opf">
@@ -1175,41 +1175,12 @@ res.plot_eigenvalue();</code></pre>
       <p lang="ja">基本的な流れを示したあと、その各手順を詳しく扱う <code>_GUILDAtutorial</code> の Live Script（Step 1〜12、1 つの Step で 1 つの機能）と、調べものに使う参考資料を並べています。</p>
 
       <h2 id="basic-workflow"><span lang="en">Basic Workflow</span><span lang="ja">基本的な流れ</span></h2>
-      <p lang="en">A typical analysis: load or build a network, add controllers, then simulate it or obtain a state-space model. Each step of the figure is covered in detail by a Live Script in the <a href="#hands-on-tutorial" onclick="openTab('tab-tutorial', 'hands-on-tutorial'); return false;">list of Steps</a> below. The code after the figure assumes GUILDA has been started as in <a href="#tab-getting-started" onclick="openTab('tab-getting-started'); return false;">Getting Started</a>.</p>
-      <p lang="ja">典型的な解析では、系統モデルを読み込むか作って制御器を付け、シミュレーションするか、状態空間表現を求めます。図の各手順は、下の <a href="#hands-on-tutorial" onclick="openTab('tab-tutorial', 'hands-on-tutorial'); return false;">Step の一覧</a>にある Live Script で詳しく扱います。図のあとのコードは、<a href="#tab-getting-started" onclick="openTab('tab-getting-started'); return false;">はじめに</a>のとおりに GUILDA を起動してあるものとします。</p>
+      <p lang="en">A typical analysis: load or build a network, add controllers, then simulate it or obtain a state-space model. Each step of the figure is covered in detail by a Live Script in the <a href="#hands-on-tutorial" onclick="openTab('tab-tutorial', 'hands-on-tutorial'); return false;">list of Steps</a> below.</p>
+      <p lang="ja">典型的な解析では、系統モデルを読み込むか作って制御器を付け、シミュレーションするか、状態空間表現を求めます。図の各手順は、下の <a href="#hands-on-tutorial" onclick="openTab('tab-tutorial', 'hands-on-tutorial'); return false;">Step の一覧</a>にある Live Script で詳しく扱います。</p>
       <figure class="tutorial-flow">
         <img lang="ja" src="./images/tutorial/basic-workflow.ja.svg" alt="GUILDA での作業の流れです。系統モデルを定義して制御器を付け、シミュレーションするか、状態空間表現を求めます。" onerror="this.style.display = 'none';">
         <img lang="en" src="./images/tutorial/basic-workflow.en.svg" alt="GUILDA workflow: define the network model, add controllers, then simulate or obtain a state-space model" onerror="this.style.display = 'none';">
       </figure>
-
-      <h3><span lang="en">Load a bundled network</span><span lang="ja">同梱の系統モデルを読み込む</span></h3>
-      <p lang="en">For a quick analysis, load a packaged network.</p>
-      <p lang="ja">手早く解析したいときは、同梱の系統モデルを読み込みます。</p>
-<pre><code>% Load a packaged test network (IEEE 14-bus, MATPOWER case14 data)
-net = network.IEEE14bus;</code></pre>
-
-      <h3><span lang="en">Build a network by hand</span><span lang="ja">系統モデルを自分で作る</span></h3>
-      <p lang="en">Create a <code>PowerNetwork</code>, add buses, branches and components, and choose the slack bus (GUILDA never selects one).</p>
-      <p lang="ja"><code>PowerNetwork</code> を作り、母線、ブランチ、機器を追加して、スラック母線を指定します（GUILDA はスラック母線を自動では選びません）。</p>
-<pre><code>% Minimal structure of a manually assembled network
-net = PowerNetwork("TestSystem");
-bus1 = net.add_bus();
-bus2 = net.add_bus();
-net.add_branch("pi", [1, 2]);
-bus1.add_component("gen-park");
-bus2.add_component("load-power");
-bus1.l_isSlack = true;</code></pre>
-
-      <h3 id="tutorial-simulation"><span lang="en">Run a time-domain simulation</span><span lang="ja">時間応答シミュレーションを実行する</span></h3>
-      <p lang="en">Disturbances go in a <code>Scenario</code> created on the network with a tag; simulate it by that tag and plot the result.</p>
-      <p lang="ja">外乱は、タグを付けてネットワークに作った <code>Scenario</code> に書きます。そのタグを指定してシミュレーションし、結果を描きます。</p>
-<pre><code>net = network.IEEE14bus;
-sc = net.add_scenario("fault", Time=[0, 50]);
-sc.add_fault("B008", [3, 3.1]);           % ground fault from 3 s to 3.1 s
-sc.add_open_branch("EL013", 3.1);   % then a line opened until the end
-
-sol = net.simulate("fault");              % the Time of the scenario
-sol.plot_trajectory(Quantity="omega");    % frequency deviation of the generators</code></pre>
 
       <h2 id="hands-on-tutorial"><span lang="en">Live Scripts (Step 1–12)</span><span lang="ja">Live Script（Step 1〜12）</span></h2>
       <p lang="en">The usage manual: Live Scripts in the <code>_GUILDAtutorial</code> folder that cover the features of GUILDA, one Step per feature, in reading order. If you are new to GUILDA, start with Step 1. Each one builds or loads its own network first, so any of them can be opened on its own. Run the command beside each one in MATLAB with the GUILDA folder as the current folder (<code>cd(GUILDA.pwd)</code>).</p>
