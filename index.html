@@ -14,6 +14,14 @@
     .about-section.index-stacked .about-text { max-width: 760px; }
     .about-section.index-stacked .about-figure { max-width: 720px; }
     .about-cite { font-size: 0.85rem; white-space: pre-wrap; }
+    /* Tutorial tab, quick examples: the text and code beside the figure they draw; stacked on narrow screens */
+    .quick-example { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; align-items: start; margin: 0 0 28px; scroll-margin-top: 104px; }
+    .quick-example h3 { margin-top: 8px; }
+    .quick-example pre { margin-bottom: 8px; }
+    .quick-example-class { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    .quick-example-figure { margin: 8px 0 0; }
+    .quick-example-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+    @media (max-width: 900px) { .quick-example { grid-template-columns: minmax(0, 1fr); } }
   </style>
   
   <script src="./database/list_Tutorials.js?v=20261126f"></script>
@@ -1078,19 +1086,96 @@ net.a_Bus{9}.a_Component{1}.tab_parameter.powerflow.P = -0.6;
 
     <div id="tab-tutorial" class="tab-content">
       <nav class="tutorial-toc" aria-label="Tutorial tab">
-        <a href="#how-to-use" onclick="openTab('tab-tutorial', 'how-to-use'); return false;"><span lang="en">How to use GUILDA</span><span lang="ja">GUILDA の使い方</span></a>
+        <a href="#quick-examples" onclick="openTab('tab-tutorial', 'quick-examples'); return false;"><span lang="en">Quick examples</span><span lang="ja">解析の例</span></a>
         <a href="#basic-workflow" onclick="openTab('tab-tutorial', 'basic-workflow'); return false;"><span lang="en">Basic workflow</span><span lang="ja">基本的な流れ</span></a>
-        <a href="#hands-on-tutorial" onclick="openTab('tab-tutorial', 'hands-on-tutorial'); return false;"><span lang="en">Hands-on tutorials</span><span lang="ja">ハンズオンチュートリアル</span></a>
+        <a href="#hands-on-tutorial" onclick="openTab('tab-tutorial', 'hands-on-tutorial'); return false;"><span lang="en">Live Scripts (Step 1–12)</span><span lang="ja">Live Script（Step 1〜12）</span></a>
         <a href="#tutorial-references" onclick="openTab('tab-tutorial', 'tutorial-references'); return false;"><span lang="en">Reference material</span><span lang="ja">参考資料</span></a>
       </nav>
 
+      <h1 id="quick-examples"><span lang="en">Quick Examples</span><span lang="ja">解析の例</span></h1>
+      <p lang="en">Each analysis in a few lines: load a bundled network (here the IEEE 14-bus system), run the analysis, and call a method of its result to draw it. The figure beside each code is the one it draws. The code assumes GUILDA has been started as in <a href="#tab-getting-started" onclick="openTab('tab-getting-started'); return false;">Getting Started</a>; the class of each result lists its other methods in the Reference.</p>
+      <p lang="ja">解析ごとに数行で試せる例です。同梱の系統モデル（ここでは IEEE 14 母線系統）を読み込み、解析を実行し、結果のメソッドを呼んで図を描きます。各コードの横の図は、そのコードで描いたものです。コードは、<a href="#tab-getting-started" onclick="openTab('tab-getting-started'); return false;">はじめに</a>のとおりに GUILDA を起動してあるものとします。結果のクラスのリファレンスに、ほかのメソッドが載っています。</p>
+      <section class="quick-example" id="quick-powerflow">
+        <div class="quick-example-text">
+          <h3><span lang="en">Power flow</span><span lang="ja">潮流計算</span></h3>
+          <p lang="en">Solves the power flow of the IEEE 14-bus system and draws the voltage magnitude and angle of each bus; the dashed lines are the voltage limits.</p>
+          <p lang="ja">IEEE 14 母線系統の潮流計算を解き、各母線の電圧の大きさと位相を描きます。破線は電圧の上下限です。</p>
+<pre><code>net = network.IEEE14bus();
+res = net.calculate_powerflow();
+res.plot_voltage();</code></pre>
+          <p class="quick-example-class"><span lang="en">Result:</span><span lang="ja">結果:</span> <a href="_GUILDAdoc/class.html?class=ResultPF"><code>ResultPF</code></a></p>
+        </div>
+        <figure class="quick-example-figure">
+          <img src="./images/tutorial/quick-pf.png" width="821" height="537" loading="lazy" alt="Bar charts of the voltage magnitude and angle of the 14 buses after the power flow, with the voltage limits as dashed lines" data-alt-ja="潮流計算後の 14 母線の電圧の大きさと位相の棒グラフ。破線は電圧の上下限">
+        </figure>
+      </section>
+      <section class="quick-example" id="quick-opf">
+        <div class="quick-example-text">
+          <h3><span lang="en">Optimal power flow</span><span lang="ja">最適潮流計算</span></h3>
+          <p lang="en">Solves the optimal power flow (AC OPF unless changed in GUILDA.setting) and draws the active and reactive power of each generator and load with the bus voltages.</p>
+          <p lang="ja">最適潮流計算（GUILDA.setting で変えていなければ AC OPF）を解き、各発電機と負荷の有効電力・無効電力を、母線電圧とあわせて描きます。</p>
+<pre><code>net = network.IEEE14bus();
+res = net.calculate_optimal_powerflow();
+res.plot_dispatch();</code></pre>
+          <p class="quick-example-class"><span lang="en">Result:</span><span lang="ja">結果:</span> <a href="_GUILDAdoc/class.html?class=ResultOPF"><code>ResultOPF</code></a></p>
+        </div>
+        <figure class="quick-example-figure">
+          <img src="./images/tutorial/quick-opf.png" width="821" height="538" loading="lazy" alt="Bar charts of the optimal active and reactive power of each generator and load, and the voltage magnitude and angle of each bus" data-alt-ja="最適化した各発電機と負荷の有効電力・無効電力と、各母線の電圧の大きさと位相の棒グラフ">
+        </figure>
+      </section>
+      <section class="quick-example" id="quick-cpf">
+        <div class="quick-example-text">
+          <h3><span lang="en">Continuation power flow</span><span lang="ja">連続潮流計算</span></h3>
+          <p lang="en">Increases the loads of buses B009 and B014 step by step and draws their PV curves through the point of maximum loading λmax.</p>
+          <p lang="ja">母線 B009 と B014 の負荷を少しずつ増やし、最大負荷 λmax の点を越えて PV カーブを描きます。</p>
+<pre><code>net = network.IEEE14bus();
+res = net.calculate_continuation_powerflow(LoadBus=["B009","B014"]);
+res.plot_pvcurve();</code></pre>
+          <p class="quick-example-class"><span lang="en">Result:</span><span lang="ja">結果:</span> <a href="_GUILDAdoc/class.html?class=ResultCPF"><code>ResultCPF</code></a></p>
+        </div>
+        <figure class="quick-example-figure">
+          <img src="./images/tutorial/quick-cpf.png" width="828" height="532" loading="lazy" alt="PV curves of buses B009 and B014: the voltage magnitude against the load factor lambda, turning back at lambda max" data-alt-ja="母線 B009 と B014 の PV カーブ。負荷の倍率 λ に対する電圧の大きさで、λmax で折り返す">
+        </figure>
+      </section>
+      <section class="quick-example" id="quick-simulation">
+        <div class="quick-example-text">
+          <h3><span lang="en">Time simulation</span><span lang="ja">時間応答シミュレーション</span></h3>
+          <p lang="en">Puts a ground fault on bus B008 from 1 s to 1.05 s, simulates the network for 10 s and draws the frequency deviation of each generator.</p>
+          <p lang="ja">母線 B008 で 1 秒から 1.05 秒まで地絡を起こし、10 秒間シミュレーションして、各発電機の周波数偏差を描きます。</p>
+<pre><code>net = network.IEEE14bus();
+net.add_scenario("fault").add_fault("B008", [1, 1.05]);
+res = net.simulate("fault");
+res.plot_trajectory(Quantity="omega");</code></pre>
+          <p class="quick-example-class"><span lang="en">Result:</span><span lang="ja">結果:</span> <a href="_GUILDAdoc/class.html?class=ResultODE"><code>ResultODE</code></a></p>
+        </div>
+        <figure class="quick-example-figure">
+          <img src="./images/tutorial/quick-ode.png" width="830" height="538" loading="lazy" alt="Frequency deviation of the five generators against time: oscillations after the fault at 1 s that die out" data-alt-ja="5 台の発電機の周波数偏差の時間応答。1 秒の地絡のあとに振動し、しだいに収まる">
+        </figure>
+      </section>
+      <section class="quick-example" id="quick-linearization">
+        <div class="quick-example-text">
+          <h3><span lang="en">Approximate linearization</span><span lang="ja">近似線形化</span></h3>
+          <p lang="en">Linearizes the network at its equilibrium and draws the eigenvalues of the linear model: all of them lie in the left half-plane except one at zero.</p>
+          <p lang="ja">平衡点で系統を近似線形化し、線形モデルの固有値を描きます。0 にある 1 つを除き、すべて左半平面にあります。</p>
+<pre><code>net = network.IEEE14bus();
+res = net.get_sys();
+res.plot_eigenvalue();</code></pre>
+          <p class="quick-example-class"><span lang="en">Result:</span><span lang="ja">結果:</span> <a href="_GUILDAdoc/class.html?class=ResultLIN"><code>ResultLIN</code></a></p>
+        </div>
+        <figure class="quick-example-figure">
+          <img src="./images/tutorial/quick-lin.png" width="828" height="535" loading="lazy" alt="Eigenvalues of the linearized IEEE 14-bus system on the complex plane, all with a negative real part except one at zero" data-alt-ja="近似線形化した IEEE 14 母線系統の固有値を複素平面に描いた図。0 にある 1 つを除き、実部はすべて負">
+        </figure>
+      </section>
+
+      <hr class="tutorial-divider">
+
       <h1 id="how-to-use"><span lang="en">How to use GUILDA</span><span lang="ja">GUILDA の使い方</span></h1>
-      <p lang="en">For readers who want to learn to use GUILDA: a short overview of the basic workflow, then the hands-on Steps (Live Scripts in <code>_GUILDAtutorial</code>, one feature per Step) and reference material to look things up.</p>
-      <p lang="ja">GUILDA の使い方を学びたい人向けです。基本的な流れを短く示したあと、ハンズオンの Step（<code>_GUILDAtutorial</code> の Live Script で、1 つの Step で 1 つの機能を扱います）と、調べものに使う参考資料を並べています。</p>
+      <p lang="en">The basic workflow, then the Live Scripts in <code>_GUILDAtutorial</code> that cover each of its steps in detail (Steps 1–12, one feature per Step), and reference material to look things up.</p>
+      <p lang="ja">基本的な流れを示したあと、その各手順を詳しく扱う <code>_GUILDAtutorial</code> の Live Script（Step 1〜12、1 つの Step で 1 つの機能）と、調べものに使う参考資料を並べています。</p>
 
       <h2 id="basic-workflow"><span lang="en">Basic Workflow</span><span lang="ja">基本的な流れ</span></h2>
-      <p lang="en">A typical analysis: load or build a network, then simulate it, linearize it or add controllers. The code below assumes GUILDA has been started as in <a href="#tab-getting-started" onclick="openTab('tab-getting-started'); return false;">Getting Started</a>; each step is covered in detail by the hands-on Steps below.</p>
-      <p lang="ja">典型的な解析では、系統モデルを読み込むか作ってから、時間応答シミュレーション、近似線形化、制御器の追加に進みます。以下のコードは、<a href="#tab-getting-started" onclick="openTab('tab-getting-started'); return false;">はじめに</a>のとおりに GUILDA を起動してあるものとします。それぞれの手順は、下のハンズオンの Step で詳しく扱います。</p>
+      <p lang="en">A typical analysis: load or build a network, add controllers, then simulate it or obtain a state-space model. Each step of the figure is covered in detail by a Live Script in the <a href="#hands-on-tutorial" onclick="openTab('tab-tutorial', 'hands-on-tutorial'); return false;">list of Steps</a> below. The code after the figure assumes GUILDA has been started as in <a href="#tab-getting-started" onclick="openTab('tab-getting-started'); return false;">Getting Started</a>.</p>
+      <p lang="ja">典型的な解析では、系統モデルを読み込むか作って制御器を付け、シミュレーションするか、状態空間表現を求めます。図の各手順は、下の <a href="#hands-on-tutorial" onclick="openTab('tab-tutorial', 'hands-on-tutorial'); return false;">Step の一覧</a>にある Live Script で詳しく扱います。図のあとのコードは、<a href="#tab-getting-started" onclick="openTab('tab-getting-started'); return false;">はじめに</a>のとおりに GUILDA を起動してあるものとします。</p>
       <figure class="tutorial-flow">
         <img lang="ja" src="./images/tutorial/basic-workflow.ja.svg" alt="GUILDA での作業の流れです。系統モデルを定義して制御器を付け、シミュレーションするか、状態空間表現を求めます。" onerror="this.style.display = 'none';">
         <img lang="en" src="./images/tutorial/basic-workflow.en.svg" alt="GUILDA workflow: define the network model, add controllers, then simulate or obtain a state-space model" onerror="this.style.display = 'none';">
@@ -1125,7 +1210,7 @@ sc.add_open_branch("EL013", 3.1);   % then a line opened until the end
 sol = net.simulate("fault");              % the Time of the scenario
 sol.plot_trajectory(Quantity="omega");    % frequency deviation of the generators</code></pre>
 
-      <h2 id="hands-on-tutorial"><span lang="en">Hands-on Tutorial</span><span lang="ja">ハンズオンチュートリアル</span></h2>
+      <h2 id="hands-on-tutorial"><span lang="en">Live Scripts (Step 1–12)</span><span lang="ja">Live Script（Step 1〜12）</span></h2>
       <p lang="en">The usage manual: Live Scripts in the <code>_GUILDAtutorial</code> folder that cover the features of GUILDA, one Step per feature, in reading order. If you are new to GUILDA, start with Step 1. Each one builds or loads its own network first, so any of them can be opened on its own. Run the command beside each one in MATLAB with the GUILDA folder as the current folder (<code>cd(GUILDA.pwd)</code>).</p>
       <p lang="ja">使い方のマニュアルです。<code>_GUILDAtutorial</code> フォルダにある Live Script で、GUILDA の機能を 1 つの Step に 1 つずつ、読む順に並べました。初めて使う人は Step 1 から読んでください。どれも系統モデルを作るか読み込むところから始まるので、1 本だけ開いても進められます。MATLAB で、GUILDA のフォルダを現在のフォルダーにして（<code>cd(GUILDA.pwd)</code>）、各項目のコマンドを実行すると開きます。</p>
       <div id="tutorial-index" class="handson-index"></div>
