@@ -1,5 +1,5 @@
 // The usage manual in _GUILDAtutorial: Step 0 (Main.mlx, the table of contents that
-// GUILDA.tutorial() opens) and Steps 1-12, one Live Script per feature, in reading order;
+// GUILDA.tutorial() opens, which also lists the hands-on courses) and Steps 1-12, one Live Script per feature, in reading order;
 // rendered by renderTutorials() in index.html.
 // tutorialIndex: Step 0, shown above the list. tutorialData: one row per Step.
 // step: Step number; file: path under _GUILDAtutorial; title/summary: one line each, *_ja for Japanese.
@@ -10,8 +10,8 @@ const tutorialIndex = {
   file: "Main.mlx",
   title: "Table of contents",
   title_ja: "目次",
-  summary: "Lists Steps 1-12 with a line on each, and suggests where to start. GUILDA.tutorial() opens it.",
-  summary_ja: "Step1〜12 を一言の説明つきで並べ、どこから読めばよいかを案内します。GUILDA.tutorial() で開けます。"
+  summary: "Lists Steps 1-12 with a line on each, suggests where to start, and lists the hands-on courses. GUILDA.tutorial() opens it.",
+  summary_ja: "Step1〜12 を一言の説明つきで並べ、どこから読めばよいかを案内し、ハンズオンも並べます。GUILDA.tutorial() で開けます。"
 };
 
 const tutorialData = [
