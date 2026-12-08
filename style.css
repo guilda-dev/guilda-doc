@@ -1878,6 +1878,10 @@ body.home-layout pre { border-left: 3px solid var(--acc); }
 .req-table .req-opt:hover > th, .req-table .req-opt:hover > td { background: color-mix(in srgb, var(--c-green) 9%, #FFFFFF); }
 .mark-yes { color: var(--c-green-ink); }
 .btn-github { border-radius: 6px; }
+/* Getting Started: the step to the Tutorial as a callout */
+.gs-next { margin: 44px 0 0; padding: 2px clamp(14px, 3vw, 24px) 20px; border: 1px solid color-mix(in srgb, var(--c-green) 30%, var(--line)); border-left: 5px solid var(--c-green); border-radius: 12px; background: color-mix(in srgb, var(--c-green) 6%, #FFFFFF); }
+.tab-content > .gs-next > h2 { margin-top: 18px; }
+.gs-next .home-actions { margin-bottom: 0; }
 .gs-demo img, .gs-settings-img { border-radius: 10px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08); }
 
 /* About: the carousels carry the accent on their top edge */
