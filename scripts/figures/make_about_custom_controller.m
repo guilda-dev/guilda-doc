@@ -11,10 +11,11 @@ function make_about_custom_controller(opt)
 %      GUILDA.addpath prints no path), GUILDA.addpath puts it on the path,
 %      GUILDA.update_keymap registers the new key, the IEEE 9-bus system loses 0.1 pu of
 %      mechanical power at 1 s and is simulated with the default governors (gov-static)
-%      and again with gov-droop on its three generators; the text under each command is
-%      its real output (evalc).
-%   3. The two figures drawn by the last two commands (ResultODE.plot_trajectory of omega),
-%      as GUILDA draws them, side by side under the command lines that drew them.
+%      and again with gov-droop on its three generators (PowerNetwork.add_local_controller);
+%      the text under each command is its real output (evalc).
+%   3. The figure drawn by the last command (ResultODE.plot_trajectory of the frequency of
+%      the center of inertia, the second result drawn with Compare), as GUILDA draws it,
+%      under the two lines of that command.
 %   4. A cross-fade back to the first frame, so that the video loops.
 % The class file typed is the file used: the script writes sv_class to
 % myModels/+controller/+governor/Droop.m in a new temporary folder, makes that folder the
@@ -25,8 +26,8 @@ function make_about_custom_controller(opt)
 %
 % Writes into OutDir (default images/about/analysis/):
 %   04-custom-controller.mp4   H.264, yuv420p, faststart, 1280 x 640, 20 fps
-%   04-custom-controller.png   poster: the two figures
-%   04-custom-controller-fig1.png, -fig2.png   the two GUILDA figures as recorded (getframe)
+%   04-custom-controller.png   poster: the figure
+%   04-custom-controller-fig.png               the GUILDA figure as recorded (getframe)
 %   04-custom-controller-output.txt            the command lines and their output
 %
 % Run with R2026a and ffmpeg installed (matlab -batch works), from the root of this site:
@@ -99,12 +100,11 @@ function make_about_custom_controller(opt)
         "sc = net.add_scenario(""loss"", Time=[0, 30]);"
         "sc.add_input(""B002SG1"", ""Pmech"", -0.1, [1, 30]);   % 0.1 pu less Pmech from 1 s"
         "res0 = net.simulate(""loss"");   % default governors (gov-static)"
-        "gens = [""B001SG1"", ""B002SG1"", ""B003SG1""];"
-        "for s = gens, net.get_element(s).add_local_controller(""gov-droop""); end"
+        "net.add_local_controller([""B001SG1"", ""B002SG1"", ""B003SG1""], ""gov-droop"");"
         "net.initialize();"
         "res1 = net.simulate(""loss"");   % gov-droop on the three generators"
-        "res0.plot_trajectory(Quantity=""omega"");"
-        "res1.plot_trajectory(Quantity=""omega"");"];
+        "res0.plot_trajectory(Quantity=""omega"", Reference=""COI"", Owner=""COI"", ..."
+        "    Compare={res1}, Label=[""gov-static"", ""gov-droop""]);"];
 
     % The class file, as the user saves it, in a folder of the user's own (a new temporary
     % folder, made the current folder); the user settings are restored at the end
@@ -121,26 +121,31 @@ function make_about_custom_controller(opt)
     fclose(fid);
     cd(s_work);
 
-    % Run the commands as shown: the output of each, and the figures of the last two
+    % Run the commands as shown: the output of each, and the figure of the last one. A line
+    % that ends with "..." is run with the next one (its output is that of the two).
     c_out = cell(numel(sv_cmd), 1);
     a_fig = gobjects(0, 1);
+    s_pending = "";
     for i = 1:numel(sv_cmd)
+        c_out{i} = '';
+        if endsWith(sv_cmd(i), "...")
+            s_pending = s_pending + extractBefore(sv_cmd(i), strlength(sv_cmd(i)) - 2);
+            continue
+        end
         a_old = findall(groot, "Type", "figure");
-        c_out{i} = run_command(sv_cmd(i));
+        c_out{i} = run_command(s_pending + strip(sv_cmd(i), "left"));
+        s_pending = "";
         a_new = setdiff(findall(groot, "Type", "figure"), a_old);
         a_fig = [a_fig; a_new(:)]; %#ok<AGROW>
     end
-    if numel(a_fig) ~= 2
-        error("The commands drew %d figures (2 expected).", numel(a_fig));
+    if numel(a_fig) ~= 1
+        error("The commands drew %d figures (1 expected).", numel(a_fig));
     end
-    c_img = cell(1, 2);
-    for k = 1:2
-        figure(a_fig(k));
-        drawnow;
-        pause(0.2);
-        c_img{k} = frame2im(getframe(a_fig(k)));
-        imwrite(c_img{k}, sprintf("%s-fig%d.png", s_base, k));
-    end
+    figure(a_fig);
+    drawnow;
+    pause(0.2);
+    m_img = frame2im(getframe(a_fig));
+    imwrite(m_img, s_base + "-fig.png");
     fid = fopen(s_base + "-output.txt", "w");
     for i = 1:numel(sv_cmd)
         fprintf(fid, ">> %s\n%s", sv_cmd(i), c_out{i});
@@ -209,29 +214,29 @@ function make_about_custom_controller(opt)
     cw.prompt();
     rec.hold(8);
 
-    %% Scene: the two figures, under the commands that drew them
+    %% Scene: the figure, under the command that drew it (its two lines)
     delete(ax_ed);
-    r_hFig = 405;                          % [px] height of the figure area at the bottom
-    r_hStrip = 30;
+    r_hFig = 418;                          % [px] height of the figure area at the bottom
+    r_hStrip = 48;
     ax_cw.Position = [0 r_hFig + r_hStrip 1280 640 - r_hFig - r_hStrip];
     ax_cw.XLim = [0 1280];
     ax_cw.YLim = [0 640 - r_hFig - r_hStrip];
     delete(ax_cw.Children);
     cw = make_console(ax_cw, 1280, 640 - r_hFig - r_hStrip - 10, 16.5);
     cw.show_tail(sv_cmd(1:end - 2), c_out(1:end - 2));
+    ax_s = pane_axes(fig, [0 r_hFig 1280 r_hStrip], [0.97 0.975 0.98]);
     for k = 1:2
-        ax_s = pane_axes(fig, [(k - 1)*640 r_hFig 640 r_hStrip], [0.97 0.975 0.98]);
-        text(ax_s, 12, r_hStrip/2, code_tex(sv_cmd(end - 2 + k), false), FontName="Menlo", FontUnits="pixels", ...
-            FontSize=13, Interpreter="tex", VerticalAlignment="middle");
-        [r_h, r_w] = deal(size(c_img{k}, 1), size(c_img{k}, 2));
-        r_wImg = 630;
-        r_hImg = r_wImg*r_h/r_w;
-        ax_i = axes(fig, Units="pixels", Position=[(k - 1)*640 + 5, (r_hFig - r_hImg)/2, r_wImg, r_hImg], Visible="off");
-        image(ax_i, c_img{k});
-        axis(ax_i, "off");
-        ax_i.Toolbar.Visible = "off";
-        disableDefaultInteractivity(ax_i);
+        text(ax_s, 12, r_hStrip*(1 - (2*k - 1)/4), row_tex(sv_cmd(end - 2 + k), false, k == 2), FontName="Menlo", ...
+            FontUnits="pixels", FontSize=13, Interpreter="tex", VerticalAlignment="middle");
     end
+    [r_h, r_w] = deal(size(m_img, 1), size(m_img, 2));
+    r_hImg = r_hFig - 10;
+    r_wImg = r_hImg*r_w/r_h;
+    ax_i = axes(fig, Units="pixels", Position=[(1280 - r_wImg)/2, 5, r_wImg, r_hImg], Visible="off");
+    image(ax_i, m_img);
+    axis(ax_i, "off");
+    ax_i.Toolbar.Visible = "off";
+    disableDefaultInteractivity(ax_i);
     line(ax_cw, [0 1280], [0.5 0.5], Color=[0.78 0.8 0.83]);
     rec.hold(4);
     rec.poster();
@@ -346,16 +351,20 @@ function cw = make_console(ax, r_w, r_yTop, r_dy)
     end
 
     function type_cmd(rec, s_cmd, n_step)
-        sv_row(end + 1, 1) = code_tex("", true);
+        % A line after one that ends with "..." continues it: no prompt, typed on at once.
+        l_cont = ~isempty(sv_row) && endsWith(sv_row(end), "...");
+        sv_row(end + 1, 1) = row_tex("", true, l_cont);
         draw();
-        rec.hold(3);
+        if ~l_cont
+            rec.hold(3);
+        end
         n = strlength(s_cmd);
         for k = n_step:n_step:n + n_step - 1
-            sv_row(end) = code_tex(extractBefore(s_cmd, min(k, n) + 1), true);
+            sv_row(end) = row_tex(extractBefore(s_cmd, min(k, n) + 1), true, l_cont);
             draw();
             rec.shot();
         end
-        sv_row(end) = code_tex(s_cmd, false);
+        sv_row(end) = row_tex(s_cmd, false, l_cont);
         draw();
         rec.shot();
     end
@@ -378,7 +387,8 @@ function cw = make_console(ax, r_w, r_yTop, r_dy)
 
     function show_tail(sv_cmd, c_out)
         for k = 1:numel(sv_cmd)
-            sv_row(end + 1, 1) = code_tex(sv_cmd(k), false); %#ok<AGROW>
+            l_cont = k > 1 && endsWith(sv_cmd(k - 1), "...");
+            sv_row(end + 1, 1) = row_tex(sv_cmd(k), false, l_cont); %#ok<AGROW>
             add_output(c_out{k});
         end
         draw();
@@ -434,6 +444,17 @@ function s = code_tex(s_code, l_cursor, l_prompt)
     end
     if l_cursor
         s = s + "\color[rgb]{0.07,0.44,0.75}|";
+    end
+end
+
+
+function s = row_tex(s_code, l_cursor, l_cont)
+% TeX string of a row of the command window: a command after the prompt, or (l_cont) the
+% continued line of the command above, indented under its code.
+    if l_cont
+        s = "   " + code_tex(s_code, l_cursor, false);
+    else
+        s = code_tex(s_code, l_cursor);
     end
 end
 

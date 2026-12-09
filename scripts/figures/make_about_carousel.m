@@ -1,43 +1,54 @@
 function make_about_carousel(opt)
-% Make the media of the carousel "GUILDA の出力例" in the About tab of the docs site.
+% Make the media of the carousel "可視化の特長" in the About tab of the docs site.
 %
-% Every item is drawn by a plot_* method of GUILDA and its graph object (GraphBase); the
-% script only drives the graphs (set_time, the playback bar, clicks, the control panel)
-% and records the figure. Items (file names in OutDir):
+% Every item is drawn by a plot_* method of GUILDA and its graph object (GraphBase). The code
+% of each item (sv_code below, the "code" of images/about/carousel/manifest.md and of the
+% page) is written to a script file in a new temporary folder, which is made the current
+% folder, and run as it is in the base workspace (run), so that the code shown makes the
+% media and nothing else is added to the figures:
 %
 %   01-opf-lmp.png               (still) ResultOPF.plot_lmp: LMP of IEEE 14-bus with a
-%                                congested branch (AC OPF)
-%   02-single-line-diagram.png   (still) ResultPF.plot_single_line_diagram of IEEE 14-bus
-%   03-fault-diagram.mp4         (animation) ResultODE.plot_diagram: a fault at bus B008
-%                                of IEEE 14-bus; flows, currents and the |V| chart
-%   04-spring-model-3d.mp4       (animation) ResultODE.plot_spring_model(Dimension=3):
-%                                IEEE 9-bus after a fault at bus B007, with the omega chart
-%   05-cpf-steps.mp4             (animation) ResultCPF.plot_diagram: the steps of the
-%                                continuation power flow of IEEE 14-bus with the PV curves
+%                                congested branch (AC OPF); the figure of the code
+%   02-single-line-diagram.png   (still) ResultPF.plot_single_line_diagram of IEEE 14-bus:
+%                                the file ieee14.png that the code exports
+%   10-time-response.png         (still) ResultODE.plot_trajectory of omega after a fault at
+%                                bus B008 of IEEE 14-bus, the fault shaded (Event=true)
+%   03-fault-diagram.mp4         (animation) ResultODE.plot_diagram of the fault at bus B008:
+%                                the file fault.mp4 that G.export_video of the code writes
+%   04-spring-model-3d.mp4       (animation) ResultODE.plot_spring_model(Dimension=3) of
+%                                IEEE 9-bus after a fault at bus B007: the file swing.mp4
+%   05-cpf-steps.mp4             (animation) ResultCPF.plot_diagram of the continuation power
+%                                flow of IEEE 14-bus with the PV curves: the file cpf.mp4
 %   06-explore-click.mp4         (interactive) the playback bar is dragged and buses are
-%                                clicked: ElementClickedFcn selects the bus in the diagram
-%                                and its line in the |V| chart
+%                                clicked: the ElementClickedFcn of the code selects the bus in
+%                                the diagram and its line in the |V| chart
 %   07-control-panel.mp4         (interactive) G.show_controls(): settings changed in the
-%                                panel and by commands, the panel and drawing follow
+%                                panel and by commands in the Command Window
 %   08-eigen-participation.mp4   (interactive) ResultLIN.plot_participation of IEEE 68-bus:
-%                                eigenvalues clicked on the map (an inter-area mode, a local
-%                                mode, another inter-area mode), then a bus for its table
+%                                eigenvalues clicked on the map, then a bus for its table
 %   09-app-gui.mp4               (interactive) GUILDA.launch_gui on IEEE 14-bus: a load
 %                                clicked and its P edited in the model GUI, the power flow
 %                                run, and Analyze result opens the result window
 %
-% Each video has a poster PNG of the same name. The videos are recorded frame by frame with
-% getframe (the playback bar and the control panel are in the frames of the interactive
-% items; a drawn mouse pointer and click rings show the actions) and encoded by ffmpeg
-% (H.264, yuv420p, faststart, width 1280 px or less, under 4 MB).
+% The animations are the videos that export_video of the code writes, only re-encoded for the
+% site (H.264, yuv420p, faststart, at most 1280 px wide, under 4 MB); the poster PNG is one
+% of their frames. The interactive items are recorded frame by frame (getframe) and drawn as
+% windows on a gray desktop: each window with a title bar (its Name, or "Figure n"), a border
+% and a shadow. The pointer and the blue click rings are drawn onto the frames to show where
+% the script clicked; a click calls the callback of the clicked object as a mouse click
+% does. In 07 the Command Window is a window drawn by the script; the lines typed there are
+% run as they are (evalc in the base workspace) and their output is shown. In 09 the window
+% of the app is sized to 1360 x 680 px (its default is 1440 x 860), as a user sizes a window,
+% and the result window that Analyze result opens is drawn over the app.
 %
 % Run with R2026a and ffmpeg installed (matlab -batch works):
 %   addpath("scripts/figures"); make_about_carousel();
 %   make_about_carousel(Item="cpf", OutDir="/tmp/carousel");   % one item only
+% With MWLOCALE_LCDATA_PATH as in make_about_analysis, the text of MATLAB is in English.
     arguments (Input)
         opt.OutDir (1,1) string = ""     % Output folder; "" for images/about/carousel.
-        opt.Item (1,:) string {mustBeMember(opt.Item, ["lmp", "single-line", "fault-diagram", "spring-3d", "cpf", "explore", "controls", "participation", "gui"])} ...
-            = ["lmp", "single-line", "fault-diagram", "spring-3d", "cpf", "explore", "controls", "participation", "gui"]  % Items to make.
+        opt.Item (1,:) string {mustBeMember(opt.Item, ["lmp", "single-line", "trajectory", "fault-diagram", "spring-3d", "cpf", "explore", "controls", "participation", "gui"])} ...
+            = ["lmp", "single-line", "trajectory", "fault-diagram", "spring-3d", "cpf", "explore", "controls", "participation", "gui"]  % Items to make.
     end
     s_root = fileparts(fileparts(fileparts(mfilename("fullpath"))));   % scripts/figures -> scripts -> site root
     addpath(fullfile(s_root, "scripts"));   % setup_guilda
@@ -49,148 +60,182 @@ function make_about_carousel(opt)
     if ~isfolder(s_out)
         mkdir(s_out);
     end
+    s_out = string(char(java.io.File(char(s_out)).getCanonicalPath()));
+    s_back = string(pwd);
+    c_back = onCleanup(@() cd(s_back));
     sct_warn = warning("off", "MATLAB:print:ContentTypeImageSuggested");
     c_warn = onCleanup(@() warning(sct_warn));
     for s_item = opt.Item
         fprintf("== %s\n", s_item);
+        sv_code = item_code(s_item);
+        s_work = string(tempname);
+        mkdir(s_work);
+        cd(s_work);
         switch s_item
             case "lmp"
-                make_lmp(fullfile(s_out, "01-opf-lmp"));
+                run_code(sv_code);
+                write_still(base_figure(), fullfile(s_out, "01-opf-lmp"));
             case "single-line"
-                make_single_line(fullfile(s_out, "02-single-line-diagram"));
+                run_code(sv_code);
+                write_png(imread(fullfile(s_work, "ieee14.png")), fullfile(s_out, "02-single-line-diagram"));
+            case "trajectory"
+                run_code(sv_code);
+                write_still(base_figure(), fullfile(s_out, "10-time-response"));
             case "fault-diagram"
-                make_fault_diagram(fullfile(s_out, "03-fault-diagram"));
+                run_code(sv_code);
+                write_video(fullfile(s_work, "fault.mp4"), fullfile(s_out, "03-fault-diagram"), 2.55);
             case "spring-3d"
-                make_spring_3d(fullfile(s_out, "04-spring-model-3d"));
+                run_code(sv_code);
+                write_video(fullfile(s_work, "swing.mp4"), fullfile(s_out, "04-spring-model-3d"), 1.6);
             case "cpf"
-                make_cpf(fullfile(s_out, "05-cpf-steps"));
+                run_code(sv_code);
+                n_nose = evalin("base", "res.r_noseStep");
+                write_video(fullfile(s_work, "cpf.mp4"), fullfile(s_out, "05-cpf-steps"), (n_nose - 1)/3/20);
             case "explore"
+                run_code(sv_code);
                 make_explore(fullfile(s_out, "06-explore-click"));
             case "controls"
-                make_controls(fullfile(s_out, "07-control-panel"));
+                run_code(sv_code(1:5));
+                make_controls(fullfile(s_out, "07-control-panel"), sv_code(6:end));
             case "participation"
+                run_code(sv_code);
                 make_participation(fullfile(s_out, "08-eigen-participation"));
             case "gui"
-                make_gui(fullfile(s_out, "09-app-gui"));
+                run_code(sv_code(1:2));
+                make_gui(fullfile(s_out, "09-app-gui"), sv_code(4:end));
         end
-        close all
+        close all force
+        delete(findall(groot, "Type", "figure"));
+        evalin("base", "clear");
+        cd(s_back);
+        rmdir(s_work, "s");
     end
 end
 
 
-%% Items
+%% The code of the items (as on the page)
 
-function make_lmp(s_base)
-% Still: the LMP of an AC OPF of IEEE 14-bus with a limit of 1 pu on the first branch.
-    net = network.IEEE14bus();
-    net.a_Branch{1}.tab_parameter.operation.Pmax = 1;
-    res = net.calculate_optimal_powerflow(Method="AC OPF");
-    fig = figure(Color="w", Position=[100 100 820 600]);
-    res.plot_lmp(LabelMode="bus", LabelFontSize=9, Parent=fig);
-    write_still(fig, s_base);
-end
-
-
-function make_single_line(s_base)
-% Still: the black-and-white single-line diagram of IEEE 14-bus for a paper.
-    res = network.IEEE14bus().calculate_powerflow();
-    G = res.plot_single_line_diagram();
-    write_still(G.ax, s_base, 300);
-end
-
-
-function make_fault_diagram(s_base)
-% Animation: a three-phase fault at bus B008 from 1 s to 1.05 s, IEEE 14-bus, 5 s. The
-% fault is shown in slow motion (5 ms of the result per frame), the rest at real time.
-    net = network.IEEE14bus();
-    sc = net.add_scenario("fault", Time=[0, 5]);
-    sc.add_fault("B008", [1, 1.05]);
-    res = net.simulate("fault", Progress="none");
-    fig = figure(Color="w", Position=[100 100 1120 560]);
-    G = res.plot_diagram(LabelFontSize=8, Parent=fig);
-    hide_bar(fig);
-    rec = make_recorder(fig);
-    rec.set_tick(@() G.step_flow(1/rec.r_fps));
-    rv_t = [0.5:0.05:0.95, 0.96:0.005:1.15, 1.2:0.05:5];
-    for t = rv_t
-        G.set_time(t);
-        rec.shot();
-        if abs(t - 1.02) < 1e-6
-            rec.poster();
-        end
+function sv = item_code(s_item)
+% The lines of the code of an item, as the page and the manifest show them.
+    switch s_item
+        case "lmp"
+            sv = [ ...
+                "net = network.IEEE14bus();"
+                "net.a_Branch{1}.tab_parameter.operation.Pmax = 1;"
+                "res = net.calculate_optimal_powerflow(Method=""AC OPF"");"
+                "G = res.plot_lmp(LabelMode=""bus"");"];
+        case "single-line"
+            sv = [ ...
+                "net = network.IEEE14bus();"
+                "res = net.calculate_powerflow();"
+                "G = res.plot_single_line_diagram();"
+                "exportgraphics(G.ax, ""ieee14.png"", Resolution=300);"];
+        case "trajectory"
+            sv = [ ...
+                "net = network.IEEE14bus();"
+                "sc = net.add_scenario(""fault"", Time=[0, 10]);"
+                "sc.add_fault(""B008"", [1, 1.05]);"
+                "res = net.simulate(""fault"");"
+                "G = res.plot_trajectory(Quantity=""omega"", Event=true);   % the fault shaded"];
+        case "fault-diagram"
+            sv = [ ...
+                "net = network.IEEE14bus();"
+                "sc = net.add_scenario(""fault"", Time=[0, 3]);"
+                "sc.add_fault(""B008"", [1, 1.05]);"
+                "res = net.simulate(""fault"");"
+                "fig = figure(Position=[100 100 1120 560]);"
+                "[G, G_chart] = res.plot_diagram(Parent=fig);"
+                "G.export_video(""fault.mp4"", TimeStep=0.02);   % 0.02 s a frame: 2.5 times slower"];
+        case "spring-3d"
+            sv = [ ...
+                "net = network.IEEE9bus();"
+                "sc = net.add_scenario(""fault"", Time=[0, 5]);"
+                "sc.add_fault(""B007"", [1, 1.05]);"
+                "res = net.simulate(""fault"");"
+                "fig = figure(Position=[100 100 1120 560]);"
+                "[G, G_chart] = res.plot_spring_model(Dimension=3, Parent=fig);"
+                "G.export_video(""swing.mp4"");"];
+        case "cpf"
+            sv = [ ...
+                "net = network.IEEE14bus();"
+                "net.initialize();"
+                "res = net.calculate_continuation_powerflow(LoadBus=[""B009"", ""B014""]);"
+                "fig = figure(Position=[100 100 1120 560]);"
+                "[G, G_pv] = res.plot_diagram(Parent=fig);   % the PV curves are linked"
+                "G.export_video(""cpf.mp4"", TimeStep=3);     % every third step"];
+        case "explore"
+            sv = [ ...
+                "% explore_fault.m (a script: it ends with a local function)"
+                "net = network.IEEE14bus();"
+                "sc = net.add_scenario(""fault"", Time=[0, 5]);"
+                "sc.add_fault(""B008"", [1, 1.05]);"
+                "res = net.simulate(""fault"");"
+                "fig = figure(Position=[100 100 1120 560]);"
+                "[G, G_chart] = res.plot_diagram(Parent=fig);"
+                "G.ElementClickedFcn = @(G, d) select_bus(G, G_chart, d);"
+                ""
+                "function select_bus(G, G_chart, d)"
+                "    if d.Kind == ""bus"""
+                "        G.clear_selection();       G.select(d.Tag);"
+                "        G_chart.clear_selection(); G_chart.select(d.Tag);"
+                "    end"
+                "end"];
+        case "controls"
+            sv = [ ...
+                "net = network.IEEE39Bus();"
+                "res = net.calculate_powerflow();"
+                "fig = figure(Position=[100 100 1120 560]);"
+                "G = res.plot_diagram(Parent=fig);"
+                "G.show_controls();"
+                "G.ColorMode = ""P"";          % or Color in the panel"
+                "G.BusColorMode = ""V"";       % or Bus color in the panel"
+                "G.MarkerSizeMode = ""S"";"
+                "G.Dimension = ""3D"";         % or Drawing in the panel"
+                "G.BusHeightMode = ""V"";      % or Bus height in the panel"];
+        case "participation"
+            sv = [ ...
+                "net = network.IEEE68bus();"
+                "res = net.get_sys();"
+                "fig = figure(Position=[100 100 1120 560]);"
+                "sct = res.plot_participation(Parent=fig);   % click an eigenvalue, then a bus"];
+        case "gui"
+            sv = [ ...
+                "net = network.IEEE14bus();"
+                "h = GUILDA.launch_gui(net);"
+                "% the log of the session (the clicks in the app):"
+                "net.a_Bus{9}.a_Component{1}.tab_parameter.powerflow.P = -0.6;"
+                "[res_pf, flag_pf] = net.calculate_powerflow();"];
     end
-    rec.hold(20);
-    rec.finish(s_base);
 end
 
 
-function make_spring_3d(s_base)
-% Animation: the spring-mass picture on the surface z = log|V| of IEEE 9-bus after a fault
-% at bus B007 (1 s to 1.05 s), real time, with the omega chart.
-    net = network.IEEE9bus();
-    sc = net.add_scenario("fault", Time=[0, 5]);
-    sc.add_fault("B007", [1, 1.05]);
-    res = net.simulate("fault", Progress="none");
-    fig = figure(Color="w", Position=[100 100 1120 560]);
-    G = res.plot_spring_model(Dimension=3, Parent=fig);
-    hide_bar(fig);
-    camzoom(G.ax(1), 1.3);          % the picture fills its panel (a MATLAB camera setting)
-    rec = make_recorder(fig);
-    for t = 0.5:0.05:5
-        G.set_time(t);
-        rec.shot();
-        if abs(t - 1.5) < 1e-6
-            rec.poster();
-        end
-    end
-    rec.hold(20);
-    rec.finish(s_base);
+function run_code(sv_code)
+% Write the code to a script file in the current folder and run it in the base workspace.
+    s_file = fullfile(pwd, "about_item.m");
+    fid = fopen(s_file, "w");
+    fprintf(fid, "%s\n", sv_code);
+    fclose(fid);
+    evalin("base", "clear");
+    evalin("base", "run(""" + s_file + """);");
 end
 
 
-function make_cpf(s_base)
-% Animation: the steps of the continuation power flow of IEEE 14-bus (loads at B009 and
-% B014 increased), past the nose and down the lower branch, with the PV curves.
-    net = network.IEEE14bus();
-    net.initialize();
-    res = net.calculate_continuation_powerflow(LoadBus=["B009", "B014"]);
-    fig = figure(Color="w", Position=[100 100 1120 560]);
-    G = res.plot_diagram(LabelFontSize=8, Parent=fig);
-    hide_bar(fig);
-    rec = make_recorder(fig);
-    rec.set_tick(@() G.step_flow(1/rec.r_fps));
-    n_step = numel(G.rv_t);
-    iv_step = unique([1:3:n_step, n_step]);
-    [~, i_nose] = min(abs(iv_step - res.r_noseStep));
-    iv_step(i_nose) = res.r_noseStep;
-    for k = iv_step
-        G.set_time(k);
-        rec.shot();
-        if k == res.r_noseStep
-            rec.poster();
-            rec.hold(15);          % a pause at the nose
-        end
-    end
-    rec.hold(20);
-    rec.finish(s_base);
+function fig = base_figure()
+% The figure of the graph G of the base workspace.
+    G = evalin("base", "G");
+    fig = ancestor(G.ax(1), "figure");
 end
 
+
+%% Interactive items
 
 function make_explore(s_base)
-% Interactive: the result of the fault of make_fault_diagram. The playback bar is dragged
-% to the fault, buses are clicked (ElementClickedFcn selects the bus in the diagram and its
-% line in the chart), then the bar is dragged on.
-    net = network.IEEE14bus();
-    sc = net.add_scenario("fault", Time=[0, 5]);
-    sc.add_fault("B008", [1, 1.05]);
-    res = net.simulate("fault", Progress="none");
-    fig = figure(Color="w", Position=[100 100 1120 560]);
-    [G, G_chart] = res.plot_diagram(LabelFontSize=8, Parent=fig);
-    G.ElementClickedFcn = @(G, data) select_bus(G, G_chart, data);
-    for ax = findall(fig, "Type", "axes")'
-        ax.Toolbar.Visible = "off";
-    end
-    rec = make_recorder(fig);
+% The playback bar is dragged to the fault, buses are clicked (the ElementClickedFcn of the
+% code selects the bus in the diagram and its line in the chart), then the bar is dragged on.
+    fig = evalin("base", "fig");
+    G = evalin("base", "G");
+    rec = make_recorder(fig, "Figure " + fig.Number);
+    rec.place_main();
     rec.set_tick(@() G.step_flow(1/rec.r_fps));
     h_slider = findall(fig, "Tag", "GUILDA:GraphBase:TimeSlider");
     f_thumb = @() slider_thumb(h_slider);
@@ -217,43 +262,41 @@ function make_explore(s_base)
 end
 
 
-function make_controls(s_base)
-% Interactive: the power flow of IEEE 39-bus. show_controls opens the panel; settings are
-% changed in the panel (a drawn pointer clicks it) and by commands, and both stay in step.
-    net = network.IEEE39Bus();
-    res = net.calculate_powerflow();
-    fig = figure(Color="w", Position=[100 100 1120 560]);
-    h_main = uipanel(fig, Units="normalized", Position=[0 0.08 1 0.92], BorderType="none", BackgroundColor="w");
-    ax_cmd = axes(fig, Units="normalized", Position=[0 0 1 0.08], Visible="off", XLim=[0 1], YLim=[0 1]);
-    h_cmd = text(ax_cmd, 0.015, 0.5, "", FontName="Menlo", FontSize=13, Interpreter="none", Color=[0.15 0.15 0.15]);
-    G = res.plot_diagram(LabelFontSize=7, Parent=h_main);
-    for ax = findall(fig, "Type", "axes")'
-        ax.Toolbar.Visible = "off";
-    end
-    rec = make_recorder(fig);
+function make_controls(s_base, sv_line)
+% The power flow of IEEE 39-bus. show_controls opened the panel; settings are changed in the
+% panel (a drawn pointer clicks it) and by a command typed in the Command Window, which also
+% reads the properties after the panel changed them. sv_line: the lines of the code after
+% show_controls (the panel does those with a comment, the Command Window the others).
+    fig = evalin("base", "fig");
+    G = evalin("base", "G");
+    cw = make_command_window(941, 112);
+    rec = make_recorder(fig, "Figure " + fig.Number);
+    rec.place_main(170, 10, 0.84);
+    rec.add_window(cw.fig, "Command Window", 170, 516, 1);
     rec.set_tick(@() G.step_flow(1/rec.r_fps));
-
-    rec.hold(10);
-    type_command(rec, h_cmd, ">> G.show_controls()");
-    G.show_controls();
-    rec.hold(16);
     f_widget = @(s_label) control_point(fig, s_label);
+    sct_panel = struct("ColorMode", ["Color", "P"], "BusColorMode", ["Bus color", "V"], ...
+        "Dimension", ["Drawing", "3D"], "BusHeightMode", ["Bus height", "V"]);
+
+    cw.prompt();
+    rec.hold(16);
     rec.cursor(f_widget("Color") + [-160, -60]);
-    sv_step = [ ...
-        "panel",   "Color",       "P",     ">> % panel: Color = P        -> G.ColorMode is ""P"""; ...
-        "panel",   "Bus color",   "V",     ">> % panel: Bus color = V    -> G.BusColorMode is ""V"""; ...
-        "command", "",            "",      ">> G.MarkerSizeMode = ""S"";   % the panel follows"; ...
-        "panel",   "Drawing",     "3D",    ">> % panel: Drawing = 3D     -> G.Dimension is ""3D"""; ...
-        "panel",   "Bus height",  "V",     ">> % panel: Bus height = V   -> G.BusHeightMode is ""V"""];
-    for i = 1:size(sv_step, 1)
-        if sv_step(i, 1) == "panel"
-            rec.move(f_widget(sv_step(i, 2)), 14);
-            rec.click(@() set_control(fig, sv_step(i, 2), sv_step(i, 3)));
-            h_cmd.String = sv_step(i, 4);
+    for i = 1:numel(sv_line)
+        s_prop = string(regexp(sv_line(i), "^G\.(\w+)", "tokens", "once"));
+        if contains(sv_line(i), "in the panel")
+            sv = sct_panel.(s_prop);
+            rec.move(f_widget(sv(1)), 14);
+            rec.click(@() set_control(fig, sv(1), sv(2)));
+            rec.hold(10);
+            s_cmd = "G." + s_prop;                        % read the property the panel set
+            cw.type(rec, s_cmd);
+            cw.output(evalin("base", "evalc(""" + s_cmd + """)"));
         else
-            type_command(rec, h_cmd, sv_step(i, 4));
-            G.MarkerSizeMode = "S";
+            s_cmd = strtrim(extractBefore(sv_line(i) + "%", "%"));
+            cw.type(rec, s_cmd);
+            cw.output(evalin("base", "evalc(""" + replace(s_cmd, """", """""") + """)"));
         end
+        cw.prompt();
         rec.hold(12);
         if i == 2
             rec.poster();
@@ -262,20 +305,18 @@ function make_controls(s_base)
     end
     rec.hold(16);
     rec.finish(s_base);
+    delete(cw.fig);
 end
 
 
 function make_participation(s_base)
-% Interactive: the participation of the buses in the modes of IEEE 68-bus (plot_participation).
+% The participation of the buses in the modes of IEEE 68-bus (plot_participation).
 % Eigenvalues are clicked on the map: the inter-area mode of 0.39 Hz, the local mode of the
 % generator at B011 (1.63 Hz) and the mode of 0.66 Hz of the area of B014 to B016; then bus
 % B014 is clicked and the table lists the participation of its states in that mode.
-    res = network.IEEE68bus().get_sys();
-    fig = figure(Color="w", Position=[100 100 1120 560]);
-    sct = res.plot_participation(Parent=fig);
-    for ax = findall(fig, "Type", "axes")'
-        ax.Toolbar.Visible = "off";
-    end
+    fig = evalin("base", "fig");
+    sct = evalin("base", "sct");
+    res = evalin("base", "res");
     G_eig = sct.Eigenvalue;
     G = sct.Diagram;
     cv_lambda = res.get_participation().cv_lambda;
@@ -284,7 +325,8 @@ function make_participation(s_base)
     c_local = f_lambda(-0.40 + 10.23i);
     c_area = f_lambda(-0.11 + 4.16i);
     f_eig = @(c) data_to_figure(G_eig.ax(1), real(c), imag(c));
-    rec = make_recorder(fig);
+    rec = make_recorder(fig, "Figure " + fig.Number);
+    rec.place_main();
 
     rec.cursor(f_eig(-0.2 + 5i));
     rec.hold(12);
@@ -306,18 +348,20 @@ function make_participation(s_base)
 end
 
 
-function make_gui(s_base)
-% Interactive: the GUILDA app (GUILDA.launch_gui) on IEEE 14-bus. The load at B009 is clicked
-% on the diagram and shown in the model GUI; its P is edited (a user types it into the cell of
-% the page; the script sends the same edit event and shows the model again with render); the
-% Power flow tab is opened and run; Analyze result opens the result window, which is recorded
-% as its own figure and drawn over the app.
-    h = GUILDA.launch_gui(network.IEEE14bus());
+function make_gui(s_base, sv_log)
+% The GUILDA app (GUILDA.launch_gui) on IEEE 14-bus. The load at B009 is clicked on the
+% diagram and shown in the model GUI; its P is edited (a user types it into the cell of the
+% page; the script sends the same edit event and shows the model again with render); the
+% Power flow tab is opened and run; Analyze result opens the result window, which is drawn
+% over the app as a window of its own. sv_log: the log lines of the code, checked against
+% the log of the app at the end.
+    h = evalin("base", "h");
     fig = h.h_figure;
     fig.Position = [40 40 1360 680];
     settle();
     G = h.G;
-    rec = make_recorder(fig);
+    rec = make_recorder(fig, string(fig.Name));
+    rec.place_main(40, 10, (640 - 20 - 28)/680);
     f_center = @(h_ui) center_of(h_ui);
 
     rec.cursor(data_to_figure(G.ax(1), 0.5, 0.45));
@@ -357,40 +401,36 @@ function make_gui(s_base)
     fig_result.Position = [200 100 1000 540];
     settle();
     rec.hold(4);
-    rec.overlay(fig_result, [330 96 1000 540]);
+    rec.add_window(fig_result, string(fig_result.Name), 330, 92, 0.82);
     rec.hold(16);
     rec.move([900, 300], 20);
     rec.hold(44);
     rec.finish(s_base);
+    for s_line = sv_log(:)'
+        l_found = false;
+        for h_text = findall(fig, "-property", "Value")'
+            v = h_text.Value;
+            if (iscellstr(v) || isstring(v) || ischar(v)) && any(contains(string(v), s_line))
+                l_found = true;
+            end
+        end
+        for h_html = findall(fig, "Type", "uihtml")'
+            if contains(jsonencode(h_html.Data), s_line)
+                l_found = true;
+            end
+        end
+        if ~l_found
+            warning("The line '%s' of the code is not found in the log of the app.", s_line);
+        else
+            fprintf("in the log of the app: %s\n", s_line);
+        end
+    end
     delete(fig_result);
     delete(fig);
 end
 
 
 %% Helpers of the items
-
-function select_bus(G, G_chart, data)
-% ElementClickedFcn of the explore item: a clicked bus is selected in the diagram and in the chart.
-    if data.Kind ~= "bus"
-        return
-    end
-    G.clear_selection();
-    G.select(data.Tag);
-    G_chart.clear_selection();
-    G_chart.select(data.Tag);
-end
-
-
-function hide_bar(fig)
-% Hide the playback bar (the axes take its strip, as in export_video) and the axes toolbars.
-    h_bar = findall(fig, "Tag", "GUILDA:GraphBase:PlaybackBar");
-    set(h_bar, "Visible", "off");
-    drawnow;
-    for ax = findall(fig, "Type", "axes")'
-        ax.Toolbar.Visible = "off";
-    end
-end
-
 
 function drag_slider(rec, G, h_slider, t_end, n_frame)
 % Drag the time slider of the playback bar from its sample to the sample nearest t_end,
@@ -419,13 +459,19 @@ function rv_xy = slider_thumb(h_slider)
 end
 
 
-function rv_xy = bus_point(G, s_tag)
-% [px] Point of the figure on the bar of the bus s_tag of a 2D diagram (a little right of its center).
+function h = bus_object(G, s_tag)
+% The bar of the bus s_tag of a 2D diagram.
     tab = G.tab_element;
     i_bus = tab.Index(tab.Tag == s_tag & tab.Kind == "bus");
     h = findobj(G.ax(1), "-function", @(h) isprop(h, "UserData") && isstruct(h.UserData) ...
         && isfield(h.UserData, "Type") && h.UserData.Type == "Bus" && h.UserData.Index == i_bus);
     h = h(1);
+end
+
+
+function rv_xy = bus_point(G, s_tag)
+% [px] Point of the figure on the bar of the bus s_tag of a 2D diagram (a little right of its center).
+    h = bus_object(G, s_tag);
     x = mean(h.XData(isfinite(h.XData)));
     y = mean(h.YData(isfinite(h.YData)));
     rv_xy = data_to_figure(G.ax(1), x + 0.25*(max(h.XData) - x), y);
@@ -434,11 +480,8 @@ end
 
 function click_bus(G, s_tag)
 % Click the bus s_tag of a diagram: its ButtonDownFcn, as a mouse click calls it.
-    tab = G.tab_element;
-    i_bus = tab.Index(tab.Tag == s_tag & tab.Kind == "bus");
-    h = findobj(G.ax(1), "-function", @(h) isprop(h, "UserData") && isstruct(h.UserData) ...
-        && isfield(h.UserData, "Type") && h.UserData.Type == "Bus" && h.UserData.Index == i_bus);
-    h(1).ButtonDownFcn(h(1), []);
+    h = bus_object(G, s_tag);
+    h.ButtonDownFcn(h, []);
 end
 
 
@@ -553,65 +596,191 @@ function set_control(fig, s_label, s_value)
 end
 
 
-function type_command(rec, h_cmd, s_cmd)
-% Type s_cmd into the command strip, a few characters per frame.
-    n = strlength(s_cmd);
-    for k = 3:3:n + 2
-        h_cmd.String = extractBefore(s_cmd, min(k, n) + 1) + "_";
+function cw = make_command_window(r_w, r_h)
+% A Command Window drawn in a figure of its own (r_w x r_h px): rows of code after the
+% prompt and of output, the last rows that fit.
+%   cw.type(rec, s)   type the command s after the prompt (a few characters per frame)
+%   cw.output(s)      the printed text s
+%   cw.prompt()       an empty prompt
+    fig = figure(Color="w", Position=[60 60 r_w r_h], MenuBar="none", ToolBar="none", ...
+        Name="Command Window", NumberTitle="off", HandleVisibility="off");
+    ax = axes(fig, Units="normalized", Position=[0 0 1 1], XLim=[0 r_w], YLim=[0 r_h], ...
+        Visible="off");
+    ax.Toolbar.Visible = "off";
+    disableDefaultInteractivity(ax);
+    r_dy = 24;
+    n_row = floor((r_h - 8)/r_dy);
+    h_row = gobjects(n_row, 1);
+    for i = 1:n_row
+        h_row(i) = text(ax, 14, r_h - 6 - (i - 0.5)*r_dy, "", FontName="Menlo", FontUnits="pixels", ...
+            FontSize=14, Interpreter="tex", VerticalAlignment="middle");
+    end
+    sv_row = strings(0, 1);
+    cw.fig = fig;
+    cw.type = @type_cmd;
+    cw.output = @add_output;
+    cw.prompt = @add_prompt;
+
+    function draw()
+        sv = sv_row(max(1, end - n_row + 1):end);
+        for k = 1:n_row
+            if k <= numel(sv)
+                h_row(k).String = sv(k);
+            else
+                h_row(k).String = "";
+            end
+        end
+    end
+
+    function add_prompt()
+        sv_row(end + 1, 1) = code_tex("", true);
+        draw();
+    end
+
+    function type_cmd(rec, s_cmd)
+        if isempty(sv_row) || ~endsWith(sv_row(end), "|")
+            add_prompt();
+        end
+        n = strlength(s_cmd);
+        for k = 3:3:n + 2
+            sv_row(end) = code_tex(extractBefore(s_cmd, min(k, n) + 1), true);
+            draw();
+            rec.shot();
+        end
+        sv_row(end) = code_tex(s_cmd, false);
+        draw();
         rec.shot();
     end
-    h_cmd.String = s_cmd;
-    rec.shot();
+
+    function add_output(s)
+        sv = splitlines(string(s));
+        sv = sv(strtrim(sv) ~= "");                  % the rows with text (as format compact)
+        sv_row = [sv_row; "\color[rgb]{0.15,0.15,0.15}" + escape_tex(sv)];
+        draw();
+    end
+end
+
+
+function s = code_tex(s_code, l_cursor)
+% TeX string of a command line: the prompt in gray, strings in purple, a comment in green
+% and, with l_cursor, a cursor at the end.
+    s_dark = "\color[rgb]{0.13,0.13,0.13}";
+    s_str = "\color[rgb]{0.65,0.04,0.96}";
+    s_com = "\color[rgb]{0.01,0.50,0.04}";
+    s = "\color[rgb]{0.55,0.57,0.60}>> " + s_dark;
+    c = char(s_code);
+    l_in = false;
+    for k = 1:numel(c)
+        ch = c(k);
+        if ~l_in && ch == '%'
+            s = s + s_com + escape_tex(string(c(k:end)));
+            break
+        end
+        if ch == '"'
+            if ~l_in
+                s = s + s_str + """";
+            else
+                s = s + """" + s_dark;
+            end
+            l_in = ~l_in;
+        else
+            s = s + escape_tex(string(ch));
+        end
+    end
+    if l_cursor
+        s = s + "\color[rgb]{0.07,0.44,0.75}|";
+    end
+end
+
+
+function s = escape_tex(s)
+% Escape the characters of the TeX interpreter.
+    s = replace(s, ["\", "_", "^", "{", "}"], ["\\", "\_", "\^", "\{", "\}"]);
 end
 
 
 %% Output
 
-function write_still(h, s_base, r_res)
-% Write a still PNG of a figure or axes, at most 1280 px wide.
-    if nargin < 3
-        r_res = 144;
-    end
+function write_still(fig, s_base)
+% Write a still PNG of a figure as it is drawn (exportgraphics at 144 dpi; getframe when
+% the figure has UI components that exportgraphics does not take), at most 1280 px wide.
     drawnow;
-    s_file = s_base + ".png";
-    exportgraphics(h, s_file, Resolution=r_res, BackgroundColor="white");
-    sct = imfinfo(s_file);
-    if sct.Width > 1280
-        run_ffmpeg(sprintf('-i "%s" -vf scale=1280:-2:flags=lanczos "%s"', s_file, s_file + ".tmp.png"));
-        movefile(s_file + ".tmp.png", s_file);
+    s_tmp = string(tempname) + ".png";
+    try
+        exportgraphics(fig, s_tmp, Resolution=144, BackgroundColor="white");
+        m = imread(s_tmp);
+        delete(s_tmp);
+    catch
+        m = frame2im(getframe(fig));
     end
+    write_png(m, s_base);
 end
 
 
-function rec = make_recorder(fig)
-% Frame recorder of a figure: shots with getframe, a drawn mouse pointer and click rings,
-% and the encoding to MP4 and the poster PNG.
+function write_png(m, s_base)
+% Write the image m as s_base.png, at most 1280 px wide.
+    if size(m, 2) > 1280
+        m = imresize(m, [round(size(m, 1)*1280/size(m, 2)), 1280], "lanczos3");
+    end
+    imwrite(m, s_base + ".png");
+    fprintf("%s.png: %d x %d\n", s_base, size(m, 2), size(m, 1));
+end
+
+
+function write_video(s_video, s_base, r_poster)
+% Re-encode the video s_video that the code wrote for the site (H.264, yuv420p, faststart,
+% at most 1280 px wide, under 4 MB), and its frame at r_poster [s] as the poster.
+    sct = dir(s_video);
+    if isempty(sct)
+        error("The code did not write %s.", s_video);
+    end
+    s_scale = "scale='min(1280,iw)':-2:flags=lanczos";
+    for r_crf = [20, 23, 26, 29, 32]
+        run_ffmpeg(sprintf(['-i "%s" -vf "%s" -c:v libx264 -preset slow -crf %d -pix_fmt yuv420p ' ...
+            '-movflags +faststart -an "%s"'], s_video, s_scale, r_crf, s_base + ".mp4"));
+        sct = dir(s_base + ".mp4");
+        if sct.bytes < 3.8e6
+            break
+        end
+    end
+    run_ffmpeg(sprintf('-ss %.3f -i "%s" -frames:v 1 -vf "%s" "%s"', r_poster, s_video, s_scale, s_base + ".png"));
+    fprintf("%s.mp4: %.2f MB, crf %d\n", s_base, sct.bytes/1e6, r_crf);
+end
+
+
+function rec = make_recorder(fig, s_title)
+% Frame recorder of interactive items: each frame is a gray desktop with the windows on it
+% (the figure fig, titled s_title, and the windows added with add_window), a drawn mouse
+% pointer and click rings; then the encoding to MP4 and the poster PNG.
 %
+% rec.place_main(x, y, s)  the window of fig at (x, y) [px of the desktop, 1280 x 640, from
+%                          the top left: the top left corner of its title bar], scaled by s;
+%                          without arguments: centered at scale 1 (smaller when it does not fit)
+% rec.add_window(h, t, x, y, s)  from now on, also the window of figure h (title t), over the others
 % rec.shot()             one frame (rec.set_tick(f) calls f() before each frame)
 % rec.hold(n)            n frames
-% rec.cursor(xy)         pointer at xy [px of the figure, from the bottom left]; [] none
+% rec.cursor(xy)         pointer at xy [px of fig, from the bottom left]; [] none
 % rec.move(xy, n)        move the pointer to xy in n frames
 % rec.click(f)           a click ring at the pointer, then f() ([] for none)
 % rec.poster()           the next frame is the poster (default: the last frame)
-% rec.overlay(h, rect)   from now on, draw the frame of figure h over each frame in rect
-%                        [x y w h] (px of the figure, from the top left), as a window
-%                        opened over it; rec.overlay([]) none
 % rec.finish(s_base)     write s_base.mp4 and s_base.png
     r_fps = 20;
+    iv_desk = [640 1280];          % [px] rows, columns of the desktop (the size of the video)
+    r_bar = 28;                    % [px] height of a title bar
+    r_s = 2;                       % pixels of the frames per px of the desktop
     s_dir = string(tempname);
     mkdir(s_dir);
     n_out = 0;
     i_poster = 0;
     rv_cur = [];
-    rm_ripple = zeros(0, 3);       % x, y [px of the image], age [frames]
+    rm_ripple = zeros(0, 3);       % x, y [px of the frame], age [frames]
     fcn_tick = [];
-    iv_size = [];
-    r_scale = NaN;
     n_ripple = 10;
-    h_over = [];
-    rv_over = [];
+    a_win = struct("h", {}, "title", {}, "x", {}, "y", {}, "s", {}, "bar", {});
 
     rec.r_fps = r_fps;
+    rec.place_main = @place_main;
+    rec.add_window = @add_window;
     rec.shot = @shot;
     rec.hold = @hold_frames;
     rec.cursor = @set_cursor;
@@ -619,14 +788,31 @@ function rec = make_recorder(fig)
     rec.click = @click;
     rec.poster = @mark_poster;
     rec.set_tick = @set_tick;
-    rec.overlay = @set_overlay;
     rec.finish = @finish;
 
-    function set_overlay(h, rect)
-        h_over = h;
-        if nargin > 1
-            rv_over = rect;
+    function place_main(x, y, s)
+        if nargin == 0
+            rv_size = fig.Position(3:4);
+            s = min([1, (iv_desk(2) - 40)/rv_size(1), (iv_desk(1) - 24 - r_bar)/(rv_size(2))]);
+            x = (iv_desk(2) - s*rv_size(1))/2;
+            y = (iv_desk(1) - s*rv_size(2) - r_bar)/2;
         end
+        win = new_window(fig, s_title, x, y, s);
+        if isempty(a_win)
+            a_win = win;
+        else
+            a_win(1) = win;
+        end
+    end
+
+    function add_window(h, s_t, x, y, s)
+        a_win(end + 1) = new_window(h, s_t, x, y, s);
+    end
+
+    function win = new_window(h, s_t, x, y, s)
+        rv_size = h.Position(3:4);
+        win = struct("h", h, "title", s_t, "x", x, "y", y, "s", s, ...
+            "bar", title_bar(s_t, round(s*rv_size(1)*r_s), round(r_bar*r_s)));
     end
 
     function set_tick(f)
@@ -648,32 +834,38 @@ function rec = make_recorder(fig)
         drawnow;
         pause(0.02);            % getframe in matlab -batch otherwise returns the frame before
         drawnow;
-        m_img = frame2im(getframe(fig));
-        if isempty(iv_size)
-            iv_size = 2*floor([size(m_img, 1), size(m_img, 2)]/2);
-            r_scale = size(m_img, 2)/fig.Position(3);
-        end
-        m_out = 255*ones(iv_size(1), iv_size(2), 3, "uint8");
-        n_h = min(iv_size(1), size(m_img, 1));
-        n_w = min(iv_size(2), size(m_img, 2));
-        m_out(1:n_h, 1:n_w, :) = m_img(1:n_h, 1:n_w, :);
-        if ~isempty(h_over)
-            m_out = draw_window(m_out, frame2im(getframe(h_over)), round(rv_over*r_scale));
+        m_out = repmat(reshape(uint8([222 226 231]), 1, 1, 3), iv_desk*r_s);   % the desktop
+        for k = 1:numel(a_win)
+            m_out = draw_window(m_out, a_win(k), frame2im(getframe(a_win(k).h)));
         end
         for i = 1:size(rm_ripple, 1)
-            m_out = draw_ring(m_out, rm_ripple(i, 1:2), rm_ripple(i, 3)/n_ripple, r_scale);
+            m_out = draw_ring(m_out, rm_ripple(i, 1:2), rm_ripple(i, 3)/n_ripple, r_s);
         end
         rm_ripple(:, 3) = rm_ripple(:, 3) + 1;
         rm_ripple(rm_ripple(:, 3) > n_ripple, :) = [];
         if ~isempty(rv_cur)
-            m_out = draw_pointer(m_out, to_image(rv_cur), r_scale);
+            m_out = draw_pointer(m_out, to_image(rv_cur), r_s);
         end
         n_out = n_out + 1;
         imwrite(m_out, fullfile(s_dir, sprintf("f%05d.png", n_out)));
     end
 
+    function m = draw_window(m, win, m_fig)
+        % The window: shadow, title bar, content (the frame of the figure, resized), border.
+        rv_size = win.h.Position(3:4);
+        r_x = round(win.x*r_s);
+        r_y = round(win.y*r_s);
+        n_w = round(win.s*rv_size(1)*r_s);
+        n_hb = size(win.bar, 1);
+        n_hc = round(win.s*rv_size(2)*r_s);
+        m_win = [win.bar; resize_image(m_fig, [n_hc, n_w])];
+        m = draw_image(m, m_win, [r_x, r_y, n_w, n_hb + n_hc]);
+    end
+
     function rv = to_image(xy)
-        rv = [xy(1)*r_scale, (fig.Position(4) - xy(2))*r_scale];
+        % [px of the frame] of a point of the main figure [px, from the bottom left]
+        win = a_win(1);
+        rv = [win.x + win.s*xy(1), win.y + r_bar + win.s*(fig.Position(4) - xy(2))]*r_s;
     end
 
     function hold_frames(n)
@@ -695,9 +887,6 @@ function rec = make_recorder(fig)
     end
 
     function click(f)
-        if isnan(r_scale)
-            shot();             % the scale of the image comes with the first frame
-        end
         rm_ripple(end+1, :) = [to_image(rv_cur), 0];
         if ~isempty(f)
             f();
@@ -708,20 +897,64 @@ function rec = make_recorder(fig)
         if i_poster == 0 || i_poster > n_out
             i_poster = n_out;
         end
-        n_w = min(1280, iv_size(2));
         s_in = fullfile(s_dir, "f%05d.png");
         for r_crf = [23, 26, 29, 32]
-            run_ffmpeg(sprintf(['-framerate %d -i "%s" -vf scale=%d:-2:flags=lanczos -c:v libx264 -preset slow ' ...
-                '-crf %d -pix_fmt yuv420p -movflags +faststart "%s"'], r_fps, s_in, n_w, r_crf, s_base + ".mp4"));
+            run_ffmpeg(sprintf(['-framerate %d -i "%s" -vf scale=1280:-2:flags=lanczos -c:v libx264 -preset slow ' ...
+                '-crf %d -pix_fmt yuv420p -movflags +faststart "%s"'], r_fps, s_in, r_crf, s_base + ".mp4"));
             sct = dir(s_base + ".mp4");
             if sct.bytes < 3.8e6
                 break
             end
         end
-        run_ffmpeg(sprintf('-i "%s" -vf scale=%d:-2:flags=lanczos "%s"', ...
-            fullfile(s_dir, sprintf("f%05d.png", i_poster)), n_w, s_base + ".png"));
+        run_ffmpeg(sprintf('-i "%s" -vf scale=1280:-2:flags=lanczos "%s"', ...
+            fullfile(s_dir, sprintf("f%05d.png", i_poster)), s_base + ".png"));
         fprintf("%s.mp4: %d frames (%.1f s), %.2f MB, crf %d\n", s_base, n_out, n_out/r_fps, sct.bytes/1e6, r_crf);
         rmdir(s_dir, "s");
+    end
+end
+
+
+function m = title_bar(s_title, n_w, n_h)
+% Image (n_h x n_w px) of the title bar of a window: three buttons on the left and the title
+% in the middle, as a window of macOS.
+    r_k = n_h/28;                            % px of the image per px of a bar of 28 px
+    fig = figure(Color=[0.925 0.925 0.93], Position=[60 60 n_w/r_k 28], MenuBar="none", ...
+        ToolBar="none", HandleVisibility="off");
+    ax = axes(fig, Units="normalized", Position=[0 0 1 1], XLim=[0 n_w/r_k], YLim=[0 28], Visible="off");
+    rm_col = [1 0.37 0.34; 1 0.74 0.18; 0.16 0.78 0.25];
+    for k = 1:3
+        rectangle(ax, Position=[10 + (k - 1)*20, 8, 12, 12], Curvature=[1 1], FaceColor=rm_col(k, :), ...
+            EdgeColor=0.85*rm_col(k, :));
+    end
+    text(ax, n_w/r_k/2, 14, s_title, FontName="Helvetica", FontUnits="pixels", FontSize=13, ...
+        Color=[0.3 0.3 0.32], HorizontalAlignment="center", VerticalAlignment="middle", Interpreter="none");
+    line(ax, [0 n_w/r_k], [0.5 0.5], Color=[0.78 0.78 0.8]);
+    drawnow;
+    pause(0.05);
+    m = frame2im(getframe(fig));
+    delete(fig);
+    m = resize_image(m, [n_h, n_w]);
+end
+
+
+function m = draw_image(m, m_win, iv_rect)
+% Draw the image m_win of a window at iv_rect [x y w h] (px of m, from the top left) over m,
+% with a soft shadow and a gray border.
+    [n_h, n_w, ~] = size(m);
+    iv_y = iv_rect(2) + (1:iv_rect(4));
+    iv_x = iv_rect(1) + (1:iv_rect(3));
+    for r_off = 16:-2:2                % the shadow: darker near the window
+        iv_sy = min(max(iv_y + r_off, 1), n_h);
+        iv_sx = min(max(iv_x + round(r_off/3), 1), n_w);
+        m(iv_sy, iv_sx, :) = uint8(double(m(iv_sy, iv_sx, :))*(0.955 + 0.002*r_off));
+    end
+    l_y = iv_y >= 1 & iv_y <= n_h;
+    l_x = iv_x >= 1 & iv_x <= n_w;
+    m(iv_y(l_y), iv_x(l_x), :) = m_win(l_y, l_x, :);
+    rv_edge = uint8([150 152 156]);
+    for c = 1:3
+        m(iv_y(l_y), iv_x([find(l_x, 1), find(l_x, 1, "last")]), c) = rv_edge(c);
+        m(iv_y([find(l_y, 1), find(l_y, 1, "last")]), iv_x(l_x), c) = rv_edge(c);
     end
 end
 
@@ -754,32 +987,12 @@ function m = draw_pointer(m, rv_xy, r_s)
 end
 
 
-function m = draw_window(m, m_win, iv_rect)
-% Draw the image m_win of a window, resized to iv_rect [x y w h] (px of the image, from the
-% top left), over m with a gray edge and a soft shadow.
-    m_win = resize_image(m_win, iv_rect([4 3]));
-    [n_h, n_w, ~] = size(m);
-    iv_y = iv_rect(2) + (1:iv_rect(4));
-    iv_x = iv_rect(1) + (1:iv_rect(3));
-    for r_off = 10:-2:2                % the shadow: darker near the window
-        iv_sy = min(max(iv_y + r_off, 1), n_h);
-        iv_sx = min(max(iv_x + r_off, 1), n_w);
-        m(iv_sy, iv_sx, :) = uint8(double(m(iv_sy, iv_sx, :))*(0.93 + 0.004*r_off));
-    end
-    l_y = iv_y >= 1 & iv_y <= n_h;
-    l_x = iv_x >= 1 & iv_x <= n_w;
-    m(iv_y(l_y), iv_x(l_x), :) = m_win(l_y, l_x, :);
-    rv_edge = uint8([150 150 150]);
-    for c = 1:3
-        m(iv_y(l_y), iv_x([find(l_x, 1), find(l_x, 1, "last")]), c) = rv_edge(c);
-        m(iv_y([find(l_y, 1), find(l_y, 1, "last")]), iv_x(l_x), c) = rv_edge(c);
-    end
-end
-
-
 function m = resize_image(m, iv_size)
 % Resize an RGB image to iv_size [rows cols]: a box filter of the scale, then bilinear.
     [n_h, n_w, ~] = size(m);
+    if n_h == iv_size(1) && n_w == iv_size(2)
+        return
+    end
     r_s = max(n_h/iv_size(1), n_w/iv_size(2));
     m = double(m);
     if r_s > 1
