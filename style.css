@@ -10,6 +10,7 @@
   --brand-strong: #00447F;   /* link hover */
   --brand-tint: #F5F5F4;     /* hover / selected surface: a neutral grey, not a blue tint */
   --on-brand-muted: #C7D8EA; /* secondary text on --brand */
+  --brand-soft: #EEF4FA;     /* light tint of the logo blue: Background-tab column boxes only */
   --accent: #D9E021;         /* logo lime: kept for the logo's own colours only */
   --ink: #1A1A1A;            /* headings, strong text */
   --ink-2: #2E2E2E;          /* body text */
@@ -1997,8 +1998,8 @@ main .tutorial-toc a:hover, main .tutorial-toc a:focus-visible { border-color: v
 .bg-eq-card .bg-math { margin: 6px 0; }
 .bg-callout { margin: 12px 0 0; padding: 8px 14px; border-left: 3px solid var(--ink); background: var(--surface-subtle); color: var(--ink); font-weight: 600; }
 /* Background tab: "In GUILDA" column between paragraphs; the main text stays free of GUILDA terms */
-.bg-column { box-sizing: border-box; max-width: 50em; margin: 16px 0 22px; padding: 8px 16px 4px; border: 1px solid var(--line); border-left: 3px solid var(--line-strong); border-radius: 0 8px 8px 0; background: var(--surface-subtle); font-size: 0.93rem; }
-.bg-column-label { display: flex; align-items: center; gap: 6px; margin: 0 0 2px; color: var(--muted); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; }
+.bg-column { box-sizing: border-box; max-width: 50em; margin: 16px 0 22px; padding: 8px 16px 4px; border: 1px solid color-mix(in srgb, var(--brand) 22%, var(--surface)); border-left: 3px solid var(--brand); border-radius: 0 8px 8px 0; background: var(--brand-soft); font-size: 0.93rem; }
+.bg-column-label { display: flex; align-items: center; gap: 6px; margin: 0 0 2px; color: var(--brand); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; }
 .bg-column-label::before { content: ""; flex: none; width: 12px; height: 9px; border: 1.5px solid currentColor; border-radius: 2px; box-sizing: border-box; }
 .bg-column > p { margin: 6px 0 10px; }
 .bg-column pre { margin: 8px 0 12px; background: var(--surface); border: 1px solid var(--line); font-size: 0.85rem; overflow-x: auto; }
