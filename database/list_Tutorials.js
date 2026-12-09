@@ -6,7 +6,7 @@
 // analyses (optional): the analyses the Step is about, "pf", "opf", "cpf", "ode" (time simulation) or
 // "lin" (linearization); the row takes the colour of the first and a label for each (style.css, .an-*).
 // Steps on models, controllers, figures, settings and data have none.
-// The command shown is "open _GUILDAtutorial/<file>". The rows have no GIF; Step 0 shows the
+// The command shown is GUILDA.tutorial("Step<step>"), e.g. GUILDA.tutorial("Step5"). The rows have no GIF; Step 0 shows the
 // one GIF of the list, images/tutorial/main.gif (Main.mlx scrolled from top to bottom).
 const tutorialIndex = {
   step: "0",
@@ -123,10 +123,13 @@ const tutorialData = [
 ];
 
 // Reference material in _GUILDAtutorial, listed under the Steps.
-// file: path under _GUILDAtutorial (a folder ends with "/"); title/summary: *_ja for Japanese.
+// file: path under _GUILDAtutorial (a folder ends with "/"); title/summary: *_ja for Japanese;
+// page (optional): the page name of GUILDA.tutorial; a row with it shows GUILDA.tutorial("<page>"),
+// a row without it shows the path.
 const tutorialReferenceData = [
   {
     file: "Supplement_CheetSheet.mlx",
+    page: "CheatSheet",
     title: "Command cheat sheet",
     title_ja: "コマンド早見表",
     summary: "The common commands, from defining a network to linearization, on one page.",
@@ -134,6 +137,7 @@ const tutorialReferenceData = [
   },
   {
     file: "Supplement_Tools.mlx",
+    page: "Tools",
     title: "Useful tools",
     title_ja: "便利な機能",
     summary: "Show a summary of the network in tables, search the classes, and find where to start a new model.",
@@ -153,7 +157,8 @@ const tutorialReferenceData = [
 // folder: folder under _GUILDAtutorial; title/summary: *_ja for Japanese;
 // stages: what each Stage does and its run time, as in the table of Stage1_Task.mlx.
 // analyses: the analyses the course runs (as for the Steps above), the main one first.
-// The command shown opens Stage1_Task.mlx of the folder.
+// The command shown, GUILDA.tutorial("<folder without HandsOn->"), opens Stage1_Task.mlx of the
+// folder; GUILDA.tutorial("<name>", Stage=N) opens Stage N.
 const tutorialHandsOnStageNames = [
   { en: "Task", ja: "課題" },
   { en: "Learn", ja: "使い方を学ぶ" },

@@ -1091,14 +1091,14 @@ res.plot_eigenvalue();</code></pre>
       </figure>
 
       <h2 id="hands-on-tutorial"><span lang="en">Live Scripts (Step 1–12)</span><span lang="ja">Live Script（Step 1〜12）</span></h2>
-      <p lang="en">The usage manual: Live Scripts in the <code>_GUILDAtutorial</code> folder that cover the features of GUILDA, one Step per feature, in reading order. If you are new to GUILDA, start with Step 1. Each one builds or loads its own network first, so any of them can be opened on its own. Run the command beside each one in MATLAB with the GUILDA folder as the current folder (<code>cd(GUILDA.pwd)</code>).</p>
-      <p lang="ja">使い方のマニュアルです。<code>_GUILDAtutorial</code> フォルダにある Live Script で、GUILDA の機能を 1 つの Step に 1 つずつ、読む順に並べました。初めて使う人は Step 1 から読んでください。どれも系統モデルを作るか読み込むところから始まるので、1 本だけ開いても進められます。MATLAB で、GUILDA のフォルダを現在のフォルダーにして（<code>cd(GUILDA.pwd)</code>）、各項目のコマンドを実行すると開きます。</p>
+      <p lang="en">The usage manual: Live Scripts in the <code>_GUILDAtutorial</code> folder that cover the features of GUILDA, one Step per feature, in reading order. If you are new to GUILDA, start with Step 1. Each one builds or loads its own network first, so any of them can be opened on its own. The command beside each one opens it in MATLAB, from any current folder.</p>
+      <p lang="ja">使い方のマニュアルです。<code>_GUILDAtutorial</code> フォルダにある Live Script で、GUILDA の機能を 1 つの Step に 1 つずつ、読む順に並べました。初めて使う人は Step 1 から読んでください。どれも系統モデルを作るか読み込むところから始まるので、1 本だけ開いても進められます。各項目のコマンドを MATLAB で実行すると開きます。現在のフォルダーはどこでもかまいません。</p>
       <div id="tutorial-index" class="handson-index"></div>
       <ol id="tutorial-list" class="handson-list"></ol>
 
       <h2 id="hands-on-courses"><span lang="en">Hands-on Courses</span><span lang="ja">ハンズオン</span></h2>
-      <p lang="en">Each course is a folder of four Live Scripts in <code>_GUILDAtutorial</code>. It sets a task, learns the GUILDA features the task needs, varies parameters to get a feel for the behavior, and then solves the task. All numbers and figures come from GUILDA. Run the Stages in order; each one loads its network first, so it also runs on its own. The basics of time simulation are in Steps 5 and 6.</p>
-      <p lang="ja">各コースは、<code>_GUILDAtutorial</code> にある 4 つの Live Script からなるフォルダです。課題を示し、課題に要る GUILDA の機能を学び、パラメータを変えて傾向をつかみ、最後に課題を解きます。数値と図は、すべて GUILDA の計算の結果です。Stage は順に実行してください。どの Stage も最初に系統を読み込むので、単独でも実行できます。時間シミュレーションの基本は Step 5・6 で説明しています。</p>
+      <p lang="en">Each course is a folder of four Live Scripts in <code>_GUILDAtutorial</code>. It sets a task, learns the GUILDA features the task needs, varies parameters to get a feel for the behavior, and then solves the task. All numbers and figures come from GUILDA. Run the Stages in order; each one loads its network first, so it also runs on its own. The command under each course opens Stage 1; <code>GUILDA.tutorial("TransientStability", Stage=3)</code> opens Stage 3. The basics of time simulation are in Steps 5 and 6.</p>
+      <p lang="ja">各コースは、<code>_GUILDAtutorial</code> にある 4 つの Live Script からなるフォルダです。課題を示し、課題に要る GUILDA の機能を学び、パラメータを変えて傾向をつかみ、最後に課題を解きます。数値と図は、すべて GUILDA の計算の結果です。Stage は順に実行してください。どの Stage も最初に系統を読み込むので、単独でも実行できます。各コースの下のコマンドは Stage 1 を開き、<code>GUILDA.tutorial("TransientStability", Stage=3)</code> のように指定すると Stage 3 を開きます。時間シミュレーションの基本は Step 5・6 で説明しています。</p>
       <ol id="handson-course-list" class="handson-course-list"></ol>
 
       <h2 id="tutorial-references"><span lang="en">Reference Material</span><span lang="ja">参考資料</span></h2>
@@ -1670,14 +1670,14 @@ resDAE = net.get_sys(Type="DAE"); % keep the bus voltages as algebraic variables
                   </div>
                   <p class="tutorial-summary">${bilingual(escapeHtml(t.summary), escapeHtml(t.summary_ja || t.summary))}</p>
                 </div>
-                ${commandBlock(`open _GUILDAtutorial/${t.file}`)}
+                ${commandBlock(`GUILDA.tutorial("Step${t.step}")`)}
               </li>`).join('');
           wireCopyButtons(list);
         }
       }
 
       // Hands-on courses (tutorialHandsOnData): title, summary, the four Stages with run times,
-      // and the command that opens Stage1_Task.mlx.
+      // and the command that opens Stage1_Task.mlx (GUILDA.tutorial with the folder name without "HandsOn-").
       const courses = document.getElementById('handson-course-list');
       if (courses) {
         const data = typeof tutorialHandsOnData !== 'undefined' && Array.isArray(tutorialHandsOnData) ? tutorialHandsOnData : [];
@@ -1702,7 +1702,7 @@ resDAE = net.get_sys(Type="DAE"); % keep the bus voltages as algebraic variables
                     <span class="handson-stage-time">${bilingual('about ' + escapeHtml(st.time), '約 ' + escapeHtml(st.time_ja || st.time))}</span>
                   </li>`).join('')}
                 </ol>
-                ${commandBlock(`open(fullfile(GUILDA.pwd,"_GUILDAtutorial","${c.folder}","Stage1_Task.mlx"))`)}
+                ${commandBlock(`GUILDA.tutorial("${c.folder.replace(/^HandsOn-/, '')}")`)}
               </li>`).join('');
           wireCopyButtons(courses);
         }
@@ -1714,7 +1714,7 @@ resDAE = net.get_sys(Type="DAE"); % keep the bus voltages as algebraic variables
         refs.innerHTML = data.map(t => `
           <li id="${tutorialAnchorId(t.file)}">
             <span class="tutorial-ref-title">${bilingual(escapeHtml(t.title), escapeHtml(t.title_ja || t.title))}</span>
-            <code>_GUILDAtutorial/${escapeHtml(t.file)}</code>
+            <code>${t.page ? escapeHtml(`GUILDA.tutorial("${t.page}")`) : `_GUILDAtutorial/${escapeHtml(t.file)}`}</code>
             <span class="tutorial-summary">${bilingual(escapeHtml(t.summary), escapeHtml(t.summary_ja || t.summary))}</span>
           </li>`).join('');
       }
