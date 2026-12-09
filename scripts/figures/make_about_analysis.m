@@ -14,10 +14,19 @@ function make_about_analysis(opt)
 %   01-fault-simulation.mp4   IEEE 14-bus: a fault at bus B008 simulated and drawn with
 %                             ResultODE.plot_diagram(Trajectory="omega"), then played
 %                             with G.animate()
+%   02-jacobian-structure.mp4 IEEE 9-bus with an AVR and a PSS on each generator: the whole
+%                             Jacobian (plot_matrix(Matrix="J")) on the left, the rows and
+%                             columns of generator 1, its AVR and PSS selected on it, and the
+%                             part taken out (get_contribution) drawn on the right; then the
+%                             parts are added back to the whole
+%   08-control-toolbox.mp4    IEEE 9-bus with an AVR and a PSS on each generator: the model
+%                             from Pmech to omega of generator 2 as an ss object (get_ss),
+%                             reduced with balred, damp, bode and step
 %   03-controller-pss.mp4     IEEE 68-bus with AVRs only, then a PSS added to one generator
 %                             after another in a for loop: the eigenvalue map of get_sys and
 %                             the omega of a fault simulation are drawn again at each pass
-%                             (the figure above, the printed lines below)
+%                             (the figure above, the printed lines below), with the same axis
+%                             limits and the legend outside the axes in every pass
 %   06-stability-opf.mp4      IEEE 14-bus: the stability-constrained OPF (MinDampingRatio),
 %                             its outer iterations, plot_dispatch, then the network
 %                             initialized at the solution, its modes and plot_eigenvalue
@@ -40,10 +49,16 @@ function make_about_analysis(opt)
 % Run with R2026a and ffmpeg installed (matlab -batch works):
 %   addpath("scripts/figures"); make_about_analysis(OutDir="/tmp/analysis");
 %   make_about_analysis(Item="opf", OutDir="/tmp/analysis");   % one item only
+% The printed text and the labels of the toolbox plots are in the language of MATLAB. On a
+% machine in Japanese, start MATLAB with English messages: a folder with a file lcdata.xml
+%   <lcdata><locale name="ja_JP" encoding="UTF-8" xpg_name="ja_JP.UTF-8">
+%   <l10n disable="LOWAI"/></locale><codeset></codeset></lcdata>
+% and the environment variable MWLOCALE_LCDATA_PATH set to that folder:
+%   MWLOCALE_LCDATA_PATH=/path/to/folder matlab -batch "..."
     arguments (Input)
         opt.OutDir (1,1) string = ""     % Output folder; "" for images/about/analysis.
-        opt.Item (1,:) string {mustBeMember(opt.Item, ["fault", "controller", "opf", "cpf"])} ...
-            = ["fault", "controller", "opf", "cpf"]  % Items to make.
+        opt.Item (1,:) string {mustBeMember(opt.Item, ["fault", "jacobian", "ss", "controller", "opf", "cpf"])} ...
+            = ["fault", "jacobian", "ss", "controller", "opf", "cpf"]  % Items to make.
     end
     s_root = fileparts(fileparts(fileparts(mfilename("fullpath"))));   % scripts/figures -> scripts -> site root
     addpath(fullfile(s_root, "scripts"));   % setup_guilda
@@ -61,6 +76,10 @@ function make_about_analysis(opt)
         switch s_item
             case "fault"
                 make_fault(fullfile(s_out, "01-fault-simulation"));
+            case "jacobian"
+                make_jacobian(fullfile(s_out, "02-jacobian-structure"));
+            case "ss"
+                make_control_toolbox(fullfile(s_out, "08-control-toolbox"));
             case "controller"
                 make_controller(fullfile(s_out, "03-controller-pss"));
             case "opf"
@@ -105,16 +124,109 @@ function make_fault(s_base)
 end
 
 
+function make_jacobian(s_base)
+% IEEE 9-bus with an AVR and a PSS on each generator: the Jacobian of the DAE by element on
+% the left of one figure; the rows and columns of generator 1, its AVR and its PSS selected
+% on it (G.select); the part of those three (get_contribution) on the right; then the
+% parts of all the elements are added back to the whole Jacobian.
+    sv_code = [ ...
+        "net = network.IEEE9bus(LocalController=true);    % AVR and PSS on each generator"
+        "res = net.get_sys();"
+        "fig = figure(Position=[100 100 1280 560]);"
+        "tl = tiledlayout(fig, 1, 2);"
+        "G = res.plot_matrix(Matrix=""J"", Parent=nexttile(tl));   % the whole Jacobian"
+        "sv_gen = [""B001SG1"", ""B001SG1CA1"", ""B001SG1CP2""];    % generator 1, its AVR, PSS"
+        "G.select(sv_gen);                                 % their rows and columns"
+        "res_g = res.get_contribution(sv_gen);             % that part, taken out"
+        "G_g = res_g.plot_matrix(Matrix=""J"", Parent=nexttile(tl));"
+        "title(G_g.ax, ""The part of B001SG1, its AVR and PSS"");"
+        "J = res.get_ss(""DAE"", Format=""struct"").A;         % the whole Jacobian"
+        "sv_all = [unique(res.tab_variable.Owner)', ""Branch""];   % every element"
+        "res_o = res.get_contribution(setdiff(sv_all, sv_gen));   % all the others"
+        "max(abs(res_g.A + res_o.A - J), [], ""all"")       % the parts add up to J"];
+    ses = make_session(FontSize=17, LineHeight=33);
+    ses.hold(10);
+    for i = 1:5
+        ses.type(sv_code(i));
+        ses.run(sv_code(i));
+        ses.hold(4);
+    end
+    fig = evalin("base", "fig");
+    ses.show(fig);
+    ses.hold(40);
+    for i = 6:7
+        ses.type(sv_code(i));
+        ses.run(sv_code(i));
+        ses.hold(4);
+    end
+    ses.show(fig);
+    ses.hold(40);
+    for i = 8:10
+        ses.type(sv_code(i));
+        ses.run(sv_code(i));
+        ses.hold(4);
+    end
+    ses.show(fig);
+    ses.poster_at(20);
+    ses.hold(70);
+    for i = 11:numel(sv_code)
+        ses.type(sv_code(i));
+        ses.run(sv_code(i));
+        ses.hold(5);
+    end
+    ses.hold(50);
+    ses.finish(s_base, 12);
+end
+
+
+function make_control_toolbox(s_base)
+% IEEE 9-bus with an AVR and a PSS on each generator: the linear model from Pmech to omega of
+% generator 2 as an ss object of the Control System Toolbox (get_ss with Input and Output),
+% reduced with balred; damp prints its poles, bode and step compare it with the full model.
+    sv_code = [ ...
+        "net = network.IEEE9bus(LocalController=true);   % AVR and PSS on each generator"
+        "lin = net.get_sys();"
+        "sys = lin.get_ss(""ODE"", Input=""Pmech_B002SG1"", Output=""omega_B002SG1"");"
+        "size(sys)"
+        "sysr = balred(sys, 8);                          % reduced to 8 states"
+        "damp(sysr)"
+        "figure, bode(sys, sysr, {1, 30}), legend(""27 states"", ""8 states"")"
+        "figure, step(sys, sysr, 10), legend(""27 states"", ""8 states"")"];
+    ses = make_session(FontSize=16, LineHeight=27);
+    ses.hold(10);
+    for i = 1:6
+        ses.type(sv_code(i));
+        ses.run(sv_code(i));
+        ses.hold(6);
+    end
+    ses.hold(50);
+    ses.type(sv_code(7));
+    ses.run(sv_code(7));
+    ses.hold(4);
+    ses.show(ses.last_figure());
+    ses.poster_at(10);
+    ses.hold(60);
+    ses.cmd();
+    ses.hold(6);
+    ses.type(sv_code(8));
+    ses.run(sv_code(8));
+    ses.hold(4);
+    ses.show(ses.last_figure());
+    ses.hold(60);
+    ses.finish(s_base, 12);
+end
+
+
 function make_controller(s_base)
 % IEEE 68-bus with the AVRs (avr-ST1) of LocalController=true and no PSS; a PSS (pss-PSS1)
 % is added to one generator after another in a for loop that initializes, linearizes,
-% simulates a fault and draws both results in one figure at each pass.
+% simulates a fault and draws both results in one figure at each pass, with the same axis
+% limits in every pass (XLim, YLim of plot_eigenvalue; the YLim of the axes of the chart)
+% and the legend outside the axes.
     sv_setup = [ ...
         "net = network.IEEE68bus(LocalController=true);"
-        "for i = 1:16                                   % AVRs only: remove the PSSs"
-        "    gen = net.a_Bus{i}.a_Component{1};"
-        "    gen.remove_local_controller(gen.pss.s_tag);"
-        "end"
+        "gens = compose(""B%03dSG1"", 1:16);                % the 16 generators"
+        "net.remove_local_controller(gens, Role=""pss"");    % AVRs only"
         "sc = net.add_scenario(""fault"", Time=[0, 15]);"
         "sc.add_fault(""B001"", [1, 1.05]);"
         "prm = struct(kpss=25, tWS=10, tn1=0.07, td1=0.02, tn2=0.07, td2=0.02);"
@@ -122,23 +234,21 @@ function make_controller(s_base)
     sv_loop = [ ...
         "for i = 0:16"
         "    if i > 0"
-        "        net.a_Bus{i}.a_Component{1}.add_local_controller(""pss-PSS1"", parameter=prm);"
+        "        net.add_local_controller(gens(i), ""pss-PSS1"", parameter=prm);"
         "    end"
         "    net.initialize();"
         "    lin = net.get_sys();"
         "    sim = net.simulate(""fault"");"
         "    clf(fig);"
-        "    lin.plot_eigenvalue(Parent=uipanel(fig, Position=[0 0 0.5 1]));"
-        "    sim.plot_trajectory(Quantity=""omega"", Parent=uipanel(fig, Position=[0.5 0 0.5 1]));"
+        "    lin.plot_eigenvalue(XLim=[-90 10], YLim=[-40 40], Parent=uipanel(fig, Position=[0 0 0.5 1]));"
+        "    G = sim.plot_trajectory(Quantity=""omega"", Parent=uipanel(fig, Position=[0.5 0 0.5 1]));"
+        "    G.ax.YLim = [-3e-3 3e-3];                    % the same range in every pass"
+        "    legend(G.ax, Location=""eastoutside"");"
         "    fprintf(""%2d PSSs: %2d unstable eigenvalues\n"", i, sum(real(lin.get_eigenvalue()) > 1e-6));"
         "end"];
     ses = make_session(FontSize=15, LineHeight=25);
     ses.hold(8);
-    ses.type_block(sv_setup(1), 4);
-    ses.run(sv_setup(1));
-    ses.type_block(sv_setup(2:5), 6);
-    ses.run(strjoin(sv_setup(2:5), newline));
-    for i = 6:numel(sv_setup)
+    for i = 1:numel(sv_setup)
         ses.type_block(sv_setup(i), 5);
         ses.run(sv_setup(i));
     end
@@ -217,12 +327,14 @@ function make_cpf_eigenvalue(s_base)
         "cpf.r_lambdaMax"
         "lin = net.get_sys({cpf, 1:140});                 % linearize at steps 1 to 140"
         "fig = figure(Position=[100 100 1280 640]);"
-        "G = lin.plot_eigenvalue(Parent=uipanel(fig, Position=[0 0 0.5 1]));"
-        "G.link(cpf.plot_pvcurve(Parent=uipanel(fig, Position=[0.5 0 0.5 1])));"
+        "G = lin.plot_eigenvalue(XLim=[-60 10], YLim=[-12 12], Parent=uipanel(fig, Position=[0 0 0.5 1]));"
+        "G_pv = cpf.plot_pvcurve(Parent=uipanel(fig, Position=[0.5 0 0.5 1]));"
+        "legend(G_pv.ax, Location=""eastoutside"");"
+        "G.link(G_pv);"
         "G.animate(TimeStep=1, Speed=20);"];
     ses = make_session(FontSize=16, LineHeight=30);
     ses.hold(8);
-    for i = 1:8
+    for i = 1:10
         ses.type(sv_code(i));
         ses.run(sv_code(i));
         ses.hold(5);
@@ -232,11 +344,11 @@ function make_cpf_eigenvalue(s_base)
     ses.show(fig);
     ses.hold(16);
     ses.cmd();
-    ses.type(sv_code(9));
+    ses.type(sv_code(11));
     ses.hold(4);
     ses.show(fig);
     ses.poster_at(110);
-    ses.animate(sv_code(9));
+    ses.animate(sv_code(11));
     ses.hold(40);
     ses.finish(s_base, 12);
 end

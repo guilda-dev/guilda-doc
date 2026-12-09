@@ -326,8 +326,8 @@ net = network.IEEE68bus;</code></pre>
       <p lang="ja">こうした一般的なモデルの作り方に加えて、GUILDA には次のような解析と可視化の特長があります。</p>
 
       <h2 id="about-analysis"><span lang="en">Analysis features</span><span lang="ja">解析の特長</span></h2>
-      <p lang="en">The linear model has named variables and can be taken apart by element, controllers are part of the network, and one network runs every analysis from optimal power flow to stability, down to linearizing each step of a continuation power flow.</p>
-      <p lang="ja">線形モデルには変数名が付いていて要素ごとに分解でき、制御器もネットワークの一部として扱われます。また、最適潮流計算から安定性の解析まで、連続潮流計算の各ステップでの近似線形化も含めて、一つのネットワークで行えます。</p>
+      <p lang="en">The linear model has named variables, can be taken apart by element and goes to the Control System Toolbox as an ss object, controllers are part of the network, and one network runs every analysis from optimal power flow to stability, down to linearizing each step of a continuation power flow.</p>
+      <p lang="ja">線形モデルには変数名が付いていて要素ごとに分解でき、Control System Toolbox の ss オブジェクトとしても取り出せます。制御器もネットワークの一部として扱われます。また、最適潮流計算から安定性の解析まで、連続潮流計算の各ステップでの近似線形化も含めて、一つのネットワークで行えます。</p>
       <p lang="en">Each slide is a MATLAB session: the commands under it are typed, their printed output follows, then the figures they draw. Running the commands gives the same output and figures.</p>
       <p lang="ja">各スライドは MATLAB での実行のようすです。下のコマンドを入力し、その出力に続いて描かれる図を示しています。同じコマンドを実行すると、同じ出力と図が得られます。</p>
 
@@ -354,52 +354,72 @@ G.animate();</code></pre>
             </li>
             <li class="vc-item">
               <figure>
-                <div class="vc-media"><video src="./images/about/analysis/02-jacobian-structure.mp4" poster="./images/about/analysis/02-jacobian-structure.png" width="1280" height="640" autoplay muted loop playsinline preload="metadata" aria-label="The IEEE 9-bus system (an AVR and a PSS on each generator) is linearized, and the Jacobian of its DAE is drawn with its rows and columns grouped by element. Then the part of generator 1 with its AVR and PSS is taken out and drawn the same way. Its state rows equal those of the whole Jacobian (difference 0), and added to the part of all the other elements it gives the whole Jacobian back (difference 7.1e-15, rounding)." data-aria-label-ja="IEEE 9 母線系統（各発電機に AVR と PSS 付き）を近似線形化し、DAE のヤコビ行列を要素ごとに区切って表示します。次に、発電機 1 とその AVR・PSS の部分だけを取り出して同じように表示します。取り出した部分の状態の行は全体のヤコビ行列と同じ値で（差 0）、残りのすべての要素の部分と足すと全体に戻ります（差は丸め誤差の 7.1e-15）。"></video></div>
+                <div class="vc-media"><video src="./images/about/analysis/02-jacobian-structure.mp4" poster="./images/about/analysis/02-jacobian-structure.png" width="1280" height="640" autoplay muted loop playsinline preload="metadata" aria-label="The IEEE 9-bus system (an AVR and a PSS on each generator) is linearized and the Jacobian of its DAE is drawn on the left, its rows and columns grouped by element. The rows and columns of generator 1, its AVR and its PSS are selected on it; that part is taken out with get_contribution and drawn on the right. Added to the part of all the other elements, it gives the whole Jacobian back (difference 7.1e-15, rounding)." data-aria-label-ja="IEEE 9 母線系統（各発電機に AVR と PSS 付き）を近似線形化し、DAE のヤコビ行列を要素ごとに区切って左に描きます。発電機 1 とその AVR・PSS の行と列を選択して強調し、その部分を get_contribution で取り出して右に描きます。取り出した部分に残りのすべての要素の部分を足すと、全体のヤコビ行列に戻ります（差は丸め誤差の 7.1e-15）。"></video></div>
                 <figcaption>
                   <div class="an-tags"><span class="an-chip an-lin"><span lang="en">Linearization</span><span lang="ja">近似線形化</span></span></div>
                   <h3 class="vc-title"><span lang="en">The Jacobian, taken out element by element</span><span lang="ja">ヤコビ行列を要素ごとに取り出す</span></h3>
-                  <span class="vc-caption"><span lang="en">The IEEE 9-bus system (an AVR and a PSS on each generator) is linearized, and the Jacobian of its DAE is drawn with its rows and columns grouped by element. Then the part of generator 1 with its AVR and PSS is taken out and drawn the same way. Its state rows equal those of the whole Jacobian (difference 0), and added to the part of all the other elements it gives the whole Jacobian back (difference 7.1e-15, rounding).</span><span lang="ja">IEEE 9 母線系統（各発電機に AVR と PSS 付き）を近似線形化し、DAE のヤコビ行列を要素ごとに区切って表示します。次に、発電機 1 とその AVR・PSS の部分だけを取り出して同じように表示します。取り出した部分の状態の行は全体のヤコビ行列と同じ値で（差 0）、残りのすべての要素の部分と足すと全体に戻ります（差は丸め誤差の 7.1e-15）。</span></span>
+                  <span class="vc-caption"><span lang="en">The IEEE 9-bus system (an AVR and a PSS on each generator) is linearized and the Jacobian of its DAE is drawn on the left, its rows and columns grouped by element. The rows and columns of generator 1, its AVR and its PSS are selected on it; that part is taken out with get_contribution and drawn on the right. Added to the part of all the other elements, it gives the whole Jacobian back (difference 7.1e-15, rounding).</span><span lang="ja">IEEE 9 母線系統（各発電機に AVR と PSS 付き）を近似線形化し、DAE のヤコビ行列を要素ごとに区切って左に描きます。発電機 1 とその AVR・PSS の行と列を選択して強調し、その部分を get_contribution で取り出して右に描きます。取り出した部分に残りのすべての要素の部分を足すと、全体のヤコビ行列に戻ります（差は丸め誤差の 7.1e-15）。</span></span>
                   <pre class="vc-cmd"><code>net = network.IEEE9bus(LocalController=true);    % AVR and PSS on each generator
 res = net.get_sys();
-res.plot_matrix(Matrix="J");                     % the Jacobian of the network
-sv_gen = ["B001SG1", "B001SG1CA1", "B001SG1CP2"];   % generator 1, its AVR, PSS
-res_g = res.get_contribution(sv_gen);
-res_g.plot_matrix(Matrix="J");                   % the part of those three
-J = res.get_ss("DAE", Format="struct").A;        % the whole Jacobian
-lv_gen = contains(res_g.StateName, "B001SG1");   % the rows of their states
-max(abs(res_g.A(lv_gen,:) - J(lv_gen,:)), [], "all")
+fig = figure(Position=[100 100 1280 560]);
+tl = tiledlayout(fig, 1, 2);
+G = res.plot_matrix(Matrix="J", Parent=nexttile(tl));   % the whole Jacobian
+sv_gen = ["B001SG1", "B001SG1CA1", "B001SG1CP2"];    % generator 1, its AVR, PSS
+G.select(sv_gen);                                 % their rows and columns
+res_g = res.get_contribution(sv_gen);             % that part, taken out
+G_g = res_g.plot_matrix(Matrix="J", Parent=nexttile(tl));
+title(G_g.ax, "The part of B001SG1, its AVR and PSS");
+J = res.get_ss("DAE", Format="struct").A;         % the whole Jacobian
 sv_all = [unique(res.tab_variable.Owner)', "Branch"];   % every element
 res_o = res.get_contribution(setdiff(sv_all, sv_gen));   % all the others
-max(abs(res_g.A + res_o.A - J), [], "all")</code></pre>
+max(abs(res_g.A + res_o.A - J), [], "all")       % the parts add up to J</code></pre>
                 </figcaption>
               </figure>
             </li>
             <li class="vc-item">
               <figure>
-                <div class="vc-media"><video src="./images/about/analysis/03-controller-pss.mp4" poster="./images/about/analysis/03-controller-pss.png" width="1280" height="640" autoplay muted loop playsinline preload="metadata" aria-label="Starting from the IEEE 68-bus system with AVRs only, a PSS is added to one generator after another. Each pass of the loop initializes, linearizes and simulates a fault, and draws the eigenvalue map and the frequency deviation of the generators again. With AVRs only 14 eigenvalues are unstable; from the twelfth PSS on, none is." data-aria-label-ja="IEEE 68 母線系統で、AVR だけの状態から発電機に PSS を 1 台ずつ追加します。ループの各回で初期化・近似線形化・事故の時間応答シミュレーションを行い、固有値マップと各発電機の角周波数偏差を描き直します。AVR だけでは 14 個の固有値が不安定ですが、12 台目の追加ですべて安定になります。"></video></div>
+                <div class="vc-media"><video src="./images/about/analysis/08-control-toolbox.mp4" poster="./images/about/analysis/08-control-toolbox.png" width="1280" height="640" autoplay muted loop playsinline preload="metadata" aria-label="The IEEE 9-bus system (an AVR and a PSS on each generator) is linearized, and get_ss returns the model from the mechanical input Pmech to the frequency deviation omega of generator B002SG1 as an ss object with named inputs and outputs. balred reduces it from 27 to 8 states, and damp lists its poles: the electromechanical modes at 3.67 rad/s and 8.04 rad/s have a damping ratio of about 4 %. bode and step compare it with the full model." data-aria-label-ja="IEEE 9 母線系統（各発電機に AVR と PSS 付き）を近似線形化し、get_ss で発電機 B002SG1 の機械入力 Pmech から角周波数偏差 omega までのモデルを、入出力に名前の付いた ss オブジェクトとして取り出します。balred で 27 状態から 8 状態に縮約して damp で極を確かめると、電気機械モード（3.67 rad/s と 8.04 rad/s）の減衰比は約 4 % です。bode と step で縮約前のモデルと比べます。"></video></div>
+                <figcaption>
+                  <div class="an-tags"><span class="an-chip an-lin"><span lang="en">Linearization</span><span lang="ja">近似線形化</span></span></div>
+                  <h3 class="vc-title"><span lang="en">Analyze the linear model with the Control System Toolbox</span><span lang="ja">線形モデルを Control System Toolbox で解析する</span></h3>
+                  <span class="vc-caption"><span lang="en">The IEEE 9-bus system (an AVR and a PSS on each generator) is linearized, and get_ss returns the model from the mechanical input Pmech to the frequency deviation omega of generator B002SG1 as an ss object with named inputs and outputs. balred reduces it from 27 to 8 states, and damp lists its poles: the electromechanical modes at 3.67 rad/s and 8.04 rad/s have a damping ratio of about 4 %. bode and step compare it with the full model.</span><span lang="ja">IEEE 9 母線系統（各発電機に AVR と PSS 付き）を近似線形化し、get_ss で発電機 B002SG1 の機械入力 Pmech から角周波数偏差 omega までのモデルを、入出力に名前の付いた ss オブジェクトとして取り出します。balred で 27 状態から 8 状態に縮約して damp で極を確かめると、電気機械モード（3.67 rad/s と 8.04 rad/s）の減衰比は約 4 % です。bode と step で縮約前のモデルと比べます。</span></span>
+                  <pre class="vc-cmd"><code>net = network.IEEE9bus(LocalController=true);   % AVR and PSS on each generator
+lin = net.get_sys();
+sys = lin.get_ss("ODE", Input="Pmech_B002SG1", Output="omega_B002SG1");
+size(sys)
+sysr = balred(sys, 8);                          % reduced to 8 states
+damp(sysr)
+figure, bode(sys, sysr, {1, 30}), legend("27 states", "8 states")
+figure, step(sys, sysr, 10), legend("27 states", "8 states")</code></pre>
+                </figcaption>
+              </figure>
+            </li>
+            <li class="vc-item">
+              <figure>
+                <div class="vc-media"><video src="./images/about/analysis/03-controller-pss.mp4" poster="./images/about/analysis/03-controller-pss.png" width="1280" height="640" autoplay muted loop playsinline preload="metadata" aria-label="All PSSs of the IEEE 68-bus system are removed with remove_local_controller, and from AVRs only a PSS is added to one generator after another with add_local_controller. Each pass of the loop initializes, linearizes and simulates a fault, and draws the eigenvalue map and the frequency deviation of the generators again with the same axis limits (the legend outside the axes). With AVRs only 14 eigenvalues are unstable; from the twelfth PSS on, none is." data-aria-label-ja="IEEE 68 母線系統で remove_local_controller によりすべての PSS を外し、AVR だけの状態から add_local_controller で発電機に PSS を 1 台ずつ追加します。ループの各回で初期化・近似線形化・事故の時間応答シミュレーションを行い、固有値マップと各発電機の角周波数偏差を同じ軸の範囲で描き直します（凡例は軸の外）。AVR だけでは 14 個の固有値が不安定ですが、12 台目の追加ですべて安定になります。"></video></div>
                 <figcaption>
                   <div class="an-tags"><span class="an-chip an-lin"><span lang="en">Linearization</span><span lang="ja">近似線形化</span></span><span class="an-chip an-ode"><span lang="en">Time simulation</span><span lang="ja">時間応答シミュレーション</span></span></div>
                   <h3 class="vc-title"><span lang="en">Add a controller and analyze the same model again</span><span lang="ja">制御器を追加して、同じモデルで解析し直す</span></h3>
-                  <span class="vc-caption"><span lang="en">Starting from the IEEE 68-bus system with AVRs only, a PSS is added to one generator after another. Each pass of the loop initializes, linearizes and simulates a fault, and draws the eigenvalue map and the frequency deviation of the generators again. With AVRs only 14 eigenvalues are unstable; from the twelfth PSS on, none is.</span><span lang="ja">IEEE 68 母線系統で、AVR だけの状態から発電機に PSS を 1 台ずつ追加します。ループの各回で初期化・近似線形化・事故の時間応答シミュレーションを行い、固有値マップと各発電機の角周波数偏差を描き直します。AVR だけでは 14 個の固有値が不安定ですが、12 台目の追加ですべて安定になります。</span></span>
+                  <span class="vc-caption"><span lang="en">All PSSs of the IEEE 68-bus system are removed with remove_local_controller, and from AVRs only a PSS is added to one generator after another with add_local_controller. Each pass of the loop initializes, linearizes and simulates a fault, and draws the eigenvalue map and the frequency deviation of the generators again with the same axis limits (the legend outside the axes). With AVRs only 14 eigenvalues are unstable; from the twelfth PSS on, none is.</span><span lang="ja">IEEE 68 母線系統で remove_local_controller によりすべての PSS を外し、AVR だけの状態から add_local_controller で発電機に PSS を 1 台ずつ追加します。ループの各回で初期化・近似線形化・事故の時間応答シミュレーションを行い、固有値マップと各発電機の角周波数偏差を同じ軸の範囲で描き直します（凡例は軸の外）。AVR だけでは 14 個の固有値が不安定ですが、12 台目の追加ですべて安定になります。</span></span>
                   <pre class="vc-cmd"><code>net = network.IEEE68bus(LocalController=true);
-for i = 1:16                                   % AVRs only: remove the PSSs
-    gen = net.a_Bus{i}.a_Component{1};
-    gen.remove_local_controller(gen.pss.s_tag);
-end
+gens = compose("B%03dSG1", 1:16);                % the 16 generators
+net.remove_local_controller(gens, Role="pss");    % AVRs only
 sc = net.add_scenario("fault", Time=[0, 15]);
 sc.add_fault("B001", [1, 1.05]);
 prm = struct(kpss=25, tWS=10, tn1=0.07, td1=0.02, tn2=0.07, td2=0.02);
 fig = figure(Position=[100 100 1280 500]);
 for i = 0:16
     if i &gt; 0
-        net.a_Bus{i}.a_Component{1}.add_local_controller("pss-PSS1", parameter=prm);
+        net.add_local_controller(gens(i), "pss-PSS1", parameter=prm);
     end
     net.initialize();
     lin = net.get_sys();
     sim = net.simulate("fault");
     clf(fig);
-    lin.plot_eigenvalue(Parent=uipanel(fig, Position=[0 0 0.5 1]));
-    sim.plot_trajectory(Quantity="omega", Parent=uipanel(fig, Position=[0.5 0 0.5 1]));
+    lin.plot_eigenvalue(XLim=[-90 10], YLim=[-40 40], Parent=uipanel(fig, Position=[0 0 0.5 1]));
+    G = sim.plot_trajectory(Quantity="omega", Parent=uipanel(fig, Position=[0.5 0 0.5 1]));
+    G.ax.YLim = [-3e-3 3e-3];                    % the same range in every pass
+    legend(G.ax, Location="eastoutside");
     fprintf("%2d PSSs: %2d unstable eigenvalues\n", i, sum(real(lin.get_eigenvalue()) &gt; 1e-6));
 end</code></pre>
                 </figcaption>
@@ -407,11 +427,11 @@ end</code></pre>
             </li>
             <li class="vc-item">
               <figure>
-                <div class="vc-media"><video src="./images/about/analysis/04-custom-controller.mp4" poster="./images/about/analysis/04-custom-controller.png" width="1280" height="640" autoplay muted loop playsinline preload="metadata" aria-label="A governor that changes the mechanical power in proportion to the frequency deviation is written as a subclass of LocalController and saved in a folder of your own (myModels/+controller/+governor/Droop.m). After GUILDA.setting sets this folder as ModelFolder, GUILDA.addpath puts it on the path and GUILDA.update_keymap registers its key &quot;gov-droop&quot;, add_local_controller adds it to a generator. When the IEEE 9-bus system loses 0.1 pu of mechanical power at 1 s, the frequency keeps falling with the default governors (constant mechanical power) and settles at about −0.004 pu with this governor on the three generators." data-aria-label-ja="周波数のずれに比例して機械入力を変えるガバナを LocalController を継承したクラスとして書き、自分のフォルダ（myModels/+controller/+governor/Droop.m）に保存します。GUILDA.setting で設定 ModelFolder にこのフォルダを指定し、GUILDA.addpath でパスに加え、GUILDA.update_keymap でキー &quot;gov-droop&quot; を登録すると、add_local_controller で発電機に追加できます。IEEE 9 母線系統で 1 秒に機械入力が 0.1 pu 減ると、既定のガバナ（機械入力一定）では周波数が下がり続け、このガバナを 3 台に付けると約 −0.004 pu で落ち着きます。"></video></div>
+                <div class="vc-media"><video src="./images/about/analysis/04-custom-controller.mp4" poster="./images/about/analysis/04-custom-controller.png" width="1280" height="640" autoplay muted loop playsinline preload="metadata" aria-label="A governor that changes the mechanical power in proportion to the frequency deviation is written as a subclass of LocalController and saved in a folder of your own (myModels/+controller/+governor/Droop.m). After GUILDA.setting sets this folder as ModelFolder, GUILDA.addpath puts it on the path and GUILDA.update_keymap registers its key &quot;gov-droop&quot;, add_local_controller adds it to generators. The IEEE 9-bus system loses 0.1 pu of mechanical power at 1 s, and the frequency deviation of its center of inertia is drawn for the default governors (constant mechanical power) and for this governor, the two results on one axes with Compare: it keeps falling with the default governors and settles at about −0.004 pu with this governor on the three generators." data-aria-label-ja="周波数のずれに比例して機械入力を変えるガバナを LocalController を継承したクラスとして書き、自分のフォルダ（myModels/+controller/+governor/Droop.m）に保存します。GUILDA.setting で設定 ModelFolder にこのフォルダを指定し、GUILDA.addpath でパスに加え、GUILDA.update_keymap でキー &quot;gov-droop&quot; を登録すると、add_local_controller で発電機に追加できます。IEEE 9 母線系統で 1 秒に機械入力が 0.1 pu 減ったときの慣性中心の周波数偏差を、既定のガバナ（機械入力一定）とこのガバナの 2 つの結果を Compare で重ねて描きます。既定のガバナでは周波数が下がり続け、このガバナを 3 台に付けると約 −0.004 pu で落ち着きます。"></video></div>
                 <figcaption>
                   <div class="an-tags"><span class="an-chip an-ode"><span lang="en">Time simulation</span><span lang="ja">時間応答シミュレーション</span></span></div>
                   <h3 class="vc-title"><span lang="en">A controller you write works like a bundled one</span><span lang="ja">自作の制御器を、同梱の制御器と同じように使う</span></h3>
-                  <span class="vc-caption"><span lang="en">A governor that changes the mechanical power in proportion to the frequency deviation is written as a subclass of LocalController and saved in a folder of your own (myModels/+controller/+governor/Droop.m). After GUILDA.setting sets this folder as ModelFolder, GUILDA.addpath puts it on the path and GUILDA.update_keymap registers its key "gov-droop", add_local_controller adds it to a generator. When the IEEE 9-bus system loses 0.1 pu of mechanical power at 1 s, the frequency keeps falling with the default governors (constant mechanical power) and settles at about −0.004 pu with this governor on the three generators.</span><span lang="ja">周波数のずれに比例して機械入力を変えるガバナを LocalController を継承したクラスとして書き、自分のフォルダ（myModels/+controller/+governor/Droop.m）に保存します。GUILDA.setting で設定 ModelFolder にこのフォルダを指定し、GUILDA.addpath でパスに加え、GUILDA.update_keymap でキー "gov-droop" を登録すると、add_local_controller で発電機に追加できます。IEEE 9 母線系統で 1 秒に機械入力が 0.1 pu 減ると、既定のガバナ（機械入力一定）では周波数が下がり続け、このガバナを 3 台に付けると約 −0.004 pu で落ち着きます。</span></span>
+                  <span class="vc-caption"><span lang="en">A governor that changes the mechanical power in proportion to the frequency deviation is written as a subclass of LocalController and saved in a folder of your own (myModels/+controller/+governor/Droop.m). After GUILDA.setting sets this folder as ModelFolder, GUILDA.addpath puts it on the path and GUILDA.update_keymap registers its key "gov-droop", add_local_controller adds it to generators. The IEEE 9-bus system loses 0.1 pu of mechanical power at 1 s, and the frequency deviation of its center of inertia is drawn for the default governors (constant mechanical power) and for this governor, the two results on one axes with Compare: it keeps falling with the default governors and settles at about −0.004 pu with this governor on the three generators.</span><span lang="ja">周波数のずれに比例して機械入力を変えるガバナを LocalController を継承したクラスとして書き、自分のフォルダ（myModels/+controller/+governor/Droop.m）に保存します。GUILDA.setting で設定 ModelFolder にこのフォルダを指定し、GUILDA.addpath でパスに加え、GUILDA.update_keymap でキー "gov-droop" を登録すると、add_local_controller で発電機に追加できます。IEEE 9 母線系統で 1 秒に機械入力が 0.1 pu 減ったときの慣性中心の周波数偏差を、既定のガバナ（機械入力一定）とこのガバナの 2 つの結果を Compare で重ねて描きます。既定のガバナでは周波数が下がり続け、このガバナを 3 台に付けると約 −0.004 pu で落ち着きます。</span></span>
                   <pre class="vc-cmd"><code>% myModels/+controller/+governor/Droop.m (a folder of your own)
 classdef Droop &lt; LocalController
 % Governor with a proportional frequency feedback: Pmech = Pmech_ref - K*omega
@@ -463,12 +483,11 @@ net = network.IEEE9bus();
 sc = net.add_scenario("loss", Time=[0, 30]);
 sc.add_input("B002SG1", "Pmech", -0.1, [1, 30]);   % 0.1 pu less Pmech from 1 s
 res0 = net.simulate("loss");   % default governors (gov-static)
-gens = ["B001SG1", "B002SG1", "B003SG1"];
-for s = gens, net.get_element(s).add_local_controller("gov-droop"); end
+net.add_local_controller(["B001SG1", "B002SG1", "B003SG1"], "gov-droop");
 net.initialize();
 res1 = net.simulate("loss");   % gov-droop on the three generators
-res0.plot_trajectory(Quantity="omega");
-res1.plot_trajectory(Quantity="omega");</code></pre>
+res0.plot_trajectory(Quantity="omega", Reference="COI", Owner="COI", ...
+    Compare={res1}, Label=["gov-static", "gov-droop"]);</code></pre>
                 </figcaption>
               </figure>
             </li>
@@ -522,8 +541,10 @@ cpf = net.calculate_continuation_powerflow(LoadBus=["B009", "B014"]);
 cpf.r_lambdaMax
 lin = net.get_sys({cpf, 1:140});                 % linearize at steps 1 to 140
 fig = figure(Position=[100 100 1280 640]);
-G = lin.plot_eigenvalue(Parent=uipanel(fig, Position=[0 0 0.5 1]));
-G.link(cpf.plot_pvcurve(Parent=uipanel(fig, Position=[0.5 0 0.5 1])));
+G = lin.plot_eigenvalue(XLim=[-60 10], YLim=[-12 12], Parent=uipanel(fig, Position=[0 0 0.5 1]));
+G_pv = cpf.plot_pvcurve(Parent=uipanel(fig, Position=[0.5 0 0.5 1]));
+legend(G_pv.ax, Location="eastoutside");
+G.link(G_pv);
 G.animate(TimeStep=1, Speed=20);</code></pre>
                 </figcaption>
               </figure>
@@ -576,7 +597,8 @@ G.animate(TimeStep=1, Speed=20);</code></pre>
                   <div class="an-tags"><span class="an-chip an-pf"><span lang="en">Power flow</span><span lang="ja">潮流計算</span></span></div>
                   <h3 class="vc-title"><span lang="en">A single-line diagram for a paper</span><span lang="ja">論文用の単線結線図</span></h3>
                   <span class="vc-caption"><span lang="en">A black-and-white single-line diagram for a paper, drawn from a power flow result: generator, load and transformer symbols and bus names, sized for one column of a two-column paper (bus names in 6 pt).</span><span lang="ja">潮流計算の結果から、論文にそのまま使える白黒の単線結線図を描きます。発電機・負荷・変圧器の記号と母線名を、2 段組の 1 列幅に合わせて配置します（母線名は 6 pt）。</span></span>
-                  <pre class="vc-cmd"><code>res = network.IEEE14bus().calculate_powerflow();
+                  <pre class="vc-cmd"><code>net = network.IEEE14bus();
+res = net.calculate_powerflow();
 G = res.plot_single_line_diagram();
 exportgraphics(G.ax, "ieee14.png", Resolution=300);</code></pre>
                 </figcaption>
@@ -588,25 +610,29 @@ exportgraphics(G.ax, "ieee14.png", Resolution=300);</code></pre>
                 <figcaption>
                   <div class="an-tags"><span class="an-chip an-ode"><span lang="en">Time simulation</span><span lang="ja">時間応答シミュレーション</span></span></div>
                   <h3 class="vc-title"><span lang="en">The network diagram after a fault</span><span lang="ja">地絡事故後のネットワーク図</span></h3>
-                  <span class="vc-caption"><span lang="en">A fault at bus B008 from 1 s to 1.05 s, played on the network diagram. Branch colours show the current, moving dots the direction and size of the active power, and the cursor of the |V| chart follows the time (slow motion during the fault).</span><span lang="ja">母線 B008 で 1 秒から 1.05 秒まで地絡事故が起きたときの応答を、ネットワーク図で再生しています。ブランチの色は電流、流れる点は有効電力の向きと大きさを表し、右のグラフのカーソルが時刻に追従します（事故中はスロー再生）。</span></span>
+                  <span class="vc-caption"><span lang="en">The response to a fault at bus B008 from 1 s to 1.05 s, 3 s long, played on the network diagram. Branch colors show the current, moving dots the direction and size of the active power, and the cursor of the |V| chart on the right follows the time. <code>export_video</code> writes it with 0.02 s a frame (2.5 times slower than real time).</span><span lang="ja">母線 B008 で 1 秒から 1.05 秒まで地絡事故が起きたときの 3 秒間の応答を、ネットワーク図で再生しています。ブランチの色は電流、流れる点は有効電力の向きと大きさを表し、右のグラフのカーソルが時刻に追従します。<code>export_video</code> で 1 コマ 0.02 秒（実時間の 2.5 倍のスロー）の動画に書き出しています。</span></span>
                   <pre class="vc-cmd"><code>net = network.IEEE14bus();
-sc = net.add_scenario("fault", Time=[0, 5]);
+sc = net.add_scenario("fault", Time=[0, 3]);
 sc.add_fault("B008", [1, 1.05]);
 res = net.simulate("fault");
-[G, G_chart] = res.plot_diagram();
-G.play();                        % or drag the playback bar</code></pre>
+fig = figure(Position=[100 100 1120 560]);
+[G, G_chart] = res.plot_diagram(Parent=fig);
+G.export_video("fault.mp4", TimeStep=0.02);   % 0.02 s a frame: 2.5 times slower</code></pre>
                 </figcaption>
               </figure>
             </li>
             <li class="vc-item">
               <figure>
-                <div class="vc-media"><img src="./images/about/output-frequency.png" alt="Frequency deviation omega of the five generators, oscillating after the fault at 1 s and settling by 10 s" data-alt-ja="1 秒の事故の後に振動し、10 秒までに落ち着く 5 台の発電機の周波数偏差 omega" width="1024" height="625" loading="lazy"></div>
+                <div class="vc-media"><img src="./images/about/carousel/10-time-response.png" alt="Frequency deviation omega of the five generators, oscillating after the fault at 1 s (shaded) and settling by 10 s" data-alt-ja="1 秒の事故（灰色）の後に振動し、10 秒までに落ち着く 5 台の発電機の周波数偏差 omega" width="1079" height="667" loading="lazy"></div>
                 <figcaption>
                   <div class="an-tags"><span class="an-chip an-ode"><span lang="en">Time simulation</span><span lang="ja">時間応答シミュレーション</span></span></div>
                   <h3 class="vc-title"><span lang="en">The time response</span><span lang="ja">時間応答の波形</span></h3>
-                  <span class="vc-caption"><span lang="en">The time response itself: the frequency deviation of the generators after a fault at bus B008 (IEEE 14-bus system).</span><span lang="ja">時間応答そのものも描けます。母線 B008 の事故の後の、発電機の周波数偏差です（IEEE 14 母線系統）。</span></span>
-                  <pre class="vc-cmd"><code>res = net.simulate("fault");
-res.plot_trajectory(Quantity="omega");</code></pre>
+                  <span class="vc-caption"><span lang="en">The time response itself: the frequency deviation of the generators after a fault at bus B008 of the IEEE 14-bus system (the fault shaded in gray).</span><span lang="ja">時間応答そのものも描けます。IEEE 14 母線系統の母線 B008 の事故の後の、発電機の角周波数偏差です（事故の間を灰色で示します）。</span></span>
+                  <pre class="vc-cmd"><code>net = network.IEEE14bus();
+sc = net.add_scenario("fault", Time=[0, 10]);
+sc.add_fault("B008", [1, 1.05]);
+res = net.simulate("fault");
+G = res.plot_trajectory(Quantity="omega", Event=true);   % the fault shaded</code></pre>
                 </figcaption>
               </figure>
             </li>
@@ -616,12 +642,13 @@ res.plot_trajectory(Quantity="omega");</code></pre>
                 <figcaption>
                   <div class="an-tags"><span class="an-chip an-ode"><span lang="en">Time simulation</span><span lang="ja">時間応答シミュレーション</span></span></div>
                   <h3 class="vc-title"><span lang="en">A 3D spring-mass model</span><span lang="ja">3 次元のばね質点モデル</span></h3>
-                  <span class="vc-caption"><span lang="en">The swing of the generators after a fault, as a spring-mass picture on the surface z = log|V|. The nodes are voltage phasors, the springs are branches and reactances, and the chart is the frequency deviation omega of the generators.</span><span lang="ja">事故後の発電機の動揺を、曲面 z = log|V| の上のばね質点モデルとして動かしています。ノードは電圧フェーザ、ばねはブランチとリアクタンスで、右のグラフは発電機の角周波数偏差 omega です。</span></span>
+                  <span class="vc-caption"><span lang="en">The swing of the generators after a fault, as a spring-mass picture on the surface z = log|V|. The nodes are voltage phasors, the springs are branches and reactances, and the chart on the right is the frequency deviation omega of the generators. <code>export_video</code> writes it in real time.</span><span lang="ja">事故後の発電機の動揺を、曲面 z = log|V| の上のばね質点モデルとして動かしています。ノードは電圧フェーザ、ばねはブランチとリアクタンスで、右のグラフは発電機の角周波数偏差 omega です。<code>export_video</code> で実時間の動画に書き出しています。</span></span>
                   <pre class="vc-cmd"><code>net = network.IEEE9bus();
 sc = net.add_scenario("fault", Time=[0, 5]);
 sc.add_fault("B007", [1, 1.05]);
 res = net.simulate("fault");
-[G, G_chart] = res.plot_spring_model(Dimension=3);
+fig = figure(Position=[100 100 1120 560]);
+[G, G_chart] = res.plot_spring_model(Dimension=3, Parent=fig);
 G.export_video("swing.mp4");</code></pre>
                 </figcaption>
               </figure>
@@ -632,12 +659,13 @@ G.export_video("swing.mp4");</code></pre>
                 <figcaption>
                   <div class="an-tags"><span class="an-chip an-cpf"><span lang="en">Continuation power flow</span><span lang="ja">連続潮流計算</span></span></div>
                   <h3 class="vc-title"><span lang="en">Continuation power flow step by step</span><span lang="ja">連続潮流計算のステップ再生</span></h3>
-                  <span class="vc-caption"><span lang="en">Each step of a continuation power flow, played on the network diagram and the linked PV curves. As the load grows the flows change, and the path passes the nose (maximum loading point) onto the lower branch.</span><span lang="ja">連続潮流計算の各ステップを、ネットワーク図と PV 曲線で同時に再生しています。負荷を増やすにつれて潮流が変わり、ノーズ（最大負荷点）を越えて下側の解へ進む様子が分かります。</span></span>
+                  <span class="vc-caption"><span lang="en">Each step of a continuation power flow, played on the network diagram and the linked PV curves. As the load grows the flows change, and the path passes the nose (maximum loading point) onto the lower branch. <code>export_video</code> writes every third step as a frame.</span><span lang="ja">連続潮流計算の各ステップを、ネットワーク図と PV 曲線で同時に再生しています。負荷を増やすにつれて潮流が変わり、ノーズ（最大負荷点）を越えて下側の解へ進む様子が分かります。<code>export_video</code> で 3 ステップごとに 1 コマの動画に書き出しています。</span></span>
                   <pre class="vc-cmd"><code>net = network.IEEE14bus();
 net.initialize();
 res = net.calculate_continuation_powerflow(LoadBus=["B009", "B014"]);
-[G, G_pv] = res.plot_diagram();  % the PV curves are linked
-G.animate();</code></pre>
+fig = figure(Position=[100 100 1120 560]);
+[G, G_pv] = res.plot_diagram(Parent=fig);   % the PV curves are linked
+G.export_video("cpf.mp4", TimeStep=3);     % every third step</code></pre>
                 </figcaption>
               </figure>
             </li>
@@ -650,7 +678,8 @@ G.animate();</code></pre>
                   <span class="vc-caption"><span lang="en">The IEEE 68-bus system is linearized and modes are clicked on the eigenvalue map on the left. The diagram on the right is recolored with the participation of each bus in that mode: many generators take part in the inter-area mode of 0.39 Hz, only the generator at bus B011 in the local mode of 1.63 Hz. A click on bus B014 then lists the participation of each of its states in the table below.</span><span lang="ja">IEEE 68 母線系統を近似線形化し、左の固有値の図でモードをクリックしています。右のネットワーク図の色が、そのモードへの各母線の参加率に変わります。0.39 Hz の地域間振動モードでは多くの発電機が関わり、1.63 Hz のローカルモードでは母線 B011 の発電機だけが関わります。最後に母線 B014 をクリックすると、下の表にその母線の状態ごとの参加率が出ます。</span></span>
                   <pre class="vc-cmd"><code>net = network.IEEE68bus();
 res = net.get_sys();
-sct = res.plot_participation();   % click an eigenvalue, then a bus</code></pre>
+fig = figure(Position=[100 100 1120 560]);
+sct = res.plot_participation(Parent=fig);   % click an eigenvalue, then a bus</code></pre>
                 </figcaption>
               </figure>
             </li>
@@ -674,8 +703,14 @@ G = res.plot_lmp(LabelMode="bus");</code></pre>
                 <figcaption>
                   <div class="an-tags"><span class="an-chip an-ode"><span lang="en">Time simulation</span><span lang="ja">時間応答シミュレーション</span></span></div>
                   <h3 class="vc-title"><span lang="en">Explore the result with the playback bar and clicks</span><span lang="ja">再生バーとクリックで結果を探る</span></h3>
-                  <span class="vc-caption"><span lang="en">Drag the playback bar to the moment of the fault and click buses: a few lines in <code>ElementClickedFcn</code> select the clicked bus both in the diagram and in the |V| chart.</span><span lang="ja">再生バーをドラッグして事故の瞬間に移動し、母線をクリックしています。<code>ElementClickedFcn</code> に書いた数行で、クリックした母線がネットワーク図と右の |V| のグラフの両方で選択されます。</span></span>
-                  <pre class="vc-cmd"><code>[G, G_chart] = res.plot_diagram();
+                  <span class="vc-caption"><span lang="en">The playback bar is dragged to the moment of the fault and buses are clicked: the function <code>select_bus</code> set as <code>ElementClickedFcn</code> selects the clicked bus both in the diagram and in the |V| chart. <code>select_bus</code> is a local function, so save this code as a script file and run it.</span><span lang="ja">再生バーをドラッグして事故の瞬間に移動し、母線をクリックしています。<code>ElementClickedFcn</code> に設定した関数 <code>select_bus</code> で、クリックした母線がネットワーク図と右の |V| のグラフの両方で選択されます。<code>select_bus</code> はローカル関数なので、このコードはスクリプトファイルに保存して実行します。</span></span>
+                  <pre class="vc-cmd"><code>% explore_fault.m (a script: it ends with a local function)
+net = network.IEEE14bus();
+sc = net.add_scenario("fault", Time=[0, 5]);
+sc.add_fault("B008", [1, 1.05]);
+res = net.simulate("fault");
+fig = figure(Position=[100 100 1120 560]);
+[G, G_chart] = res.plot_diagram(Parent=fig);
 G.ElementClickedFcn = @(G, d) select_bus(G, G_chart, d);
 
 function select_bus(G, G_chart, d)
@@ -693,15 +728,17 @@ end</code></pre>
                 <figcaption>
                   <div class="an-tags"><span class="an-chip an-pf"><span lang="en">Power flow</span><span lang="ja">潮流計算</span></span></div>
                   <h3 class="vc-title"><span lang="en">The control panel and commands</span><span lang="ja">コントロールパネルとコマンド</span></h3>
-                  <span class="vc-caption"><span lang="en">The panel of <code>show_controls</code> switches the colour, the bus colour, the 3D drawing and the bus height, and a command sets the marker size. The panel and the properties stay in step: a change from either one redraws the figure.</span><span lang="ja"><code>show_controls</code> で出したパネルから、色、母線の色、3D 表示、母線の高さを切り替え、コマンドでマーカーの大きさを変えています。パネルとプロパティは常に同期しており、どちらで変えても図が更新されます。</span></span>
-                  <pre class="vc-cmd"><code>res = network.IEEE39Bus().calculate_powerflow();
-G = res.plot_diagram();
+                  <span class="vc-caption"><span lang="en">The panel of <code>show_controls</code> switches the colour, the bus colour, the 3D drawing and the bus height, and a command sets the marker size. After a change in the panel the property read in the Command Window has the new value, and a change by a command shows in the panel.</span><span lang="ja"><code>show_controls</code> で表示したパネルから色・母線の色・3D 表示・母線の高さを切り替え、コマンドでマーカーの大きさを変えています。パネルで変えた後にコマンドウィンドウでプロパティを読むとその値になっており、コマンドで変えるとパネルも追従します。</span></span>
+                  <pre class="vc-cmd"><code>net = network.IEEE39Bus();
+res = net.calculate_powerflow();
+fig = figure(Position=[100 100 1120 560]);
+G = res.plot_diagram(Parent=fig);
 G.show_controls();
-G.ColorMode = "P";
-G.BusColorMode = "V";
+G.ColorMode = "P";          % or Color in the panel
+G.BusColorMode = "V";       % or Bus color in the panel
 G.MarkerSizeMode = "S";
-G.Dimension = "3D";
-G.BusHeightMode = "V";</code></pre>
+G.Dimension = "3D";         % or Drawing in the panel
+G.BusHeightMode = "V";      % or Bus height in the panel</code></pre>
                 </figcaption>
               </figure>
             </li>
@@ -712,8 +749,9 @@ G.BusHeightMode = "V";</code></pre>
                   <div class="an-tags"><span class="an-chip an-pf"><span lang="en">Power flow</span><span lang="ja">潮流計算</span></span></div>
                   <h3 class="vc-title"><span lang="en">Edit and analyse in the GUI</span><span lang="ja">GUI で編集して解析する</span></h3>
                   <span class="vc-caption"><span lang="en">The GUILDA app opens the IEEE 14-bus system; the load at bus B009 is clicked on the network diagram and its active power P is changed from -0.295 to -0.6 in the model GUI. The Power flow tab then runs the power flow, and Analyze result opens the result window. Every action is kept as MATLAB code in the log below, and Export script writes it out as a script.</span><span lang="ja">GUILDA のアプリで IEEE 14 母線系統を開き、ネットワーク図で母線 B009 の負荷をクリックして、モデルの GUI で有効電力 P を -0.295 から -0.6 に書き換えています。続けて Power flow のタブで潮流計算を実行し、Analyze result で結果の窓を開いています。操作はすべて MATLAB のコードとして下のログに残り、Export script でスクリプトに書き出せます。</span></span>
-                  <pre class="vc-cmd"><code>h = GUILDA.launch_gui(network.IEEE14bus());
-% the log of the session:
+                  <pre class="vc-cmd"><code>net = network.IEEE14bus();
+h = GUILDA.launch_gui(net);
+% the log of the session (the clicks in the app):
 net.a_Bus{9}.a_Component{1}.tab_parameter.powerflow.P = -0.6;
 [res_pf, flag_pf] = net.calculate_powerflow();</code></pre>
                 </figcaption>
