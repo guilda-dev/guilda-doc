@@ -1926,6 +1926,10 @@ main .tutorial-toc a:hover, main .tutorial-toc a:focus-visible { border-color: v
 .bg-fig { margin: 18px 0 16px; }
 .bg-fig svg { display: block; width: 100%; height: auto; max-width: 720px; margin: 0 auto; }
 .bg-fig figcaption { margin-top: 8px; color: var(--muted); font-size: 0.88rem; text-align: center; }
+.bg-fig img { display: block; width: 100%; height: auto; max-width: 720px; margin: 0 auto; border: 1px solid var(--line); border-radius: 8px; }
+.bg-fig-pair { display: flex; justify-content: center; gap: 12px 24px; }
+.bg-fig-pair figure { flex: 0 1 300px; min-width: 0; margin: 0; }
+.bg-fig-pair figcaption { margin-top: 4px; }
 .bg-fig text { fill: var(--ink); font-family: var(--font-sans); font-size: 14px; }
 .bg-fig text.mu { fill: var(--muted); font-size: 12.5px; }
 .bg-fig text.nm { font-weight: 600; font-size: 15px; }

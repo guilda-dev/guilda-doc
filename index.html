@@ -1135,6 +1135,10 @@ res.plot_eigenvalue();</code></pre>
 
       <!-- 1 -->
       <h2 id="bg-why"><span lang="en">1. Why differential and algebraic equations</span><span lang="ja">1. なぜ微分方程式と代数方程式になるのか</span></h2>
+      <figure class="bg-fig">
+        <img src="./images/background/system-overview.png" width="1440" height="760" loading="lazy" alt="Overview of a power system: a transmission network with buses 1 to 3, each with voltage angle theta and magnitude V, and three devices, a synchronous generator, an inverter and a constant-power load, each injecting a current I into its bus" data-alt-ja="電力システムの全体図。母線 1〜3 をもつ送電ネットワーク（各母線に電圧の位相 θ と大きさ V）と、同期発電機・インバータ・定電力負荷の 3 つの機器があり、各機器は自分の母線に電流 I を流し込みます。">
+        <figcaption><span lang="en">A power system as a transmission network and the devices connected to its buses. Each device <span class="bg-math-inline" data-tex="k"></span> injects a current <span class="bg-math-inline" data-tex="I_k"></span> into its bus, whose voltage has the angle <span class="bg-math-inline" data-tex="\theta_k"></span> and the magnitude <span class="bg-math-inline" data-tex="V_k"></span>. (Labels: 送電ネットワーク transmission network, 母線 bus, 機器 device; 同期発電機モデル, インバータモデル and 定電力モデル are the synchronous generator, inverter and constant-power load models.)</span><span lang="ja">電力システムを、送電ネットワークとその母線につながる機器として表した図です。機器 <span class="bg-math-inline" data-tex="k"></span> は自分の母線に電流 <span class="bg-math-inline" data-tex="I_k"></span> を流し込み、母線の電圧は位相 <span class="bg-math-inline" data-tex="\theta_k"></span> と大きさ <span class="bg-math-inline" data-tex="V_k"></span> をもちます。</span></figcaption>
+      </figure>
       <p lang="en">A power system consists of devices, such as generators, loads and inverters, connected to buses, and of transmission lines between the buses. The quantities that matter for stability, such as the rotor angle and the rotor speed of a generator, change on time scales of, typically, about 0.1 s to tens of seconds. They are states with differential equations.</p>
       <p lang="ja">電力系統は、母線につながる発電機・負荷・インバータなどの機器と、母線どうしを結ぶ送電線からなります。安定性で問題になる量、たとえば発電機の回転子の位相角や回転速度は、目安としておよそ 0.1 秒から数十秒の時間スケールで変化します。これらは微分方程式をもつ状態です。</p>
       <p lang="en">The voltages and currents of the lines also follow differential equations of inductors and capacitors, but their transients typically decay within milliseconds. On the time scale of the devices they can be taken as settled at every instant, so the network gives algebraic equations. The bus voltages have no derivative of their own: at each time they are determined by the states and inputs of the devices.</p>
@@ -1224,6 +1228,25 @@ res.plot_eigenvalue();</code></pre>
       <p lang="en">An AC voltage oscillates at the network frequency <span class="bg-math-inline" data-tex="\omega_0"></span> (50 Hz or 60 Hz; <code>Hz</code> in <code>tab_parameter.base</code> of <code>PowerNetwork</code>, read by <code>get_Hz()</code>). A sinusoid whose amplitude and phase change slowly is represented by a complex number, its phasor:</p>
       <p lang="ja">交流の電圧は系統周波数 <span class="bg-math-inline" data-tex="\omega_0"></span>（50 Hz または 60 Hz。<code>PowerNetwork</code> の <code>tab_parameter.base</code> の <code>Hz</code> で、<code>get_Hz()</code> で読めます）で振動します。振幅と位相がゆっくり変わる正弦波は、フェーザと呼ぶ複素数で表します。</p>
       <div class="bg-math" data-tex="v(t) = \sqrt{2}\,|V|\cos(2\pi\omega_0 t + \theta) \quad\longleftrightarrow\quad V = |V|e^{j\theta} = V_\mathrm{re} + jV_\mathrm{im}"></div>
+      <figure class="bg-fig">
+        <img src="./images/background/phasor-ac.gif" width="720" height="334" loading="lazy" alt="Animation: a vector rotating in the complex plane on the left, and on the right the AC voltage against time, traced by the projection of the tip of the vector" data-alt-ja="アニメーション。左は複素平面上で回転するベクトル、右はそのベクトルの先端を射影して描いた交流電圧の時間波形です。">
+        <figcaption><span lang="en">An AC voltage as a rotating vector. The projection of its tip traces the sinusoid, so the magnitude and the angle of the vector describe the voltage. (Labels: フェーザ phasor, 交流電源 AC source, 時間 time.)</span><span lang="ja">交流電圧を回転するベクトルで表した図です。ベクトルの先端を射影すると正弦波になるので、電圧はベクトルの大きさと角度で表せます。</span></figcaption>
+      </figure>
+      <p lang="en">The vectors of all buses rotate together at the network frequency. Seen from a frame that rotates with them, a steady AC voltage stands still at its phasor, and only changes of the magnitude or the angle move it.</p>
+      <p lang="ja">すべての母線のベクトルは、系統周波数でそろって回転します。これらと一緒に回転する座標系から見ると、定常な交流電圧はフェーザの位置に静止し、振幅や位相角が変わったときだけ動きます。</p>
+      <figure class="bg-fig">
+        <div class="bg-fig-pair">
+          <figure>
+            <img src="./images/background/phasor-absolute.gif" width="300" height="300" loading="lazy" alt="Animation: the voltages of several buses as points in a polar plot, all rotating around the origin" data-alt-ja="アニメーション。複数の母線の電圧を極座標上の点で表し、すべてが原点のまわりを回転しています。">
+            <figcaption><span lang="en">Stationary frame</span><span lang="ja">絶対座標系</span></figcaption>
+          </figure>
+          <figure>
+            <img src="./images/background/phasor-rotating.gif" width="300" height="300" loading="lazy" alt="Animation: the same voltages in a frame that rotates with them: the polar grid rotates and the points stand still" data-alt-ja="アニメーション。同じ電圧を一緒に回転する座標系で見た図です。極座標の目盛りが回転し、点は静止しています。">
+            <figcaption><span lang="en">Rotating frame</span><span lang="ja">回転座標系</span></figcaption>
+          </figure>
+        </div>
+        <figcaption><span lang="en">The voltages of several buses in steady state. In the stationary frame (left) they rotate at the network frequency; in the frame rotating at that frequency (right) they stand still.</span><span lang="ja">定常状態での複数の母線の電圧です。絶対座標系（左）では系統周波数で回転し、その周波数で回転する座標系（右）では静止します。</span></figcaption>
+      </figure>
       <p lang="en">For a steady sinusoid, the time derivative becomes multiplication by <span class="bg-math-inline" data-tex="j2\pi\omega_0"></span>, so the equations of inductors and capacitors become linear algebraic relations between phasors; an inductance <span class="bg-math-inline" data-tex="L"></span> gives <span class="bg-math-inline" data-tex="V = j2\pi\omega_0 L\, I"></span>. What remains as dynamics are the slow changes of the magnitudes and angles. GUILDA holds a bus voltage as its real and imaginary parts <code>Vre</code> and <code>Vim</code>, and all quantities are per unit on the system base (<code>baseMVA</code> in <code>tab_parameter.base</code>).</p>
       <p lang="ja">定常な正弦波では時間微分が <span class="bg-math-inline" data-tex="j2\pi\omega_0"></span> 倍になるので、インダクタやキャパシタの式はフェーザどうしの線形な代数式になります。たとえばインダクタンス <span class="bg-math-inline" data-tex="L"></span> では <span class="bg-math-inline" data-tex="V = j2\pi\omega_0 L\, I"></span> です。ダイナミクスとして残るのは、振幅と位相角のゆっくりした変化です。GUILDA は母線電圧を実部 <code>Vre</code> と虚部 <code>Vim</code> で保持し、量はすべてシステム基準（<code>tab_parameter.base</code> の <code>baseMVA</code>）の単位法で表します。</p>
 
@@ -1237,6 +1260,60 @@ res.plot_eigenvalue();</code></pre>
       <p lang="en">At each bus, the current flowing into the network equals the sum of the currents injected by the devices on that bus (Kirchhoff's current law). With <span class="bg-math-inline" data-tex="\mathcal{C}_i"></span> the devices on bus <span class="bg-math-inline" data-tex="i"></span>,</p>
       <p lang="ja">各母線では、ネットワークへ流れ出す電流が、その母線の機器が流し込む電流の和に等しくなります（キルヒホッフの電流則）。母線 <span class="bg-math-inline" data-tex="i"></span> につながる機器の集合を <span class="bg-math-inline" data-tex="\mathcal{C}_i"></span> とすると、</p>
       <div class="bg-math" data-tex="\sum_{k \in \mathcal{C}_i} I_k = \sum_{j=1}^{N} Y_{ij} V_j \qquad (i = 1, \dots, N)"></div>
+      <figure class="bg-fig">
+        <svg viewBox="0 0 720 280" role="img" aria-labelledby="bg-fig-ybus-cap">
+          <defs>
+            <marker id="bg-arr-i3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="hd is-i" d="M0 1 L10 5 L0 9 Z"/></marker>
+          </defs>
+          <!-- three buses joined by branches with series admittances y_ij -->
+          <rect class="bx is-net" x="70" y="14" width="200" height="252" rx="6"/>
+          <path class="ln" d="M126 56 L214 134 M214 146 L126 224 M120 61 V219"/>
+          <circle class="nd" cx="120" cy="50" r="9"/>
+          <circle class="nd" cx="220" cy="140" r="9"/>
+          <circle class="nd" cx="120" cy="230" r="9"/>
+          <text class="sym" x="182" y="84">y<tspan font-size="12" baseline-shift="sub">12</tspan></text>
+          <text class="sym" x="182" y="214">y<tspan font-size="12" baseline-shift="sub">23</tspan></text>
+          <text class="sym" x="88" y="146">y<tspan font-size="12" baseline-shift="sub">13</tspan></text>
+          <text class="sym" x="132" y="38" style="fill: var(--gem-2)">V<tspan font-size="12" baseline-shift="sub">1</tspan></text>
+          <text class="sym" x="226" y="122" style="fill: var(--gem-2)">V<tspan font-size="12" baseline-shift="sub">2</tspan></text>
+          <text class="sym" x="132" y="256" style="fill: var(--gem-2)">V<tspan font-size="12" baseline-shift="sub">3</tspan></text>
+          <!-- currents injected by the devices -->
+          <path class="ln is-i" d="M14 50 H108" marker-end="url(#bg-arr-i3)"/>
+          <path class="ln is-i" d="M14 230 H108" marker-end="url(#bg-arr-i3)"/>
+          <path class="ln is-i" d="M318 140 H232" marker-end="url(#bg-arr-i3)"/>
+          <text class="sym" x="30" y="42" style="fill: var(--brand)">I<tspan font-size="12" baseline-shift="sub">1</tspan></text>
+          <text class="sym" x="30" y="222" style="fill: var(--brand)">I<tspan font-size="12" baseline-shift="sub">3</tspan></text>
+          <text class="sym" x="292" y="132" style="fill: var(--brand)">I<tspan font-size="12" baseline-shift="sub">2</tspan></text>
+
+          <!-- I = Y V written out -->
+          <text lang="en" class="mu" x="520" y="70" text-anchor="middle">bus admittance matrix Y</text>
+          <text lang="ja" class="mu" x="520" y="70" text-anchor="middle">母線アドミタンス行列 Y</text>
+          <path class="ln" d="M346 92 h-6 v96 h6 M368 92 h6 v96 h-6"/>
+          <text class="sym" x="357" y="108" text-anchor="middle" style="fill: var(--brand)">I<tspan font-size="12" baseline-shift="sub">1</tspan></text>
+          <text class="sym" x="357" y="146" text-anchor="middle" style="fill: var(--brand)">I<tspan font-size="12" baseline-shift="sub">2</tspan></text>
+          <text class="sym" x="357" y="184" text-anchor="middle" style="fill: var(--brand)">I<tspan font-size="12" baseline-shift="sub">3</tspan></text>
+          <text class="sym" x="388" y="146" text-anchor="middle">=</text>
+          <path class="ln" d="M412 92 h-6 v96 h6 M632 92 h6 v96 h-6"/>
+          <text class="sym" x="446" y="108" text-anchor="middle">y<tspan font-size="12" baseline-shift="sub">12</tspan><tspan dx="2">+ y</tspan><tspan font-size="12" baseline-shift="sub">13</tspan></text>
+          <text class="sym" x="522" y="108" text-anchor="middle">&#8722;y<tspan font-size="12" baseline-shift="sub">12</tspan></text>
+          <text class="sym" x="598" y="108" text-anchor="middle">&#8722;y<tspan font-size="12" baseline-shift="sub">13</tspan></text>
+          <text class="sym" x="446" y="146" text-anchor="middle">&#8722;y<tspan font-size="12" baseline-shift="sub">12</tspan></text>
+          <text class="sym" x="522" y="146" text-anchor="middle">y<tspan font-size="12" baseline-shift="sub">12</tspan><tspan dx="2">+ y</tspan><tspan font-size="12" baseline-shift="sub">23</tspan></text>
+          <text class="sym" x="598" y="146" text-anchor="middle">&#8722;y<tspan font-size="12" baseline-shift="sub">23</tspan></text>
+          <text class="sym" x="446" y="184" text-anchor="middle">&#8722;y<tspan font-size="12" baseline-shift="sub">13</tspan></text>
+          <text class="sym" x="522" y="184" text-anchor="middle">&#8722;y<tspan font-size="12" baseline-shift="sub">23</tspan></text>
+          <text class="sym" x="598" y="184" text-anchor="middle">y<tspan font-size="12" baseline-shift="sub">13</tspan><tspan dx="2">+ y</tspan><tspan font-size="12" baseline-shift="sub">23</tspan></text>
+          <path class="ln" d="M662 92 h-6 v96 h6 M690 92 h6 v96 h-6"/>
+          <text class="sym" x="676" y="108" text-anchor="middle" style="fill: var(--gem-2)">V<tspan font-size="12" baseline-shift="sub">1</tspan></text>
+          <text class="sym" x="676" y="146" text-anchor="middle" style="fill: var(--gem-2)">V<tspan font-size="12" baseline-shift="sub">2</tspan></text>
+          <text class="sym" x="676" y="184" text-anchor="middle" style="fill: var(--gem-2)">V<tspan font-size="12" baseline-shift="sub">3</tspan></text>
+          <text lang="en" class="mu" x="520" y="222" text-anchor="middle">diagonal: sum of the branches at the bus</text>
+          <text lang="ja" class="mu" x="520" y="222" text-anchor="middle">対角成分：その母線につながるブランチの和</text>
+          <text lang="en" class="mu" x="520" y="242" text-anchor="middle">off-diagonal: minus the admittance between the buses</text>
+          <text lang="ja" class="mu" x="520" y="242" text-anchor="middle">非対角成分：母線間のアドミタンスの符号を反転したもの</text>
+        </svg>
+        <figcaption id="bg-fig-ybus-cap"><span lang="en">Current balance of a three-bus network written out. Each device injects <span class="bg-math-inline" data-tex="I_i"></span> into its bus, and the series admittances <span class="bg-math-inline" data-tex="y_{ij}"></span> of the branches build <span class="bg-math-inline" data-tex="Y"></span>. The shunt elements are left out here; they add to the diagonal.</span><span lang="ja">3 母線系統の電流の釣り合いを書き下した図です。各機器は自分の母線に <span class="bg-math-inline" data-tex="I_i"></span> を流し込み、ブランチの直列アドミタンス <span class="bg-math-inline" data-tex="y_{ij}"></span> から <span class="bg-math-inline" data-tex="Y"></span> ができます。ここではシャント要素を省いていますが、シャント要素は対角成分に加わります。</span></figcaption>
+      </figure>
       <p lang="en">A bus without devices has 0 on the left side. These are <span class="bg-math-inline" data-tex="2N"></span> real equations (real and imaginary parts), as many as the real and imaginary parts of the bus voltages: they are the algebraic equations of the DAE. The power that the devices supply to bus <span class="bg-math-inline" data-tex="i"></span> is <span class="bg-math-inline" data-tex="P_i + jQ_i = V_i \overline{I_i}"></span>, where <span class="bg-math-inline" data-tex="I_i"></span> is the left side above; written with powers, the current balance becomes the power-flow equations of Section 6.</p>
       <p lang="ja">機器のない母線では左辺が 0 です。実部と虚部で <span class="bg-math-inline" data-tex="2N"></span> 本の実数の式があり、その数は母線電圧の実部と虚部の数と同じです。これが DAE の代数方程式です。機器が母線 <span class="bg-math-inline" data-tex="i"></span> に供給する電力は、上の式の左辺を <span class="bg-math-inline" data-tex="I_i"></span> として <span class="bg-math-inline" data-tex="P_i + jQ_i = V_i \overline{I_i}"></span> です。電流の釣り合いを電力で書き直したものが、6 節の潮流方程式です。</p>
 
