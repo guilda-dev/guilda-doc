@@ -1151,30 +1151,50 @@ res.plot_eigenvalue();</code></pre>
       <p lang="ja">GUILDA は、電力系統全体を一つの微分代数方程式（DAE）として表します。このページでは、常微分方程式や状態空間モデルは知っているものの電力系統は学んでいない読者に向けて、この方程式の組み立て方を説明します。各項目では、対応する GUILDA のクラスやメソッドも示します。</p>
 
       <nav class="bg-toc" aria-label="Contents">
-        <ol lang="en">
-          <li><a href="#bg-why">Why differential and algebraic equations</a></li>
-          <li><a href="#bg-phasor">Phasors</a></li>
-          <li><a href="#bg-network">The network: admittance matrix and current balance</a></li>
-          <li><a href="#bg-device">A device: an input-output system at its bus</a></li>
-          <li><a href="#bg-assemble">Assembling the whole system</a></li>
-          <li><a href="#bg-powerflow">Power equations and power flow</a></li>
-          <li><a href="#bg-equilibrium">Equilibrium and the start of a time simulation</a></li>
-          <li><a href="#bg-linear">Linearization and small-signal stability</a></li>
+        <ol class="bg-toc-parts" lang="en">
+          <li><a href="#bg-part-model">Mathematical model of a power system</a>
+            <ol>
+              <li value="1"><a href="#bg-why">Why differential and algebraic equations</a></li>
+              <li><a href="#bg-phasor">Phasors</a></li>
+              <li><a href="#bg-network">The network: admittance matrix and current balance</a></li>
+              <li><a href="#bg-device">A device: an input-output system at its bus</a></li>
+              <li><a href="#bg-assemble">Assembling the whole system</a></li>
+            </ol>
+          </li>
+          <li><a href="#bg-part-analysis">Analysing a power system</a>
+            <ol>
+              <li value="6"><a href="#bg-powerflow">Power equations and power flow</a></li>
+              <li><a href="#bg-equilibrium">Equilibrium</a></li>
+              <li><a href="#bg-simulation">Time simulation</a></li>
+              <li><a href="#bg-linear">Linearization and small-signal stability</a></li>
+            </ol>
+          </li>
         </ol>
-        <ol lang="ja">
-          <li><a href="#bg-why">なぜ微分方程式と代数方程式になるのか</a></li>
-          <li><a href="#bg-phasor">フェーザ</a></li>
-          <li><a href="#bg-network">ネットワーク：アドミタンス行列と電流の釣り合い</a></li>
-          <li><a href="#bg-device">機器：母線につながる入出力システム</a></li>
-          <li><a href="#bg-assemble">系統全体の組み立て</a></li>
-          <li><a href="#bg-powerflow">電力方程式と潮流計算</a></li>
-          <li><a href="#bg-equilibrium">平衡点と時間応答シミュレーションの初期値</a></li>
-          <li><a href="#bg-linear">近似線形化と小信号安定性</a></li>
+        <ol class="bg-toc-parts" lang="ja">
+          <li><a href="#bg-part-model">電力系統の数理モデル</a>
+            <ol>
+              <li value="1"><a href="#bg-why">なぜ微分方程式と代数方程式になるのか</a></li>
+              <li><a href="#bg-phasor">フェーザ</a></li>
+              <li><a href="#bg-network">ネットワーク：アドミタンス行列と電流の釣り合い</a></li>
+              <li><a href="#bg-device">機器：母線につながる入出力システム</a></li>
+              <li><a href="#bg-assemble">系統全体の組み立て</a></li>
+            </ol>
+          </li>
+          <li><a href="#bg-part-analysis">電力系統の解析</a>
+            <ol>
+              <li value="6"><a href="#bg-powerflow">電力方程式と潮流計算</a></li>
+              <li><a href="#bg-equilibrium">平衡点</a></li>
+              <li><a href="#bg-simulation">時間応答シミュレーション</a></li>
+              <li><a href="#bg-linear">近似線形化と小信号安定性</a></li>
+            </ol>
+          </li>
         </ol>
       </nav>
 
+      <h2 id="bg-part-model" class="bg-part"><span class="bg-part-no"><span lang="en">Part 1</span><span lang="ja">第 1 部</span></span><span lang="en">Mathematical model of a power system</span><span lang="ja">電力系統の数理モデル</span></h2>
+
       <!-- 1 -->
-      <h2 id="bg-why"><span lang="en">1. Why differential and algebraic equations</span><span lang="ja">1. なぜ微分方程式と代数方程式になるのか</span></h2>
+      <h3 id="bg-why" class="bg-sec"><span lang="en">1. Why differential and algebraic equations</span><span lang="ja">1. なぜ微分方程式と代数方程式になるのか</span></h3>
       <figure class="bg-fig">
         <svg id="bg-svg-overview" viewBox="0 0 720 384" role="img" aria-labelledby="bg-fig-overview-cap">
         <defs><marker id="bg-arr-ov" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path class="hd is-i" d="M0 0 L10 5 L0 10 Z"/></marker></defs>
@@ -1231,7 +1251,7 @@ res.plot_eigenvalue();</code></pre>
       <p lang="ja">そのため系統全体は、機器の状態 <span class="bg-math-inline" data-tex="x"></span>、母線電圧 <span class="bg-math-inline" data-tex="V"></span>、入力 <span class="bg-math-inline" data-tex="u"></span> を使って次の形になります。1 行目が微分方程式、2 行目が代数方程式で、GUILDA では代数方程式を母線での電流の釣り合いとして書きます（3 節）。</p>
       <div class="bg-math" data-tex="\begin{cases} M\dot{x} = f(x, V, u) \\ 0 = I(x, V, u) - Y V \end{cases}"></div>
 
-      <h3 id="bg-structure"><span lang="en">Keeping the bus voltages: a structure-preserving model</span><span lang="ja">母線電圧を残す：構造保存型モデル</span></h3>
+      <h4 id="bg-structure"><span lang="en">Keeping the bus voltages: a structure-preserving model</span><span lang="ja">母線電圧を残す：構造保存型モデル</span></h4>
       <p lang="en">The bus voltages could be eliminated from these equations. Why are they kept as variables? A simple DC circuit shows the idea.</p>
       <p lang="ja">この方程式から母線電圧を消去することもできます。それでも母線電圧を変数として残すのはなぜでしょうか。簡単な直流回路で考えます。</p>
       <figure class="bg-fig bg-slide">
@@ -1596,7 +1616,7 @@ res.plot_eigenvalue();</code></pre>
       </figure>
 
       <!-- 2 -->
-      <h2 id="bg-phasor"><span lang="en">2. Phasors</span><span lang="ja">2. フェーザ</span></h2>
+      <h3 id="bg-phasor" class="bg-sec"><span lang="en">2. Phasors</span><span lang="ja">2. フェーザ</span></h3>
       <p lang="en">An AC voltage oscillates at the network frequency <span class="bg-math-inline" data-tex="\omega_0"></span> (50 Hz or 60 Hz; <code>Hz</code> in <code>tab_parameter.base</code> of <code>PowerNetwork</code>, read by <code>get_Hz()</code>). A sinusoid whose amplitude and phase change slowly is represented by a complex number, its phasor:</p>
       <p lang="ja">交流の電圧は系統周波数 <span class="bg-math-inline" data-tex="\omega_0"></span>（50 Hz または 60 Hz。<code>PowerNetwork</code> の <code>tab_parameter.base</code> の <code>Hz</code> で、<code>get_Hz()</code> で読めます）で振動します。振幅と位相がゆっくり変わる正弦波は、フェーザと呼ぶ複素数で表します。</p>
       <div class="bg-math" data-tex="v(t) = \sqrt{2}\,|V|\cos(2\pi\omega_0 t + \theta) \quad\longleftrightarrow\quad V = |V|e^{j\theta} = V_\mathrm{re} + jV_\mathrm{im}"></div>
@@ -1639,7 +1659,7 @@ res.plot_eigenvalue();</code></pre>
       <p lang="ja">定常な正弦波では時間微分が <span class="bg-math-inline" data-tex="j2\pi\omega_0"></span> 倍になるので、インダクタやキャパシタの式はフェーザどうしの線形な代数式になります。たとえばインダクタンス <span class="bg-math-inline" data-tex="L"></span> では <span class="bg-math-inline" data-tex="V = j2\pi\omega_0 L\, I"></span> です。ダイナミクスとして残るのは、振幅と位相角のゆっくりした変化です。GUILDA は母線電圧を実部 <code>Vre</code> と虚部 <code>Vim</code> で保持し、量はすべてシステム基準（<code>tab_parameter.base</code> の <code>baseMVA</code>）の単位法で表します。</p>
 
       <!-- 3 -->
-      <h2 id="bg-network"><span lang="en">3. The network: admittance matrix and current balance</span><span lang="ja">3. ネットワーク：アドミタンス行列と電流の釣り合い</span></h2>
+      <h3 id="bg-network" class="bg-sec"><span lang="en">3. The network: admittance matrix and current balance</span><span lang="ja">3. ネットワーク：アドミタンス行列と電流の釣り合い</span></h3>
       <p lang="en">A transmission line is modelled as a pi circuit (<a href="_GUILDAdoc/class.html?class=branch.pi"><code>branch.pi</code></a>): a series impedance <span class="bg-math-inline" data-tex="R + jX"></span> and a shunt susceptance <span class="bg-math-inline" data-tex="jC"></span> at each end. With the currents injected into the line at its two ends,</p>
       <p lang="ja">送電線は π 型回路（<a href="_GUILDAdoc/class.html?class=branch.pi"><code>branch.pi</code></a>）で表します。直列インピーダンス <span class="bg-math-inline" data-tex="R + jX"></span> と、両端のシャントサセプタンス <span class="bg-math-inline" data-tex="jC"></span> からなります。両端から線路に流し込む電流は次のようになります。</p>
       <div class="bg-math" data-tex="\begin{bmatrix} I_\mathrm{from} \\ I_\mathrm{to} \end{bmatrix} = \begin{bmatrix} y + jC &amp; -y \\ -y &amp; y + jC \end{bmatrix} \begin{bmatrix} V_\mathrm{from} \\ V_\mathrm{to} \end{bmatrix}, \qquad y = \frac{1}{R + jX}"></div>
@@ -1706,14 +1726,14 @@ res.plot_eigenvalue();</code></pre>
       <p lang="ja">機器のない母線では左辺が 0 です。実部と虚部で <span class="bg-math-inline" data-tex="2N"></span> 本の実数の式があり、その数は母線電圧の実部と虚部の数と同じです。これが DAE の代数方程式です。機器が母線 <span class="bg-math-inline" data-tex="i"></span> に供給する電力は、上の式の左辺を <span class="bg-math-inline" data-tex="I_i"></span> として <span class="bg-math-inline" data-tex="P_i + jQ_i = V_i \overline{I_i}"></span> です。電流の釣り合いを電力で書き直したものが、6 節の電力方程式です。</p>
 
       <!-- 4 -->
-      <h2 id="bg-device"><span lang="en">4. A device: an input-output system at its bus</span><span lang="ja">4. 機器：母線につながる入出力システム</span></h2>
+      <h3 id="bg-device" class="bg-sec"><span lang="en">4. A device: an input-output system at its bus</span><span lang="ja">4. 機器：母線につながる入出力システム</span></h3>
       <p lang="en">In GUILDA a device connected to a bus is a <a href="_GUILDAdoc/class.html?class=Component"><code>Component</code></a>, added with <code>Bus.add_component</code> and a model key. It is a dynamical system with the state <span class="bg-math-inline" data-tex="x"></span>; its inputs are the voltage <span class="bg-math-inline" data-tex="V"></span> of its bus and the input signals <span class="bg-math-inline" data-tex="u"></span>, and its output is the current <span class="bg-math-inline" data-tex="I"></span> it injects into the bus (positive for generation). It may also have output signals <span class="bg-math-inline" data-tex="y"></span> that controllers read.</p>
       <p lang="ja">GUILDA では、母線につながる機器は <a href="_GUILDAdoc/class.html?class=Component"><code>Component</code></a> で、<code>Bus.add_component</code> にモデルの Key を与えて追加します。機器は状態 <span class="bg-math-inline" data-tex="x"></span> をもつ動的システムで、入力は母線の電圧 <span class="bg-math-inline" data-tex="V"></span> と入力信号 <span class="bg-math-inline" data-tex="u"></span>、出力は母線に流し込む電流 <span class="bg-math-inline" data-tex="I"></span>（発電の向きが正）です。制御器が読む出力信号 <span class="bg-math-inline" data-tex="y"></span> をもつこともあります。</p>
       <div class="bg-math" data-tex="\begin{cases} M\dot{x} = f(x, V, u) \\ I = h(x, V, u) \\ y = g(x, V) \end{cases}"></div>
       <p lang="en">These are the functions <code>fcn_Mass</code>, <code>fcn_dx</code>, <code>fcn_I</code> and <code>fcn_Y</code> of the class, and the names of <span class="bg-math-inline" data-tex="x"></span>, <span class="bg-math-inline" data-tex="u"></span> and <span class="bg-math-inline" data-tex="y"></span> are its properties <code>sv_x</code>, <code>sv_u</code> and <code>sv_y</code>. None of them takes the voltage of another bus or the current of another device: devices interact only through the network equation of Section 3. <code>GUILDA.disp_equations("gen-classical")</code> prints the equations and variables of a model key, and <code>comp.disp_io()</code> the values of <span class="bg-math-inline" data-tex="x, V, u"></span> and of <span class="bg-math-inline" data-tex="\dot{x}, I, y"></span> of a component at its equilibrium.</p>
       <p lang="ja">これらはクラスの関数 <code>fcn_Mass</code>、<code>fcn_dx</code>、<code>fcn_I</code>、<code>fcn_Y</code> で、<span class="bg-math-inline" data-tex="x"></span>、<span class="bg-math-inline" data-tex="u"></span>、<span class="bg-math-inline" data-tex="y"></span> の名前はプロパティ <code>sv_x</code>、<code>sv_u</code>、<code>sv_y</code> にあります。どの関数も、ほかの母線の電圧やほかの機器の電流を引数にとりません。機器どうしは 3 節のネットワークの式を通してだけ影響し合います。<code>GUILDA.disp_equations("gen-classical")</code> でモデルの Key の方程式と変数を、<code>comp.disp_io()</code> で機器の平衡点での <span class="bg-math-inline" data-tex="x, V, u"></span> と <span class="bg-math-inline" data-tex="\dot{x}, I, y"></span> の値を表示できます。</p>
 
-      <h3><span lang="en">Generators</span><span lang="ja">発電機</span></h3>
+      <h4><span lang="en">Generators</span><span lang="ja">発電機</span></h4>
       <p lang="en">The simplest generator model is the classical model (<a href="_GUILDAdoc/class.html?class=component.generator.classical"><code>gen-classical</code></a>). Its states are the rotor angle <span class="bg-math-inline" data-tex="\delta"></span> [rad], measured in the frame that rotates at <span class="bg-math-inline" data-tex="\omega_0"></span> like the phasors, and the speed deviation <span class="bg-math-inline" data-tex="\omega"></span> [pu]. Its inputs are the mechanical power <span class="bg-math-inline" data-tex="P_\mathrm{mech}"></span> and the field voltage <span class="bg-math-inline" data-tex="V_\mathrm{field}"></span>.</p>
       <p lang="ja">最も簡単な発電機のモデルは古典モデル（<a href="_GUILDAdoc/class.html?class=component.generator.classical"><code>gen-classical</code></a>）です。状態は、フェーザと同じく <span class="bg-math-inline" data-tex="\omega_0"></span> で回転する座標で測った回転子の位相角 <span class="bg-math-inline" data-tex="\delta"></span> [rad] と、回転速度の偏差 <span class="bg-math-inline" data-tex="\omega"></span> [pu] です。入力は機械入力 <span class="bg-math-inline" data-tex="P_\mathrm{mech}"></span> と界磁電圧 <span class="bg-math-inline" data-tex="V_\mathrm{field}"></span> です。</p>
       <p lang="en">When the two reactances of the model are equal, <span class="bg-math-inline" data-tex="X_d = X_q = X"></span>, the generator is the voltage source <span class="bg-math-inline" data-tex="V_\mathrm{field}\,e^{j\delta}"></span> behind the reactance <span class="bg-math-inline" data-tex="X"></span>, and the model is</p>
@@ -1725,7 +1745,7 @@ res.plot_eigenvalue();</code></pre>
       <p lang="en">The power depends on the angle difference <span class="bg-math-inline" data-tex="\delta - \theta"></span> between the rotor and the bus voltage. While this difference is within ±90°, a rotor that moves ahead supplies more power and is slowed down, so the generators swing against each other like masses connected by springs (<code>net.plot_spring_model</code> draws this picture of an equilibrium). Other generator models add states of the field and damper circuits: <code>gen-1axis</code> adds <code>Eq</code>, <code>gen-2axis</code> <code>Eq</code> and <code>Ed</code>, and <code>gen-park</code> <code>Eq</code>, <code>Ed</code>, <code>psiq</code> and <code>psid</code>. <code>gen-droop</code> has no inertia and only the angle <code>delta</code>.</p>
       <p lang="ja">電力は回転子と母線電圧の位相角の差 <span class="bg-math-inline" data-tex="\delta - \theta"></span> で決まります。この差が ±90° の範囲にある間は、先に進んだ回転子ほど多くの電力を送り出して減速するので、発電機どうしはばねでつながった質点のように揺れ合います（<code>net.plot_spring_model</code> は平衡点をこの見方で描きます）。ほかの発電機モデルは界磁回路や制動巻線の状態を加えたもので、<code>gen-1axis</code> は <code>Eq</code>、<code>gen-2axis</code> は <code>Eq</code> と <code>Ed</code>、<code>gen-park</code> は <code>Eq</code>、<code>Ed</code>、<code>psiq</code>、<code>psid</code> をもちます。<code>gen-droop</code> は慣性をもたず、状態は位相角 <code>delta</code> だけです。</p>
 
-      <h3><span lang="en">Loads</span><span lang="ja">負荷</span></h3>
+      <h4><span lang="en">Loads</span><span lang="ja">負荷</span></h4>
       <p lang="en">The load models have no states; they differ in how their current depends on the bus voltage. Their setpoints are the inputs <span class="bg-math-inline" data-tex="u"></span>, and because <span class="bg-math-inline" data-tex="I"></span> is the current injected into the bus, the power of a consuming load is negative. <code>load-power</code> keeps the power <span class="bg-math-inline" data-tex="V\overline{I} = P_\mathrm{load} + jQ_\mathrm{load}"></span> constant, and <code>load-impedance</code> is a fixed impedance <span class="bg-math-inline" data-tex="R + jX"></span>, so its power is proportional to <span class="bg-math-inline" data-tex="|V|^2"></span>:</p>
       <p lang="ja">負荷のモデルは状態をもたず、電流が母線電圧にどう依存するかで分かれます。設定値が入力 <span class="bg-math-inline" data-tex="u"></span> で、<span class="bg-math-inline" data-tex="I"></span> は母線に流し込む電流なので、電力を消費する負荷の電力は負になります。<code>load-power</code> は電力 <span class="bg-math-inline" data-tex="V\overline{I} = P_\mathrm{load} + jQ_\mathrm{load}"></span> を一定に保ち、<code>load-impedance</code> は一定のインピーダンス <span class="bg-math-inline" data-tex="R + jX"></span> で、電力は <span class="bg-math-inline" data-tex="|V|^2"></span> に比例します。</p>
       <div class="bg-math" data-tex="\texttt{load-power}: \begin{cases} I = \overline{\left(\dfrac{P_\mathrm{load} + jQ_\mathrm{load}}{V}\right)} \end{cases}"></div>
@@ -1753,7 +1773,7 @@ res.plot_eigenvalue();</code></pre>
       </div>
 
       <!-- 5 -->
-      <h2 id="bg-assemble"><span lang="en">5. Assembling the whole system</span><span lang="ja">5. 系統全体の組み立て</span></h2>
+      <h3 id="bg-assemble" class="bg-sec"><span lang="en">5. Assembling the whole system</span><span lang="ja">5. 系統全体の組み立て</span></h3>
       <p lang="en"><a href="_GUILDAdoc/class.html?class=PowerNetwork"><code>PowerNetwork</code></a> collects the equations of all devices. Stack the states of all devices into <span class="bg-math-inline" data-tex="x"></span>, their inputs into <span class="bg-math-inline" data-tex="u"></span>, and the bus voltages into <span class="bg-math-inline" data-tex="V = (V_{\mathrm{re},1}, V_{\mathrm{im},1}, V_{\mathrm{re},2}, \dots)"></span>. The whole system is the DAE of Section 1:</p>
       <p lang="ja"><a href="_GUILDAdoc/class.html?class=PowerNetwork"><code>PowerNetwork</code></a> は、すべての機器の方程式をまとめます。全機器の状態を <span class="bg-math-inline" data-tex="x"></span>、入力を <span class="bg-math-inline" data-tex="u"></span>、母線電圧を <span class="bg-math-inline" data-tex="V = (V_{\mathrm{re},1}, V_{\mathrm{im},1}, V_{\mathrm{re},2}, \dots)"></span> に並べると、系統全体は 1 節の DAE になります。</p>
       <div class="bg-math" data-tex="\begin{cases} M\dot{x} = f(x, V, u) \\ 0 = I(x, V, u) - Y V \end{cases}"></div>
@@ -1766,8 +1786,10 @@ tab = net.get_variable_map();             % every variable of the DAE, in order
 tab(tab.Kind == "x", ["Owner","Name"])    % the states x
 Y = net.get_admittance_matrix();          % bus admittance matrix (a table)</code></pre>
 
+      <h2 id="bg-part-analysis" class="bg-part"><span class="bg-part-no"><span lang="en">Part 2</span><span lang="ja">第 2 部</span></span><span lang="en">Analysing a power system</span><span lang="ja">電力系統の解析</span></h2>
+
       <!-- 6 -->
-      <h2 id="bg-powerflow"><span lang="en">6. Power equations and power flow</span><span lang="ja">6. 電力方程式と潮流計算</span></h2>
+      <h3 id="bg-powerflow" class="bg-sec"><span lang="en">6. Power equations and power flow</span><span lang="ja">6. 電力方程式と潮流計算</span></h3>
       <p class="an-tags"><span class="an-chip an-pf"><span lang="en">Power flow</span><span lang="ja">潮流計算</span></span></p>
       <p lang="en">The power that the devices on bus <span class="bg-math-inline" data-tex="i"></span> supply to the bus is <span class="bg-math-inline" data-tex="P_i + jQ_i = V_i\overline{I_i}"></span>, where <span class="bg-math-inline" data-tex="I_i"></span> is the sum of their currents. With the current balance <span class="bg-math-inline" data-tex="I = YV"></span> of Section 3, the power is a function of the bus voltages alone:</p>
       <p lang="ja">母線 <span class="bg-math-inline" data-tex="i"></span> の機器がその母線に供給する電力は <span class="bg-math-inline" data-tex="P_i + jQ_i = V_i\overline{I_i}"></span> です。<span class="bg-math-inline" data-tex="I_i"></span> はそれらの機器の電流の和です。3 節の電流の釣り合い <span class="bg-math-inline" data-tex="I = YV"></span> を使うと、電力は母線電圧だけの関数になります。</p>
@@ -1798,8 +1820,8 @@ res = net.calculate_powerflow();   % solve the power equations
 net.a_Bus{1}.s_bustype             % "slack", "PV" or "PQ"</code></pre>
 
       <!-- 7 -->
-      <h2 id="bg-equilibrium"><span lang="en">7. Equilibrium and the start of a time simulation</span><span lang="ja">7. 平衡点と時間応答シミュレーションの初期値</span></h2>
-      <p class="an-tags"><span class="an-chip an-pf"><span lang="en">Power flow</span><span lang="ja">潮流計算</span></span><span class="an-chip an-ode"><span lang="en">Time simulation</span><span lang="ja">時間応答シミュレーション</span></span></p>
+      <h3 id="bg-equilibrium" class="bg-sec"><span lang="en">7. Equilibrium</span><span lang="ja">7. 平衡点</span></h3>
+      <p class="an-tags"><span class="an-chip an-pf"><span lang="en">Power flow</span><span lang="ja">潮流計算</span></span><span class="an-chip an-ode"><span lang="en">Time simulation</span><span lang="ja">時間応答シミュレーション</span></span><span class="an-chip an-lin"><span lang="en">Linearization</span><span lang="ja">近似線形化</span></span></p>
       <p lang="en">Simulation and linearization start from an equilibrium <span class="bg-math-inline" data-tex="(x^\star, V^\star, u^\star)"></span>, at which the states do not change and the current balance holds:</p>
       <p lang="ja">時間応答シミュレーションと近似線形化は、平衡点 <span class="bg-math-inline" data-tex="(x^\star, V^\star, u^\star)"></span> から始めます。平衡点では状態が変化せず、電流の釣り合いが成り立ちます。</p>
       <div class="bg-math" data-tex="\begin{cases} 0 = f(x^\star, V^\star, u^\star) \\ 0 = I(x^\star, V^\star, u^\star) - Y V^\star \end{cases}"></div>
@@ -1815,16 +1837,16 @@ net.a_Bus{1}.s_bustype             % "slack", "PV" or "PQ"</code></pre>
       </ol>
       <p lang="en"><a href="_GUILDAdoc/method.html?class=PowerNetwork&amp;method=initialize"><code>net.initialize</code></a> runs both steps and stores the result in the model: <code>c_Vequilibrium</code> of each bus, <code>rv_Xequilibrium</code> and <code>rv_Uequilibrium</code> of each component, and the equilibria of the controllers. <code>simulate</code> and <code>get_sys</code> need it.</p>
       <p lang="ja"><a href="_GUILDAdoc/method.html?class=PowerNetwork&amp;method=initialize"><code>net.initialize</code></a> はこの 2 段階を実行し、結果をモデルに保存します。各母線の <code>c_Vequilibrium</code>、各機器の <code>rv_Xequilibrium</code> と <code>rv_Uequilibrium</code>、制御器の平衡点です。<code>simulate</code> と <code>get_sys</code> の前に必要です。</p>
+      <!-- 8 -->
+      <h3 id="bg-simulation" class="bg-sec"><span lang="en">8. Time simulation</span><span lang="ja">8. 時間応答シミュレーション</span></h3>
+      <p class="an-tags"><span class="an-chip an-ode"><span lang="en">Time simulation</span><span lang="ja">時間応答シミュレーション</span></span></p>
       <p lang="en">This equilibrium is what makes a time simulation possible. A DAE can be integrated only from initial values that satisfy its algebraic equations, and the initial values of every state are needed as well. The equilibrium gives both: the simulation starts at <span class="bg-math-inline" data-tex="x(0) = x^\star"></span> and <span class="bg-math-inline" data-tex="V(0) = V^\star"></span> with the inputs <span class="bg-math-inline" data-tex="u^\star"></span>. Without a disturbance the system stays there; the disturbances of a scenario move it away.</p>
       <p lang="ja">この平衡点があるから、時間応答シミュレーションができます。DAE は代数方程式を満たす初期値からしか積分できず、すべての状態の初期値も必要です。平衡点はその両方を与えます。シミュレーションは入力を <span class="bg-math-inline" data-tex="u^\star"></span> として、<span class="bg-math-inline" data-tex="x(0) = x^\star"></span>、<span class="bg-math-inline" data-tex="V(0) = V^\star"></span> から始まります。外乱がなければ系統はそこにとどまり、シナリオの外乱がそこから動かします。</p>
-      <div class="an-note an-ode">
-        <p class="an-tags"><span class="an-chip an-ode"><span lang="en">Time simulation</span><span lang="ja">時間応答シミュレーション</span></span></p>
-        <p lang="en"><a href="_GUILDAdoc/method.html?class=PowerNetwork&amp;method=simulate"><code>net.simulate</code></a> integrates the DAE of Section 5 from the equilibrium with a MATLAB solver for DAEs (<code>ode15s</code> by default, or <code>ode23t</code>), so that the bus voltages satisfy the current balance at every time step. A disturbance of a scenario changes the equations for a time interval: a bus fault holds the voltage of the bus at 0, a branch fault or an opened line changes <span class="bg-math-inline" data-tex="Y"></span>, and a unit trip, an offset of the states or a change of the inputs acts on the devices.</p>
-        <p lang="ja"><a href="_GUILDAdoc/method.html?class=PowerNetwork&amp;method=simulate"><code>net.simulate</code></a> は、5 節の DAE を平衡点から MATLAB の DAE 用ソルバ（既定は <code>ode15s</code>、ほかに <code>ode23t</code>）で積分します。各時間ステップで、母線電圧は電流の釣り合いを満たします。シナリオの外乱は、ある時間区間の方程式を変えます。母線地絡はその母線の電圧を 0 に保ち、ブランチの地絡や線路の開放は <span class="bg-math-inline" data-tex="Y"></span> を変え、機器の解列、状態のずれ、入力の変化は機器に働きます。</p>
-      </div>
+      <p lang="en"><a href="_GUILDAdoc/method.html?class=PowerNetwork&amp;method=simulate"><code>net.simulate</code></a> integrates the DAE of Section 5 from the equilibrium with a MATLAB solver for DAEs (<code>ode15s</code> by default, or <code>ode23t</code>), so that the bus voltages satisfy the current balance at every time step. A disturbance of a scenario changes the equations for a time interval: a bus fault holds the voltage of the bus at 0, a branch fault or an opened line changes <span class="bg-math-inline" data-tex="Y"></span>, and a unit trip, an offset of the states or a change of the inputs acts on the devices.</p>
+      <p lang="ja"><a href="_GUILDAdoc/method.html?class=PowerNetwork&amp;method=simulate"><code>net.simulate</code></a> は、5 節の DAE を平衡点から MATLAB の DAE 用ソルバ（既定は <code>ode15s</code>、ほかに <code>ode23t</code>）で積分します。各時間ステップで、母線電圧は電流の釣り合いを満たします。シナリオの外乱は、ある時間区間の方程式を変えます。母線地絡はその母線の電圧を 0 に保ち、ブランチの地絡や線路の開放は <span class="bg-math-inline" data-tex="Y"></span> を変え、機器の解列、状態のずれ、入力の変化は機器に働きます。</p>
 
-      <!-- 8 -->
-      <h2 id="bg-linear"><span lang="en">8. Linearization and small-signal stability</span><span lang="ja">8. 近似線形化と小信号安定性</span></h2>
+      <!-- 9 -->
+      <h3 id="bg-linear" class="bg-sec"><span lang="en">9. Linearization and small-signal stability</span><span lang="ja">9. 近似線形化と小信号安定性</span></h3>
       <p class="an-tags"><span class="an-chip an-lin"><span lang="en">Linearization</span><span lang="ja">近似線形化</span></span></p>
       <p lang="en">Small deviations <span class="bg-math-inline" data-tex="\Delta x, \Delta v, \Delta u"></span> from the equilibrium, with <span class="bg-math-inline" data-tex="\Delta v"></span> the deviations of <code>Vre</code> and <code>Vim</code> of all buses, follow the linear DAE below. Its matrices are the Jacobians of the equations at the equilibrium, and the second line is the linearized current balance.</p>
       <p lang="ja">平衡点からの小さなずれ <span class="bg-math-inline" data-tex="\Delta x, \Delta v, \Delta u"></span>（<span class="bg-math-inline" data-tex="\Delta v"></span> は全母線の <code>Vre</code> と <code>Vim</code> のずれ）は、次の線形 DAE に従います。行列は平衡点での方程式のヤコビ行列で、2 行目は線形化した電流の釣り合いです。</p>
