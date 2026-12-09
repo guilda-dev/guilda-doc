@@ -1826,6 +1826,67 @@ Y = net.get_admittance_matrix();          % bus admittance matrix (a table)</cod
       </aside>
 
       <h2 id="bg-part-analysis" class="bg-part"><span class="bg-part-no"><span lang="en">Part 2</span><span lang="ja">第 2 部</span></span><span lang="en">Analysing a power system</span><span lang="ja">電力系統の解析</span></h2>
+      <p lang="en">Part 1 built the whole power system as one DAE. The analyses of this part solve it for different values: the power flow finds the voltages of the buses, the equilibrium the states and inputs of the devices, the time simulation how they change after a disturbance, and the linearization the linear model around the equilibrium and its eigenvalues. To keep track of what is being solved, each section shows the four-bus system below again, with the equations it uses highlighted and the values found so far written next to the buses and devices.</p>
+      <p lang="ja">第 1 部では、電力系統全体を一つの DAE として組み立てました。この部の解析は、それぞれ異なる値を求めます。潮流計算は母線の電圧を、平衡点は機器の状態と入力を、時間応答シミュレーションは外乱のあとにそれらがどう変化するかを、近似線形化は平衡点のまわりの線形モデルとその固有値を求めます。何を解いているかを見失わないよう、各節では下の 4 母線系統を再び示し、その節で使う式を強調して、それまでに求まった値を母線と機器の横に書き込みます。</p>
+      <!-- bg-map:model -->
+      <figure class="bg-fig bg-map " data-step="model">
+        <p class="bg-map-flow"><span class="bg-map-step an-pf is-todo"><span lang="en">Power flow</span><span lang="ja">潮流計算</span></span><span class="bg-map-arrow" aria-hidden="true">→</span><span class="bg-map-step an-eqm is-todo"><span lang="en">Equilibrium</span><span lang="ja">平衡点</span></span><span class="bg-map-arrow" aria-hidden="true">→</span><span class="bg-map-step an-ode is-todo"><span lang="en">Time simulation</span><span lang="ja">時間応答シミュレーション</span></span><span class="bg-map-arrow" aria-hidden="true">/</span><span class="bg-map-step an-lin is-todo"><span lang="en">Linearization</span><span lang="ja">近似線形化</span></span></p>
+        <div class="bg-map-grid">
+          <div class="bg-map-dev is-left" style="grid-area: d1">
+            <p class="bg-map-name"><span lang="en">Device 1: generator</span><span lang="ja">機器 1：発電機</span></p>
+            <div class="bg-map-eq bg-math " data-tex="\begin{cases} M_1\dot{x}_1 = f_1(x_1, V_1, u_1) \\ I_1 = h_1(x_1, V_1, u_1) \end{cases}"></div>
+            <p class="bg-map-vals"><span class="bg-map-v is-unknown"><span class="bg-math-inline" data-tex="x_1"></span></span><span class="bg-map-v is-unknown"><span class="bg-math-inline" data-tex="u_1"></span></span></p>
+          </div>
+          <div class="bg-map-bus is-left" style="grid-area: b1">
+            <span class="bg-map-bar" aria-hidden="true"></span>
+            <p class="bg-map-busname"><span lang="en">Bus 1</span><span lang="ja">母線 1</span></p>
+            <p class="bg-map-vals"><span class="bg-map-v is-unknown"><span class="bg-math-inline" data-tex="V_1"></span></span><span class="bg-map-v is-unknown"><span class="bg-math-inline" data-tex="I_1"></span></span></p>
+          </div>
+          <div class="bg-map-dev is-left" style="grid-area: d2">
+            <p class="bg-map-name"><span lang="en">Device 2: load</span><span lang="ja">機器 2：負荷</span></p>
+            <div class="bg-map-eq bg-math " data-tex="\begin{cases} I_2 = h_2(V_2, u_2) \end{cases}"></div>
+            <p class="bg-map-vals"><span class="bg-map-v is-unknown"><span class="bg-math-inline" data-tex="u_2"></span></span></p>
+          </div>
+          <div class="bg-map-bus is-left" style="grid-area: b2">
+            <span class="bg-map-bar" aria-hidden="true"></span>
+            <p class="bg-map-busname"><span lang="en">Bus 2</span><span lang="ja">母線 2</span></p>
+            <p class="bg-map-vals"><span class="bg-map-v is-unknown"><span class="bg-math-inline" data-tex="V_2"></span></span><span class="bg-map-v is-unknown"><span class="bg-math-inline" data-tex="I_2"></span></span></p>
+          </div>
+          <div class="bg-map-dev is-right" style="grid-area: d3">
+            <p class="bg-map-name"><span lang="en">Device 3: generator</span><span lang="ja">機器 3：発電機</span></p>
+            <div class="bg-map-eq bg-math " data-tex="\begin{cases} M_3\dot{x}_3 = f_3(x_3, V_3, u_3) \\ I_3 = h_3(x_3, V_3, u_3) \end{cases}"></div>
+            <p class="bg-map-vals"><span class="bg-map-v is-unknown"><span class="bg-math-inline" data-tex="x_3"></span></span><span class="bg-map-v is-unknown"><span class="bg-math-inline" data-tex="u_3"></span></span></p>
+          </div>
+          <div class="bg-map-bus is-right" style="grid-area: b3">
+            <span class="bg-map-bar" aria-hidden="true"></span>
+            <p class="bg-map-busname"><span lang="en">Bus 3</span><span lang="ja">母線 3</span></p>
+            <p class="bg-map-vals"><span class="bg-map-v is-unknown"><span class="bg-math-inline" data-tex="V_3"></span></span><span class="bg-map-v is-unknown"><span class="bg-math-inline" data-tex="I_3"></span></span></p>
+          </div>
+          <div class="bg-map-dev is-right" style="grid-area: d4">
+            <p class="bg-map-name"><span lang="en">Device 4: load</span><span lang="ja">機器 4：負荷</span></p>
+            <div class="bg-map-eq bg-math " data-tex="\begin{cases} I_4 = h_4(V_4, u_4) \end{cases}"></div>
+            <p class="bg-map-vals"><span class="bg-map-v is-unknown"><span class="bg-math-inline" data-tex="u_4"></span></span></p>
+          </div>
+          <div class="bg-map-bus is-right" style="grid-area: b4">
+            <span class="bg-map-bar" aria-hidden="true"></span>
+            <p class="bg-map-busname"><span lang="en">Bus 4</span><span lang="ja">母線 4</span></p>
+            <p class="bg-map-vals"><span class="bg-map-v is-unknown"><span class="bg-math-inline" data-tex="V_4"></span></span><span class="bg-map-v is-unknown"><span class="bg-math-inline" data-tex="I_4"></span></span></p>
+          </div>
+          <div class="bg-map-net" style="grid-area: net">
+            <p class="bg-map-name"><span lang="en">Transmission network</span><span lang="ja">送電ネットワーク</span></p>
+            <svg class="bg-map-topo" viewBox="0 0 160 110" aria-hidden="true" focusable="false"><path class="tl" d="M24 22 L24 88"/><path class="tl" d="M24 22 L136 22"/><path class="tl" d="M136 22 L136 88"/><path class="tl" d="M24 88 L136 88"/><circle class="tn" cx="24" cy="22" r="11"/><text class="tk" x="24" y="26.5" text-anchor="middle">1</text><circle class="tn" cx="24" cy="88" r="11"/><text class="tk" x="24" y="92.5" text-anchor="middle">2</text><circle class="tn" cx="136" cy="22" r="11"/><text class="tk" x="136" y="26.5" text-anchor="middle">3</text><circle class="tn" cx="136" cy="88" r="11"/><text class="tk" x="136" y="92.5" text-anchor="middle">4</text></svg>
+            <p class="bg-map-eqname"><span lang="en">Current balance</span><span lang="ja">電流の釣り合い</span></p>
+            <div class="bg-map-eq bg-math " data-tex="I_i = \sum_{j=1}^{4} Y_{ij} V_j"></div>
+            <p class="bg-map-eqname"><span lang="en">Power equations</span><span lang="ja">電力方程式</span></p>
+            <div class="bg-map-eq bg-math " data-tex="P_i + jQ_i = V_i \sum_{j=1}^{4} \overline{Y_{ij}}\,\overline{V_j}"></div>
+            <p class="bg-map-note"><span class="bg-math-inline" data-tex="(i = 1, \dots, 4)"></span></p>
+          </div>
+        </div>
+        <p class="bg-map-legend"><span class="bg-map-key"><span class="bg-map-v is-unknown"></span><span lang="en">unknown</span><span lang="ja">未知数</span></span></p>
+        <p class="bg-map-result"><span class="bg-map-result-label"><span lang="en">Unknowns</span><span lang="ja">未知数</span></span> <span lang="en"><span class="bg-math-inline" data-tex="x_i, u_i"></span> of every device and <span class="bg-math-inline" data-tex="V_i, I_i"></span> of every bus</span><span lang="ja">各機器の <span class="bg-math-inline" data-tex="x_i, u_i"></span> と、各母線の <span class="bg-math-inline" data-tex="V_i, I_i"></span></span></p>
+        <figcaption><span lang="en">The four-bus system used through Part 2, drawn like the four-device network of Section 1. Each device has its own differential and output equations; the network relates the bus voltages and currents by the current balance and, written with powers, the power equations. Generators are on buses 1 and 3, loads on buses 2 and 4.</span><span lang="ja">第 2 部で使う 4 母線系統です。1 節の 4 つの機器をつないだ図と同じ形で描いています。各機器は自分の微分方程式と出力方程式をもち、ネットワークは電流の釣り合いと、それを電力で書いた電力方程式で母線の電圧と電流を結び付けます。母線 1、3 に発電機、母線 2、4 に負荷があります。</span></figcaption>
+      </figure>
+      <!-- /bg-map:model -->
 
       <!-- 6 -->
       <h3 id="bg-powerflow" class="bg-sec"><span lang="en">6. Power equations and power flow</span><span lang="ja">6. 電力方程式と潮流計算</span></h3>
@@ -1854,6 +1915,61 @@ Y = net.get_admittance_matrix();          % bus admittance matrix (a table)</cod
       <p lang="ja">母線の <span class="bg-math-inline" data-tex="P_i"></span> と <span class="bg-math-inline" data-tex="Q_i"></span> は、その母線の機器が供給するように設定した電力の和です。母線の電圧を保つ発電機はふつう PV 母線に、負荷は PQ 母線に置きます。機器のない母線は <span class="bg-math-inline" data-tex="P_i = Q_i = 0"></span> の PQ 母線です。系統にはスラック母線が一つ必要です。電力方程式には位相角の差しか現れないので、どこか一つの位相角を固定する必要があり、また送電線の損失は前もってわからないので、一つの母線の電力を未知のまま残す必要があるからです。スラック母線は、損失を含む残りの電力を受け持ちます。</p>
       <p lang="en">Solving the power equations for the unknown quantities is the power flow calculation. The equations are nonlinear and are solved iteratively, for example with Newton's method. For some conditions, such as a load that is too heavy, the equations have no solution, and the iteration does not converge.</p>
       <p lang="ja">電力方程式を未知の量について解くのが潮流計算です。式は非線形なので、ニュートン法などの反復計算で解きます。負荷が重すぎるなど、条件によっては方程式に解がなく、反復は収束しません。</p>
+      <!-- bg-map:pf -->
+      <figure class="bg-fig bg-map an-pf" data-step="pf">
+        <p class="bg-map-flow"><span class="bg-map-step an-pf is-now"><span lang="en">Power flow</span><span lang="ja">潮流計算</span></span><span class="bg-map-arrow" aria-hidden="true">→</span><span class="bg-map-step an-eqm is-todo"><span lang="en">Equilibrium</span><span lang="ja">平衡点</span></span><span class="bg-map-arrow" aria-hidden="true">→</span><span class="bg-map-step an-ode is-todo"><span lang="en">Time simulation</span><span lang="ja">時間応答シミュレーション</span></span><span class="bg-map-arrow" aria-hidden="true">/</span><span class="bg-map-step an-lin is-todo"><span lang="en">Linearization</span><span lang="ja">近似線形化</span></span></p>
+        <div class="bg-map-grid">
+          <div class="bg-map-dev is-left" style="grid-area: d1">
+            <p class="bg-map-name"><span lang="en">Device 1: generator</span><span lang="ja">機器 1：発電機</span></p>
+            <div class="bg-map-eq bg-math is-dim" data-tex="\begin{cases} M_1\dot{x}_1 = f_1(x_1, V_1, u_1) \\ I_1 = h_1(x_1, V_1, u_1) \end{cases}"></div>
+          </div>
+          <div class="bg-map-bus is-left" style="grid-area: b1">
+            <span class="bg-map-bar" aria-hidden="true"></span>
+            <p class="bg-map-busname"><span lang="en">Bus 1</span><span lang="ja">母線 1</span><span class="bg-map-type"><span lang="en">slack bus</span><span lang="ja">スラック母線</span></span></p>
+            <p class="bg-map-vals"><span class="bg-map-v is-given"><span class="bg-math-inline" data-tex="|V_1|, \theta_1"></span></span><span class="bg-map-v is-new"><span class="bg-math-inline" data-tex="P_1, Q_1"></span></span></p>
+          </div>
+          <div class="bg-map-dev is-left" style="grid-area: d2">
+            <p class="bg-map-name"><span lang="en">Device 2: load</span><span lang="ja">機器 2：負荷</span></p>
+            <div class="bg-map-eq bg-math is-dim" data-tex="\begin{cases} I_2 = h_2(V_2, u_2) \end{cases}"></div>
+          </div>
+          <div class="bg-map-bus is-left" style="grid-area: b2">
+            <span class="bg-map-bar" aria-hidden="true"></span>
+            <p class="bg-map-busname"><span lang="en">Bus 2</span><span lang="ja">母線 2</span><span class="bg-map-type"><span lang="en">PQ bus</span><span lang="ja">PQ 母線</span></span></p>
+            <p class="bg-map-vals"><span class="bg-map-v is-given"><span class="bg-math-inline" data-tex="P_2, Q_2"></span></span><span class="bg-map-v is-new"><span class="bg-math-inline" data-tex="|V_2|, \theta_2"></span></span></p>
+          </div>
+          <div class="bg-map-dev is-right" style="grid-area: d3">
+            <p class="bg-map-name"><span lang="en">Device 3: generator</span><span lang="ja">機器 3：発電機</span></p>
+            <div class="bg-map-eq bg-math is-dim" data-tex="\begin{cases} M_3\dot{x}_3 = f_3(x_3, V_3, u_3) \\ I_3 = h_3(x_3, V_3, u_3) \end{cases}"></div>
+          </div>
+          <div class="bg-map-bus is-right" style="grid-area: b3">
+            <span class="bg-map-bar" aria-hidden="true"></span>
+            <p class="bg-map-busname"><span lang="en">Bus 3</span><span lang="ja">母線 3</span><span class="bg-map-type"><span lang="en">PV bus</span><span lang="ja">PV 母線</span></span></p>
+            <p class="bg-map-vals"><span class="bg-map-v is-given"><span class="bg-math-inline" data-tex="P_3, |V_3|"></span></span><span class="bg-map-v is-new"><span class="bg-math-inline" data-tex="\theta_3, Q_3"></span></span></p>
+          </div>
+          <div class="bg-map-dev is-right" style="grid-area: d4">
+            <p class="bg-map-name"><span lang="en">Device 4: load</span><span lang="ja">機器 4：負荷</span></p>
+            <div class="bg-map-eq bg-math is-dim" data-tex="\begin{cases} I_4 = h_4(V_4, u_4) \end{cases}"></div>
+          </div>
+          <div class="bg-map-bus is-right" style="grid-area: b4">
+            <span class="bg-map-bar" aria-hidden="true"></span>
+            <p class="bg-map-busname"><span lang="en">Bus 4</span><span lang="ja">母線 4</span><span class="bg-map-type"><span lang="en">PQ bus</span><span lang="ja">PQ 母線</span></span></p>
+            <p class="bg-map-vals"><span class="bg-map-v is-given"><span class="bg-math-inline" data-tex="P_4, Q_4"></span></span><span class="bg-map-v is-new"><span class="bg-math-inline" data-tex="|V_4|, \theta_4"></span></span></p>
+          </div>
+          <div class="bg-map-net" style="grid-area: net">
+            <p class="bg-map-name"><span lang="en">Transmission network</span><span lang="ja">送電ネットワーク</span></p>
+            <svg class="bg-map-topo" viewBox="0 0 160 110" aria-hidden="true" focusable="false"><path class="tl" d="M24 22 L24 88"/><path class="tl" d="M24 22 L136 22"/><path class="tl" d="M136 22 L136 88"/><path class="tl" d="M24 88 L136 88"/><circle class="tn" cx="24" cy="22" r="11"/><text class="tk" x="24" y="26.5" text-anchor="middle">1</text><circle class="tn" cx="24" cy="88" r="11"/><text class="tk" x="24" y="92.5" text-anchor="middle">2</text><circle class="tn" cx="136" cy="22" r="11"/><text class="tk" x="136" y="26.5" text-anchor="middle">3</text><circle class="tn" cx="136" cy="88" r="11"/><text class="tk" x="136" y="92.5" text-anchor="middle">4</text></svg>
+            <p class="bg-map-eqname"><span lang="en">Current balance</span><span lang="ja">電流の釣り合い</span></p>
+            <div class="bg-map-eq bg-math is-dim" data-tex="I_i = \sum_{j=1}^{4} Y_{ij} V_j"></div>
+            <p class="bg-map-eqname"><span lang="en">Power equations</span><span lang="ja">電力方程式</span></p>
+            <div class="bg-map-eq bg-math is-hl" data-tex="P_i + jQ_i = V_i \sum_{j=1}^{4} \overline{Y_{ij}}\,\overline{V_j}"></div>
+            <p class="bg-map-note"><span class="bg-math-inline" data-tex="(i = 1, \dots, 4)"></span></p>
+          </div>
+        </div>
+        <p class="bg-map-legend"><span class="bg-map-key"><span class="bg-map-v is-given"></span><span lang="en">given</span><span lang="ja">与える量</span></span><span class="bg-map-key"><span class="bg-map-v is-new"></span><span lang="en">found here</span><span lang="ja">この節で求まる</span></span></p>
+        <p class="bg-map-result"><span class="bg-map-result-label"><span lang="en">Found by the power flow</span><span lang="ja">潮流計算で決まる値</span></span> <span lang="en"><span class="bg-math-inline" data-tex="|V_i|, \theta_i, P_i, Q_i"></span> of every bus, and with them <span class="bg-math-inline" data-tex="I_i = \overline{(P_i + jQ_i)/V_i}"></span></span><span lang="ja">すべての母線の <span class="bg-math-inline" data-tex="|V_i|, \theta_i, P_i, Q_i"></span>。これで <span class="bg-math-inline" data-tex="I_i = \overline{(P_i + jQ_i)/V_i}"></span> も決まります</span></p>
+        <figcaption><span lang="en">The power flow solves only the power equations (highlighted). Two quantities of each bus are given (dashed) by its type, and the other two are found (blue). The device equations are not used: a device appears only through the power it supplies.</span><span lang="ja">潮流計算は電力方程式（強調した式）だけを解きます。各母線では種類に応じて 2 つの量を与え（破線）、残りの 2 つが求まります（青）。機器の方程式は使わず、機器はそれが供給する電力としてだけ現れます。</span></figcaption>
+      </figure>
+      <!-- /bg-map:pf -->
       <aside class="bg-column">
         <p class="bg-column-label"><span lang="en">In GUILDA</span><span lang="ja">コラム：GUILDA では</span></p>
         <p lang="en"><a href="_GUILDAdoc/method.html?class=PowerNetwork&amp;method=calculate_powerflow"><code>net.calculate_powerflow</code></a> solves the power equations, by default with Newton's method (<code>Solver="newton"</code>; <code>"levenberg-marquardt"</code>, <code>"fsolve"</code>, <code>"gradient"</code> and <code>"dynamic"</code> can be chosen as well), and returns a <a href="_GUILDAdoc/class.html?class=ResultPF"><code>ResultPF</code></a> with the voltage, current and power of every bus. When there is no solution, it reports that the calculation did not converge.</p>
@@ -1881,6 +1997,65 @@ net.a_Bus{1}.s_bustype             % "slack", "PV" or "PQ"</code></pre>
         <li><strong>潮流計算</strong>（6 節）。電力方程式を母線電圧 <span class="bg-math-inline" data-tex="V^\star"></span> について解きます。これで各母線の電流 <span class="bg-math-inline" data-tex="I_i = \overline{(P_i + jQ_i)/V_i}"></span> もわかります。</li>
         <li><strong>機器の平衡点</strong>。母線の電圧 <span class="bg-math-inline" data-tex="V_i"></span> と電流 <span class="bg-math-inline" data-tex="I_i"></span> がわかっているので、各機器は自分の方程式 <span class="bg-math-inline" data-tex="f = 0"></span>、<span class="bg-math-inline" data-tex="h = I_i"></span> を <span class="bg-math-inline" data-tex="x^\star"></span> と <span class="bg-math-inline" data-tex="u^\star"></span> について解きます。ネットワークは 1 段階目で解けているので、機器は一つずつ単独で解けます。<span class="bg-math-inline" data-tex="X_d = X_q = X"></span> の古典モデルでは <span class="bg-math-inline" data-tex="\omega^\star = 0"></span>、<span class="bg-math-inline" data-tex="P_\mathrm{mech}^\star = P"></span> で、<span class="bg-math-inline" data-tex="\delta^\star"></span> と <span class="bg-math-inline" data-tex="V_\mathrm{field}^\star"></span> は内部電圧 <span class="bg-math-inline" data-tex="V_\mathrm{field}^\star e^{j\delta^\star} = V + jXI"></span> の位相角と大きさです。負荷では入力が平衡点にあたり、インピーダンス負荷は <span class="bg-math-inline" data-tex="R + jX = -V/I"></span> をとります。一つの母線に複数の機器があるときは、母線の電力を機器に分けます。</li>
       </ol>
+      <!-- bg-map:eq -->
+      <figure class="bg-fig bg-map an-eqm" data-step="eq">
+        <p class="bg-map-flow"><span class="bg-map-step an-pf is-done"><span lang="en">Power flow</span><span lang="ja">潮流計算</span></span><span class="bg-map-arrow" aria-hidden="true">→</span><span class="bg-map-step an-eqm is-now"><span lang="en">Equilibrium</span><span lang="ja">平衡点</span></span><span class="bg-map-arrow" aria-hidden="true">→</span><span class="bg-map-step an-ode is-todo"><span lang="en">Time simulation</span><span lang="ja">時間応答シミュレーション</span></span><span class="bg-map-arrow" aria-hidden="true">/</span><span class="bg-map-step an-lin is-todo"><span lang="en">Linearization</span><span lang="ja">近似線形化</span></span></p>
+        <div class="bg-map-grid">
+          <div class="bg-map-dev is-left" style="grid-area: d1">
+            <p class="bg-map-name"><span lang="en">Device 1: generator</span><span lang="ja">機器 1：発電機</span></p>
+            <div class="bg-map-eq bg-math is-hl" data-tex="\begin{cases} 0 = f_1(x_1^\star, V_1^\star, u_1^\star) \\ I_1^\star = h_1(x_1^\star, V_1^\star, u_1^\star) \end{cases}"></div>
+            <p class="bg-map-vals"><span class="bg-map-v is-new"><span class="bg-math-inline" data-tex="x_1^\star"></span></span><span class="bg-map-v is-new"><span class="bg-math-inline" data-tex="u_1^\star"></span></span></p>
+          </div>
+          <div class="bg-map-bus is-left" style="grid-area: b1">
+            <span class="bg-map-bar" aria-hidden="true"></span>
+            <p class="bg-map-busname"><span lang="en">Bus 1</span><span lang="ja">母線 1</span></p>
+            <p class="bg-map-vals"><span class="bg-map-v is-old an-pf"><span class="bg-math-inline" data-tex="V_1^\star, I_1^\star"></span></span></p>
+          </div>
+          <div class="bg-map-dev is-left" style="grid-area: d2">
+            <p class="bg-map-name"><span lang="en">Device 2: load</span><span lang="ja">機器 2：負荷</span></p>
+            <div class="bg-map-eq bg-math is-hl" data-tex="\begin{cases} I_2^\star = h_2(V_2^\star, u_2^\star) \end{cases}"></div>
+            <p class="bg-map-vals"><span class="bg-map-v is-new"><span class="bg-math-inline" data-tex="u_2^\star"></span></span></p>
+          </div>
+          <div class="bg-map-bus is-left" style="grid-area: b2">
+            <span class="bg-map-bar" aria-hidden="true"></span>
+            <p class="bg-map-busname"><span lang="en">Bus 2</span><span lang="ja">母線 2</span></p>
+            <p class="bg-map-vals"><span class="bg-map-v is-old an-pf"><span class="bg-math-inline" data-tex="V_2^\star, I_2^\star"></span></span></p>
+          </div>
+          <div class="bg-map-dev is-right" style="grid-area: d3">
+            <p class="bg-map-name"><span lang="en">Device 3: generator</span><span lang="ja">機器 3：発電機</span></p>
+            <div class="bg-map-eq bg-math is-hl" data-tex="\begin{cases} 0 = f_3(x_3^\star, V_3^\star, u_3^\star) \\ I_3^\star = h_3(x_3^\star, V_3^\star, u_3^\star) \end{cases}"></div>
+            <p class="bg-map-vals"><span class="bg-map-v is-new"><span class="bg-math-inline" data-tex="x_3^\star"></span></span><span class="bg-map-v is-new"><span class="bg-math-inline" data-tex="u_3^\star"></span></span></p>
+          </div>
+          <div class="bg-map-bus is-right" style="grid-area: b3">
+            <span class="bg-map-bar" aria-hidden="true"></span>
+            <p class="bg-map-busname"><span lang="en">Bus 3</span><span lang="ja">母線 3</span></p>
+            <p class="bg-map-vals"><span class="bg-map-v is-old an-pf"><span class="bg-math-inline" data-tex="V_3^\star, I_3^\star"></span></span></p>
+          </div>
+          <div class="bg-map-dev is-right" style="grid-area: d4">
+            <p class="bg-map-name"><span lang="en">Device 4: load</span><span lang="ja">機器 4：負荷</span></p>
+            <div class="bg-map-eq bg-math is-hl" data-tex="\begin{cases} I_4^\star = h_4(V_4^\star, u_4^\star) \end{cases}"></div>
+            <p class="bg-map-vals"><span class="bg-map-v is-new"><span class="bg-math-inline" data-tex="u_4^\star"></span></span></p>
+          </div>
+          <div class="bg-map-bus is-right" style="grid-area: b4">
+            <span class="bg-map-bar" aria-hidden="true"></span>
+            <p class="bg-map-busname"><span lang="en">Bus 4</span><span lang="ja">母線 4</span></p>
+            <p class="bg-map-vals"><span class="bg-map-v is-old an-pf"><span class="bg-math-inline" data-tex="V_4^\star, I_4^\star"></span></span></p>
+          </div>
+          <div class="bg-map-net" style="grid-area: net">
+            <p class="bg-map-name"><span lang="en">Transmission network</span><span lang="ja">送電ネットワーク</span></p>
+            <svg class="bg-map-topo" viewBox="0 0 160 110" aria-hidden="true" focusable="false"><path class="tl" d="M24 22 L24 88"/><path class="tl" d="M24 22 L136 22"/><path class="tl" d="M136 22 L136 88"/><path class="tl" d="M24 88 L136 88"/><circle class="tn" cx="24" cy="22" r="11"/><text class="tk" x="24" y="26.5" text-anchor="middle">1</text><circle class="tn" cx="24" cy="88" r="11"/><text class="tk" x="24" y="92.5" text-anchor="middle">2</text><circle class="tn" cx="136" cy="22" r="11"/><text class="tk" x="136" y="26.5" text-anchor="middle">3</text><circle class="tn" cx="136" cy="88" r="11"/><text class="tk" x="136" y="92.5" text-anchor="middle">4</text></svg>
+            <p class="bg-map-eqname"><span lang="en">Current balance</span><span lang="ja">電流の釣り合い</span></p>
+            <div class="bg-map-eq bg-math is-dim" data-tex="I_i = \sum_{j=1}^{4} Y_{ij} V_j"></div>
+            <p class="bg-map-eqname"><span lang="en">Power equations</span><span lang="ja">電力方程式</span></p>
+            <div class="bg-map-eq bg-math is-dim" data-tex="P_i + jQ_i = V_i \sum_{j=1}^{4} \overline{Y_{ij}}\,\overline{V_j}"></div>
+            <p class="bg-map-note"><span class="bg-math-inline" data-tex="(i = 1, \dots, 4)"></span></p>
+          </div>
+        </div>
+        <p class="bg-map-legend"><span class="bg-map-key"><span class="bg-map-v is-old an-pf"></span><span lang="en">from the power flow</span><span lang="ja">潮流計算から</span></span><span class="bg-map-key"><span class="bg-map-v is-new"></span><span lang="en">found here</span><span lang="ja">この節で求まる</span></span></p>
+        <p class="bg-map-result"><span class="bg-map-result-label"><span lang="en">Found at the equilibrium</span><span lang="ja">平衡点で決まる値</span></span> <span lang="en"><span class="bg-math-inline" data-tex="x_i^\star, u_i^\star"></span> of every device; with <span class="bg-math-inline" data-tex="V_i^\star"></span>, the equilibrium <span class="bg-math-inline" data-tex="(x^\star, V^\star, u^\star)"></span> of the whole system</span><span lang="ja">すべての機器の <span class="bg-math-inline" data-tex="x_i^\star, u_i^\star"></span>。<span class="bg-math-inline" data-tex="V_i^\star"></span> と合わせて、系統全体の平衡点 <span class="bg-math-inline" data-tex="(x^\star, V^\star, u^\star)"></span> になります</span></p>
+        <figcaption><span lang="en">At the equilibrium each device solves its own equations with <span class="bg-math-inline" data-tex="\dot{x}_i = 0"></span> (highlighted), using <span class="bg-math-inline" data-tex="V_i^\star"></span> and <span class="bg-math-inline" data-tex="I_i^\star"></span> of its bus from the power flow (blue outline). The network is not solved again.</span><span lang="ja">平衡点では、各機器が <span class="bg-math-inline" data-tex="\dot{x}_i = 0"></span> とした自分の方程式（強調した式）を、潮流計算で求めた母線の <span class="bg-math-inline" data-tex="V_i^\star"></span>、<span class="bg-math-inline" data-tex="I_i^\star"></span>（青の枠）を使って解きます。ネットワークは解き直しません。</span></figcaption>
+      </figure>
+      <!-- /bg-map:eq -->
 
       <aside class="bg-column">
         <p class="bg-column-label"><span lang="en">In GUILDA</span><span lang="ja">コラム：GUILDA では</span></p>
@@ -1898,6 +2073,66 @@ net.a_Bus{1}.a_Component{1}.rv_Xequilibrium   % x* of its generator</code></pre>
       <p lang="ja">この平衡点があるから、時間応答シミュレーションができます。DAE は代数方程式を満たす初期値からしか積分できず、すべての状態の初期値も必要です。平衡点はその両方を与えます。シミュレーションは入力を <span class="bg-math-inline" data-tex="u^\star"></span> として、<span class="bg-math-inline" data-tex="x(0) = x^\star"></span>、<span class="bg-math-inline" data-tex="V(0) = V^\star"></span> から始まります。外乱がなければ系統はそこにとどまり、外乱がそこから動かします。</p>
       <p lang="en">A time simulation integrates the DAE of Section 5 from the equilibrium with a numerical solver for DAEs, so that the bus voltages satisfy the current balance at every time step. A disturbance changes the equations for a time interval: a fault at a bus holds the voltage of the bus at 0, a fault on a line or an opened line changes <span class="bg-math-inline" data-tex="Y"></span>, and the trip of a device, an offset of the states or a change of the inputs acts on the devices.</p>
       <p lang="ja">時間応答シミュレーションは、5 節の DAE を平衡点から DAE 用の数値解法で積分します。各時間ステップで、母線電圧は電流の釣り合いを満たします。外乱は、ある時間区間の方程式を変えます。母線の地絡はその母線の電圧を 0 に保ち、送電線の地絡や開放は <span class="bg-math-inline" data-tex="Y"></span> を変え、機器の解列、状態のずれ、入力の変化は機器に働きます。</p>
+      <!-- bg-map:sim -->
+      <figure class="bg-fig bg-map an-ode" data-step="sim">
+        <p class="bg-map-flow"><span class="bg-map-step an-pf is-done"><span lang="en">Power flow</span><span lang="ja">潮流計算</span></span><span class="bg-map-arrow" aria-hidden="true">→</span><span class="bg-map-step an-eqm is-done"><span lang="en">Equilibrium</span><span lang="ja">平衡点</span></span><span class="bg-map-arrow" aria-hidden="true">→</span><span class="bg-map-step an-ode is-now"><span lang="en">Time simulation</span><span lang="ja">時間応答シミュレーション</span></span><span class="bg-map-arrow" aria-hidden="true">/</span><span class="bg-map-step an-lin is-todo"><span lang="en">Linearization</span><span lang="ja">近似線形化</span></span></p>
+        <div class="bg-map-grid">
+          <div class="bg-map-dev is-left" style="grid-area: d1">
+            <p class="bg-map-name"><span lang="en">Device 1: generator</span><span lang="ja">機器 1：発電機</span></p>
+            <div class="bg-map-eq bg-math is-hl" data-tex="\begin{cases} M_1\dot{x}_1 = f_1(x_1, V_1, u_1) \\ I_1 = h_1(x_1, V_1, u_1) \end{cases}"></div>
+            <p class="bg-map-vals"><span class="bg-map-v is-old an-eqm"><span class="bg-math-inline" data-tex="x_1^\star"></span></span><span class="bg-map-v is-new"><span class="bg-math-inline" data-tex="x_1(t)"></span></span></p>
+          </div>
+          <div class="bg-map-bus is-left" style="grid-area: b1">
+            <span class="bg-map-bar" aria-hidden="true"></span>
+            <p class="bg-map-busname"><span lang="en">Bus 1</span><span lang="ja">母線 1</span></p>
+            <p class="bg-map-vals"><span class="bg-map-v is-old an-pf"><span class="bg-math-inline" data-tex="V_1^\star"></span></span><span class="bg-map-v is-new"><span class="bg-math-inline" data-tex="V_1(t)"></span></span></p>
+          </div>
+          <div class="bg-map-dev is-left" style="grid-area: d2">
+            <p class="bg-map-name"><span lang="en">Device 2: load</span><span lang="ja">機器 2：負荷</span></p>
+            <div class="bg-map-eq bg-math is-hl" data-tex="\begin{cases} I_2 = h_2(V_2, u_2) \end{cases}"></div>
+            <p class="bg-map-vals"><span class="bg-map-v is-old an-eqm"><span class="bg-math-inline" data-tex="u_2^\star"></span></span></p>
+          </div>
+          <div class="bg-map-bus is-left" style="grid-area: b2">
+            <span class="bg-map-bar" aria-hidden="true"></span>
+            <p class="bg-map-busname"><span lang="en">Bus 2</span><span lang="ja">母線 2</span></p>
+            <p class="bg-map-vals"><span class="bg-map-v is-old an-pf"><span class="bg-math-inline" data-tex="V_2^\star"></span></span><span class="bg-map-v is-new"><span class="bg-math-inline" data-tex="V_2(t)"></span></span></p>
+          </div>
+          <div class="bg-map-dev is-right" style="grid-area: d3">
+            <p class="bg-map-name"><span lang="en">Device 3: generator</span><span lang="ja">機器 3：発電機</span></p>
+            <div class="bg-map-eq bg-math is-hl" data-tex="\begin{cases} M_3\dot{x}_3 = f_3(x_3, V_3, u_3) \\ I_3 = h_3(x_3, V_3, u_3) \end{cases}"></div>
+            <p class="bg-map-vals"><span class="bg-map-v is-old an-eqm"><span class="bg-math-inline" data-tex="x_3^\star"></span></span><span class="bg-map-v is-new"><span class="bg-math-inline" data-tex="x_3(t)"></span></span></p>
+          </div>
+          <div class="bg-map-bus is-right" style="grid-area: b3">
+            <span class="bg-map-bar" aria-hidden="true"></span>
+            <p class="bg-map-busname"><span lang="en">Bus 3</span><span lang="ja">母線 3</span></p>
+            <p class="bg-map-vals"><span class="bg-map-v is-old an-pf"><span class="bg-math-inline" data-tex="V_3^\star"></span></span><span class="bg-map-v is-new"><span class="bg-math-inline" data-tex="V_3(t)"></span></span></p>
+          </div>
+          <div class="bg-map-dev is-right" style="grid-area: d4">
+            <p class="bg-map-name"><span lang="en">Device 4: load</span><span lang="ja">機器 4：負荷</span></p>
+            <div class="bg-map-eq bg-math is-hl" data-tex="\begin{cases} I_4 = h_4(V_4, u_4) \end{cases}"></div>
+            <p class="bg-map-vals"><span class="bg-map-v is-old an-eqm"><span class="bg-math-inline" data-tex="u_4^\star"></span></span></p>
+          </div>
+          <div class="bg-map-bus is-right" style="grid-area: b4">
+            <span class="bg-map-bar" aria-hidden="true"></span>
+            <p class="bg-map-busname"><span lang="en">Bus 4</span><span lang="ja">母線 4</span></p>
+            <p class="bg-map-vals"><span class="bg-map-v is-old an-pf"><span class="bg-math-inline" data-tex="V_4^\star"></span></span><span class="bg-map-v is-new"><span class="bg-math-inline" data-tex="V_4(t)"></span></span></p>
+          </div>
+          <div class="bg-map-net" style="grid-area: net">
+            <p class="bg-map-name"><span lang="en">Transmission network</span><span lang="ja">送電ネットワーク</span></p>
+            <svg class="bg-map-topo" viewBox="0 0 160 110" aria-hidden="true" focusable="false"><path class="tl" d="M24 22 L24 88"/><path class="tl" d="M24 22 L136 22"/><path class="tl" d="M136 22 L136 88"/><path class="tl is-open" d="M24 88 L136 88"/><path class="tx" d="M74 81 L86 95 M86 81 L74 95"/><circle class="tn" cx="24" cy="22" r="11"/><text class="tk" x="24" y="26.5" text-anchor="middle">1</text><circle class="tn" cx="24" cy="88" r="11"/><text class="tk" x="24" y="92.5" text-anchor="middle">2</text><circle class="tn" cx="136" cy="22" r="11"/><text class="tk" x="136" y="26.5" text-anchor="middle">3</text><circle class="tn" cx="136" cy="88" r="11"/><text class="tk" x="136" y="92.5" text-anchor="middle">4</text></svg>
+            <p class="bg-map-note"><span lang="en">Disturbance: the line 2–4 is opened</span><span lang="ja">外乱：送電線 2–4 の開放</span></p>
+            <p class="bg-map-eqname"><span lang="en">Current balance</span><span lang="ja">電流の釣り合い</span></p>
+            <div class="bg-map-eq bg-math is-hl" data-tex="I_i = \sum_{j=1}^{4} Y_{ij} V_j"></div>
+            <p class="bg-map-eqname"><span lang="en">Power equations</span><span lang="ja">電力方程式</span></p>
+            <div class="bg-map-eq bg-math is-dim" data-tex="P_i + jQ_i = V_i \sum_{j=1}^{4} \overline{Y_{ij}}\,\overline{V_j}"></div>
+            <p class="bg-map-note"><span class="bg-math-inline" data-tex="(i = 1, \dots, 4)"></span></p>
+          </div>
+        </div>
+        <p class="bg-map-legend"><span class="bg-map-key"><span class="bg-map-v is-old an-pf"></span><span lang="en">from the power flow</span><span lang="ja">潮流計算から</span></span><span class="bg-map-key"><span class="bg-map-v is-old an-eqm"></span><span lang="en">from the equilibrium</span><span lang="ja">平衡点から</span></span><span class="bg-map-key"><span class="bg-map-v is-new"></span><span lang="en">found here</span><span lang="ja">この節で求まる</span></span></p>
+        <p class="bg-map-result"><span class="bg-map-result-label"><span lang="en">Found by the time simulation</span><span lang="ja">時間応答シミュレーションで決まる値</span></span> <span lang="en"><span class="bg-math-inline" data-tex="x_i(t), V_i(t)"></span> for <span class="bg-math-inline" data-tex="t \ge 0"></span>, starting from <span class="bg-math-inline" data-tex="x_i(0) = x_i^\star, V_i(0) = V_i^\star"></span></span><span lang="ja"><span class="bg-math-inline" data-tex="t \ge 0"></span> の <span class="bg-math-inline" data-tex="x_i(t), V_i(t)"></span>。初期値は <span class="bg-math-inline" data-tex="x_i(0) = x_i^\star, V_i(0) = V_i^\star"></span> です</span></p>
+        <figcaption><span lang="en">The time simulation integrates the device equations and the current balance together (highlighted), from the equilibrium (outlined). Here the line between buses 2 and 4 is opened as the disturbance, which changes <span class="bg-math-inline" data-tex="Y"></span>; the states and the bus voltages then change in time (red).</span><span lang="ja">時間応答シミュレーションは、機器の方程式と電流の釣り合い（強調した式）をまとめて、平衡点（枠の値）から積分します。ここでは外乱として母線 2 と 4 の間の送電線を開放し、<span class="bg-math-inline" data-tex="Y"></span> が変わります。そのあと状態と母線電圧が時間とともに変化します（赤）。</span></figcaption>
+      </figure>
+      <!-- /bg-map:sim -->
       <aside class="bg-column">
         <p class="bg-column-label"><span lang="en">In GUILDA</span><span lang="ja">コラム：GUILDA では</span></p>
         <p lang="en"><a href="_GUILDAdoc/method.html?class=PowerNetwork&amp;method=simulate"><code>net.simulate</code></a> integrates the DAE with a MATLAB solver for DAEs (<code>ode15s</code> by default, or <code>ode23t</code>) and returns a <a href="_GUILDAdoc/class.html?class=ResultODE"><code>ResultODE</code></a>. The disturbances are the events of a scenario, added with <code>net.add_scenario</code>: <code>add_fault</code>, <code>add_open_branch</code>, <code>add_trip</code>, <code>add_offset</code> and <code>add_input</code>.</p>
@@ -2004,6 +2239,65 @@ res.plot_trajectory(Quantity="omega");</code></pre>
 
       <p lang="en">The equilibrium is small-signal stable when small deviations decay. The eigenvalues of the model are the roots of <span class="bg-math-inline" data-tex="\det(\lambda E - A) = 0"></span>. Only differences of angles appear in the equations: turning all angles, the rotor angles <span class="bg-math-inline" data-tex="\delta"></span> and the angles of the bus voltages, by the same amount leaves them unchanged. None of the device models here fixes the absolute angle, so the linear model has the eigenvalue 0 once for each island of the network (a part of the network not connected to the rest), with this common turn of the angles as its direction. Stability is therefore judged by the other eigenvalues: the equilibrium is small-signal stable when the eigenvalue 0 appears only these times and all the other eigenvalues have negative real parts.</p>
       <p lang="ja">小さなずれが減衰するとき、平衡点は小信号安定です。モデルの固有値は <span class="bg-math-inline" data-tex="\det(\lambda E - A) = 0"></span> の根です。方程式には位相角の差しか現れないので、回転子の位相角 <span class="bg-math-inline" data-tex="\delta"></span> と母線電圧の位相角をすべて同じだけ回しても、方程式は変わりません。ここで扱う機器モデルはどれも絶対的な位相角を固定しないので、線形モデルは固有値 0 を、系統の島（ほかの部分とつながっていない部分）ごとに一つずつもち、その方向は位相角をそろって回す向きです。そのため安定性は残りの固有値で判定し、固有値 0 がこの数だけで、ほかのすべての固有値の実部が負なら、平衡点は小信号安定です。</p>
+      <!-- bg-map:lin -->
+      <figure class="bg-fig bg-map an-lin" data-step="lin">
+        <p class="bg-map-flow"><span class="bg-map-step an-pf is-done"><span lang="en">Power flow</span><span lang="ja">潮流計算</span></span><span class="bg-map-arrow" aria-hidden="true">→</span><span class="bg-map-step an-eqm is-done"><span lang="en">Equilibrium</span><span lang="ja">平衡点</span></span><span class="bg-map-arrow" aria-hidden="true">→</span><span class="bg-map-step an-ode is-todo"><span lang="en">Time simulation</span><span lang="ja">時間応答シミュレーション</span></span><span class="bg-map-arrow" aria-hidden="true">/</span><span class="bg-map-step an-lin is-now"><span lang="en">Linearization</span><span lang="ja">近似線形化</span></span></p>
+        <div class="bg-map-grid">
+          <div class="bg-map-dev is-left" style="grid-area: d1">
+            <p class="bg-map-name"><span lang="en">Device 1: generator</span><span lang="ja">機器 1：発電機</span></p>
+            <div class="bg-map-eq bg-math is-hl" data-tex="\begin{cases} M_1\dot{x}_1 = f_1(x_1, V_1, u_1) \\ I_1 = h_1(x_1, V_1, u_1) \end{cases}"></div>
+            <p class="bg-map-vals"><span class="bg-map-v is-old an-eqm"><span class="bg-math-inline" data-tex="x_1^\star, u_1^\star"></span></span><span class="bg-map-v is-new"><span class="bg-math-inline" data-tex="\partial(f_1, h_1)/\partial(x_1, V_1, u_1)"></span></span></p>
+          </div>
+          <div class="bg-map-bus is-left" style="grid-area: b1">
+            <span class="bg-map-bar" aria-hidden="true"></span>
+            <p class="bg-map-busname"><span lang="en">Bus 1</span><span lang="ja">母線 1</span></p>
+            <p class="bg-map-vals"><span class="bg-map-v is-old an-pf"><span class="bg-math-inline" data-tex="V_1^\star"></span></span></p>
+          </div>
+          <div class="bg-map-dev is-left" style="grid-area: d2">
+            <p class="bg-map-name"><span lang="en">Device 2: load</span><span lang="ja">機器 2：負荷</span></p>
+            <div class="bg-map-eq bg-math is-hl" data-tex="\begin{cases} I_2 = h_2(V_2, u_2) \end{cases}"></div>
+            <p class="bg-map-vals"><span class="bg-map-v is-old an-eqm"><span class="bg-math-inline" data-tex="u_2^\star"></span></span><span class="bg-map-v is-new"><span class="bg-math-inline" data-tex="\partial h_2/\partial(V_2, u_2)"></span></span></p>
+          </div>
+          <div class="bg-map-bus is-left" style="grid-area: b2">
+            <span class="bg-map-bar" aria-hidden="true"></span>
+            <p class="bg-map-busname"><span lang="en">Bus 2</span><span lang="ja">母線 2</span></p>
+            <p class="bg-map-vals"><span class="bg-map-v is-old an-pf"><span class="bg-math-inline" data-tex="V_2^\star"></span></span></p>
+          </div>
+          <div class="bg-map-dev is-right" style="grid-area: d3">
+            <p class="bg-map-name"><span lang="en">Device 3: generator</span><span lang="ja">機器 3：発電機</span></p>
+            <div class="bg-map-eq bg-math is-hl" data-tex="\begin{cases} M_3\dot{x}_3 = f_3(x_3, V_3, u_3) \\ I_3 = h_3(x_3, V_3, u_3) \end{cases}"></div>
+            <p class="bg-map-vals"><span class="bg-map-v is-old an-eqm"><span class="bg-math-inline" data-tex="x_3^\star, u_3^\star"></span></span><span class="bg-map-v is-new"><span class="bg-math-inline" data-tex="\partial(f_3, h_3)/\partial(x_3, V_3, u_3)"></span></span></p>
+          </div>
+          <div class="bg-map-bus is-right" style="grid-area: b3">
+            <span class="bg-map-bar" aria-hidden="true"></span>
+            <p class="bg-map-busname"><span lang="en">Bus 3</span><span lang="ja">母線 3</span></p>
+            <p class="bg-map-vals"><span class="bg-map-v is-old an-pf"><span class="bg-math-inline" data-tex="V_3^\star"></span></span></p>
+          </div>
+          <div class="bg-map-dev is-right" style="grid-area: d4">
+            <p class="bg-map-name"><span lang="en">Device 4: load</span><span lang="ja">機器 4：負荷</span></p>
+            <div class="bg-map-eq bg-math is-hl" data-tex="\begin{cases} I_4 = h_4(V_4, u_4) \end{cases}"></div>
+            <p class="bg-map-vals"><span class="bg-map-v is-old an-eqm"><span class="bg-math-inline" data-tex="u_4^\star"></span></span><span class="bg-map-v is-new"><span class="bg-math-inline" data-tex="\partial h_4/\partial(V_4, u_4)"></span></span></p>
+          </div>
+          <div class="bg-map-bus is-right" style="grid-area: b4">
+            <span class="bg-map-bar" aria-hidden="true"></span>
+            <p class="bg-map-busname"><span lang="en">Bus 4</span><span lang="ja">母線 4</span></p>
+            <p class="bg-map-vals"><span class="bg-map-v is-old an-pf"><span class="bg-math-inline" data-tex="V_4^\star"></span></span></p>
+          </div>
+          <div class="bg-map-net" style="grid-area: net">
+            <p class="bg-map-name"><span lang="en">Transmission network</span><span lang="ja">送電ネットワーク</span></p>
+            <svg class="bg-map-topo" viewBox="0 0 160 110" aria-hidden="true" focusable="false"><path class="tl" d="M24 22 L24 88"/><path class="tl" d="M24 22 L136 22"/><path class="tl" d="M136 22 L136 88"/><path class="tl" d="M24 88 L136 88"/><circle class="tn" cx="24" cy="22" r="11"/><text class="tk" x="24" y="26.5" text-anchor="middle">1</text><circle class="tn" cx="24" cy="88" r="11"/><text class="tk" x="24" y="92.5" text-anchor="middle">2</text><circle class="tn" cx="136" cy="22" r="11"/><text class="tk" x="136" y="26.5" text-anchor="middle">3</text><circle class="tn" cx="136" cy="88" r="11"/><text class="tk" x="136" y="92.5" text-anchor="middle">4</text></svg>
+            <p class="bg-map-eqname"><span lang="en">Current balance</span><span lang="ja">電流の釣り合い</span></p>
+            <div class="bg-map-eq bg-math is-hl" data-tex="I_i = \sum_{j=1}^{4} Y_{ij} V_j"></div>
+            <p class="bg-map-eqname"><span lang="en">Power equations</span><span lang="ja">電力方程式</span></p>
+            <div class="bg-map-eq bg-math is-dim" data-tex="P_i + jQ_i = V_i \sum_{j=1}^{4} \overline{Y_{ij}}\,\overline{V_j}"></div>
+            <p class="bg-map-note"><span class="bg-math-inline" data-tex="(i = 1, \dots, 4)"></span></p>
+          </div>
+        </div>
+        <p class="bg-map-legend"><span class="bg-map-key"><span class="bg-map-v is-old an-pf"></span><span lang="en">from the power flow</span><span lang="ja">潮流計算から</span></span><span class="bg-map-key"><span class="bg-map-v is-old an-eqm"></span><span lang="en">from the equilibrium</span><span lang="ja">平衡点から</span></span><span class="bg-map-key"><span class="bg-map-v is-new"></span><span lang="en">found here</span><span lang="ja">この節で求まる</span></span></p>
+        <p class="bg-map-result"><span class="bg-map-result-label"><span lang="en">Found by the linearization</span><span lang="ja">近似線形化で決まる値</span></span> <span lang="en">the matrices of <span class="bg-math-inline" data-tex="E\,\Delta\dot{x} = A\,\Delta x + B\,\Delta u"></span> and its eigenvalues <span class="bg-math-inline" data-tex="\lambda"></span>, the roots of <span class="bg-math-inline" data-tex="\det(\lambda E - A) = 0"></span></span><span lang="ja"><span class="bg-math-inline" data-tex="E\,\Delta\dot{x} = A\,\Delta x + B\,\Delta u"></span> の行列と、<span class="bg-math-inline" data-tex="\det(\lambda E - A) = 0"></span> の根である固有値 <span class="bg-math-inline" data-tex="\lambda"></span></span></p>
+        <figcaption><span lang="en">The linearization takes the derivatives of the device equations and of the current balance (highlighted) at the equilibrium (outlined). Each device gives its own blocks (purple), the network gives <span class="bg-math-inline" data-tex="Y"></span>, and together they form the matrices of the linear model and its eigenvalues.</span><span lang="ja">近似線形化は、機器の方程式と電流の釣り合い（強調した式）を平衡点（枠の値）で微分します。各機器は自分のブロック（紫）を与え、ネットワークは <span class="bg-math-inline" data-tex="Y"></span> を与え、これらが線形モデルの行列と固有値を作ります。</span></figcaption>
+      </figure>
+      <!-- /bg-map:lin -->
       <aside class="bg-column">
         <p class="bg-column-label"><span lang="en">In GUILDA</span><span lang="ja">コラム：GUILDA では</span></p>
         <p lang="en"><a href="_GUILDAdoc/method.html?class=PowerNetwork&amp;method=get_sys"><code>net.get_sys</code></a> returns the linear model as a <a href="_GUILDAdoc/class.html?class=ResultLIN"><code>ResultLIN</code></a>: <code>Type="ODE"</code> (the default setting) is the model with the bus voltages eliminated, and <code>Type="DAE"</code> keeps them as algebraic variables. Its properties <code>A</code>, <code>B</code>, <code>C</code>, <code>D</code>, <code>E</code> and <code>StateName</code> hold the matrices with the names of the variables of <code>get_variable_map</code>, and <code>comp.get_sys()</code> gives the linear model of one component.</p>
