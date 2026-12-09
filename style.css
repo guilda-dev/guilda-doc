@@ -1959,6 +1959,66 @@ main .tutorial-toc a:hover, main .tutorial-toc a:focus-visible { border-color: v
 .bg-steps { padding-left: 1.4em; }
 .bg-steps > li { margin: 8px 0; }
 .bg-steps > li::marker { color: var(--ink); font-weight: 700; }
+/* Background figures: circuits (.el wires and resistors, .pl the short battery plate, .tm terminals,
+   .ar current arrows, .pn panels, .jn junctions, .busbx buses) and drawn illustrations (.tw towers,
+   .ic outlines, .gd ground, .wt water). */
+.bg-fig .el { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.bg-fig .el.pl { stroke-width: 4.5; }
+.bg-fig .tm { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.bg-fig .ar { fill: var(--ink); }
+.bg-fig .pn { fill: var(--surface-subtle); stroke: var(--line); stroke-width: 1; }
+.bg-fig .jn { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.bg-fig .busbx { fill: var(--ink); }
+.bg-fig text.on { fill: var(--surface); font-size: 12.5px; font-weight: 600; }
+.bg-fig text .sb { font-size: 12px; }
+.bg-fig text.sm2 { font-size: 14px; }
+.bg-fig text.sm2 .sb { font-size: 10px; }
+.bg-fig .tw { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+.bg-fig .tw .lt { stroke-width: 0.9; }
+.bg-fig .ic { fill: var(--surface); stroke: var(--ink); stroke-width: 1.3; stroke-linejoin: round; }
+.bg-fig .ic-ln { fill: none; stroke: var(--ink); stroke-width: 1.3; }
+.bg-fig .st { fill: none; stroke: var(--gem-2); stroke-width: 2.4; }
+.bg-fig .sm { fill: var(--line); }
+.bg-fig .wn { fill: var(--line-strong); }
+.bg-fig .gd { stroke: none; fill-opacity: 0.22; }
+.bg-fig .gd.is-gen { fill: var(--gem-2); }
+.bg-fig .gd.is-load { fill: var(--gem-1); }
+.bg-fig .wt { fill: var(--gem-6); fill-opacity: 0.35; stroke: none; }
+.bg-fig .wv { fill: none; stroke: var(--gem-1); stroke-width: 1; }
+.bg-fig .bgar { fill: var(--line); }
+.bg-fig .pg { fill: none; stroke: var(--line-strong); stroke-width: 0.8; }
+.bg-fig .wave { fill: none; stroke: var(--gem-1); stroke-width: 2; }
+.bg-fig .vec { fill: none; stroke: var(--ink); stroke-width: 2.2; }
+.bg-fig .proj { fill: none; stroke: var(--gem-2); stroke-width: 1.4; stroke-dasharray: 6 4; }
+.bg-fig .tip { fill: var(--gem-2); }
+/* The figures redrawn from slides: two columns of SVG and equations, stacked on narrow screens. */
+.bg-slide { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; }
+.bg-slide-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px 28px; }
+.bg-slide-col { min-width: 0; }
+.bg-slide .bg-slide-col svg { max-width: 100%; }
+.bg-slide-head, .bg-slide-note { margin: 6px 0; color: var(--ink); font-weight: 600; font-size: 0.95rem; }
+.bg-slide-note { font-weight: 400; }
+.bg-bubble { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; color: var(--ink); font-weight: 600; font-size: 0.95rem; }
+.bg-bubble > span { padding: 6px 12px; border: 1.5px solid var(--ink); border-radius: 10px; }
+.bg-person { flex: none; width: 20px; height: 28px; }
+.bg-person circle { fill: var(--ink); }
+.bg-person path { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+.bg-fig svg.bg-person { display: inline-block; width: 20px; margin: 0; }
+.bg-eq-row { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 0 12px; align-items: center; }
+.bg-eq-row .bg-math { min-width: 0; max-width: 100%; }
+.bg-eq-row .bg-math { margin: 6px 0; font-size: 0.92rem; }
+.bg-eq-cards { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; margin-top: 10px; }
+.bg-eq-card.is-net .bg-math { font-size: 0.88rem; }
+.bg-eq-card { min-width: 0; padding: 6px 12px; border-radius: 8px; background: var(--surface-subtle); }
+.bg-eq-card .bg-math { margin: 6px 0; }
+.bg-callout { margin: 12px 0 0; padding: 8px 14px; border-left: 3px solid var(--ink); background: var(--surface-subtle); color: var(--ink); font-weight: 600; }
+@media (max-width: 760px) {
+  .bg-slide-grid, .bg-eq-cards { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .bg-slide { padding: 10px; }
+  .bg-eq-row { flex-direction: column; align-items: stretch; }
+}
 @media (max-width: 480px) {
   .bg-fig text { font-size: 16px; }
   .bg-fig text.mu, .bg-fig text.mono { font-size: 14px; }

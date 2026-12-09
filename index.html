@@ -1119,7 +1119,8 @@ res.plot_eigenvalue();</code></pre>
           <li><a href="#bg-network">The network: admittance matrix and current balance</a></li>
           <li><a href="#bg-device">A device: an input-output system at its bus</a></li>
           <li><a href="#bg-assemble">Assembling the whole system</a></li>
-          <li><a href="#bg-equilibrium">Equilibrium: power flow, then each device</a></li>
+          <li><a href="#bg-powerflow">Power equations and power flow</a></li>
+          <li><a href="#bg-equilibrium">Equilibrium and the start of a time simulation</a></li>
           <li><a href="#bg-linear">Linearization and small-signal stability</a></li>
         </ol>
         <ol lang="ja">
@@ -1128,7 +1129,8 @@ res.plot_eigenvalue();</code></pre>
           <li><a href="#bg-network">ネットワーク：アドミタンス行列と電流の釣り合い</a></li>
           <li><a href="#bg-device">機器：母線につながる入出力システム</a></li>
           <li><a href="#bg-assemble">系統全体の組み立て</a></li>
-          <li><a href="#bg-equilibrium">平衡点：潮流計算から機器の平衡点へ</a></li>
+          <li><a href="#bg-powerflow">電力方程式と潮流計算</a></li>
+          <li><a href="#bg-equilibrium">平衡点と時間応答シミュレーションの初期値</a></li>
           <li><a href="#bg-linear">近似線形化と小信号安定性</a></li>
         </ol>
       </nav>
@@ -1136,18 +1138,351 @@ res.plot_eigenvalue();</code></pre>
       <!-- 1 -->
       <h2 id="bg-why"><span lang="en">1. Why differential and algebraic equations</span><span lang="ja">1. なぜ微分方程式と代数方程式になるのか</span></h2>
       <figure class="bg-fig">
-        <img src="./images/background/system-overview.png" width="1440" height="760" loading="lazy" alt="Overview of a power system: a transmission network with buses 1 to 3, each with voltage angle theta and magnitude V, and three devices, a synchronous generator, an inverter and a constant-power load, each injecting a current I into its bus" data-alt-ja="電力システムの全体図。母線 1〜3 をもつ送電ネットワーク（各母線に電圧の位相 θ と大きさ V）と、同期発電機・インバータ・定電力負荷の 3 つの機器があり、各機器は自分の母線に電流 I を流し込みます。">
-        <figcaption><span lang="en">A power system as a transmission network and the devices connected to its buses. Each device <span class="bg-math-inline" data-tex="k"></span> injects a current <span class="bg-math-inline" data-tex="I_k"></span> into its bus, whose voltage has the angle <span class="bg-math-inline" data-tex="\theta_k"></span> and the magnitude <span class="bg-math-inline" data-tex="V_k"></span>. (Labels: 送電ネットワーク transmission network, 母線 bus, 機器 device; 同期発電機モデル, インバータモデル and 定電力モデル are the synchronous generator, inverter and constant-power load models.)</span><span lang="ja">電力システムを、送電ネットワークとその母線につながる機器として表した図です。機器 <span class="bg-math-inline" data-tex="k"></span> は自分の母線に電流 <span class="bg-math-inline" data-tex="I_k"></span> を流し込み、母線の電圧は位相 <span class="bg-math-inline" data-tex="\theta_k"></span> と大きさ <span class="bg-math-inline" data-tex="V_k"></span> をもちます。</span></figcaption>
+        <svg id="bg-svg-overview" viewBox="0 0 720 384" role="img" aria-labelledby="bg-fig-overview-cap">
+        <defs><marker id="bg-arr-ov" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path class="hd is-i" d="M0 0 L10 5 L0 10 Z"/></marker></defs>
+        <!-- transmission network -->
+        <rect class="bx is-net" x="10" y="40" width="302" height="336" rx="8"/>
+        <text lang="en" class="nm" x="161" y="28" text-anchor="middle">Transmission network</text><text lang="ja" class="nm" x="161" y="28" text-anchor="middle">送電ネットワーク</text>
+        <path class="ln" d="M110 94 C104 170 98 232 100 304 M110 94 C140 184 190 206 236 194 M100 304 C170 300 214 258 236 194"/>
+        <g class="tw"><path d="M98 140 L107 88 L113 88 L122 140"/><path d="M95 94 H125 M99 106 H121"/><path class="lt" d="M99.5 134 L119.4 124 L101.7 115 L117 106 M120.5 134 L100.6 124 L118.3 115 L103 106"/></g>
+        <g class="tw"><path d="M224 240 L233 188 L239 188 L248 240"/><path d="M221 194 H251 M225 206 H247"/><path class="lt" d="M225.5 234 L245.4 224 L227.7 215 L243 206 M246.5 234 L226.6 224 L244.3 215 L229 206"/></g>
+        <g class="tw"><path d="M88 350 L97 298 L103 298 L112 350"/><path d="M85 304 H115 M89 316 H111"/><path class="lt" d="M89.5 344 L109.4 334 L91.7 325 L107 316 M110.5 344 L90.6 334 L108.3 325 L93 316"/></g>
+        <text lang="en" class="mu" x="128" y="84">Bus 1</text><text lang="ja" class="mu" x="128" y="84">母線 1</text>
+        <text lang="en" class="mu" x="254" y="183">Bus 2</text><text lang="ja" class="mu" x="254" y="183">母線 2</text>
+        <text lang="en" class="mu" x="118" y="288">Bus 3</text><text lang="ja" class="mu" x="118" y="288">母線 3</text>
+        <text class="sym" x="92" y="120" text-anchor="end" style="fill: var(--gem-2)">|V<tspan class="sb" baseline-shift="sub">1</tspan>|, θ<tspan class="sb" baseline-shift="sub">1</tspan></text>
+        <text class="sym" x="218" y="220" text-anchor="end" style="fill: var(--gem-2)">|V<tspan class="sb" baseline-shift="sub">2</tspan>|, θ<tspan class="sb" baseline-shift="sub">2</tspan></text>
+        <text class="sym" x="82" y="330" text-anchor="end" style="fill: var(--gem-2)">|V<tspan class="sb" baseline-shift="sub">3</tspan>|, θ<tspan class="sb" baseline-shift="sub">3</tspan></text>
+        <!-- device 1 -->
+        <path class="ln" d="M110 94 H468"/>
+        <path class="ln is-i" style="stroke-width: 2.6" d="M424 94 H348" marker-end="url(#bg-arr-ov)"/>
+        <text class="sym" x="386" y="84" text-anchor="middle" style="fill: var(--brand)">I<tspan class="sb" baseline-shift="sub">1</tspan></text>
+        <rect class="bx is-dev" x="440" y="48" width="270" height="92" rx="6"/>
+        <text lang="en" class="nm" x="450" y="67">Device 1</text><text lang="ja" class="nm" x="450" y="67">機器 1</text>
+        <ellipse class="gd is-gen" cx="521" cy="128" rx="55" ry="9"/><rect class="ic" x="484" y="78" width="8" height="40"/><path class="st" d="M484 84 h8 M484 92 h8"/><rect class="ic" x="502" y="78" width="8" height="40"/><path class="st" d="M502 84 h8 M502 92 h8"/><circle class="sm" cx="493" cy="73" r="4"/><circle class="sm" cx="511" cy="72" r="3.5"/><path class="ic" d="M478 128 V106 L496 98 V106 L514 98 V106 L532 98 V128 Z"/><circle class="ic" cx="552" cy="112" r="11"/><path class="ic-ln" d="M545.5 112 c2 -6 4.5 -6 6.5 0 s4.5 6 6.5 0"/><path class="ic-ln" d="M532 112 H541"/>
+        <text lang="en" class="mu" x="590" y="92">Synchronous<tspan x="590" dy="17">generator model</tspan></text>
+        <text lang="ja" class="mu" x="590" y="100">同期発電機モデル</text>
+        <!-- device 2 -->
+        <path class="ln" d="M236 194 H468"/>
+        <path class="ln is-i" style="stroke-width: 2.6" d="M424 194 H348" marker-end="url(#bg-arr-ov)"/>
+        <text class="sym" x="386" y="184" text-anchor="middle" style="fill: var(--brand)">I<tspan class="sb" baseline-shift="sub">2</tspan></text>
+        <rect class="bx is-dev" x="440" y="148" width="270" height="92" rx="6"/>
+        <text lang="en" class="nm" x="450" y="167">Device 2</text><text lang="ja" class="nm" x="450" y="167">機器 2</text>
+        <ellipse class="gd is-load" cx="521" cy="228" rx="55" ry="9"/><path class="ic" d="M476 228 V215 L486 206 L496 215 V228 Z"/><rect class="wn" x="483" y="218" width="6" height="6"/><path class="ic" d="M500 222 V209 L511 200 L522 209 V222 Z"/><rect class="wn" x="508" y="212" width="6" height="6"/><path class="ic" d="M526 230 V217 L535 208 L544 217 V230 Z"/><rect class="wn" x="532" y="220" width="6" height="6"/><path class="ic" d="M548 230 V206 L556 200 V206 L564 200 V206 L572 200 V230 Z"/>
+        <text lang="en" class="mu" x="590" y="200">Load model</text>
+        <text lang="ja" class="mu" x="590" y="200">負荷モデル</text>
+        <!-- device 3 -->
+        <path class="ln" d="M100 304 H468"/>
+        <path class="ln is-i" style="stroke-width: 2.6" d="M424 304 H348" marker-end="url(#bg-arr-ov)"/>
+        <text class="sym" x="386" y="294" text-anchor="middle" style="fill: var(--brand)">I<tspan class="sb" baseline-shift="sub">3</tspan></text>
+        <rect class="bx is-dev" x="440" y="258" width="270" height="92" rx="6"/>
+        <text lang="en" class="nm" x="450" y="277">Device 3</text><text lang="ja" class="nm" x="450" y="277">機器 3</text>
+        <ellipse class="gd is-gen" cx="521" cy="338" rx="55" ry="9"/><path class="wt" d="M470 308 H502 L508 336 H474 Z"/><path class="wv" d="M474 316 q4 -3 8 0 t8 0 t8 0 M476 325 q4 -3 8 0 t8 0 t8 0"/><path class="ic" d="M500 300 H512 L522 338 H504 Z"/><rect class="ic" x="524" y="320" width="22" height="18"/><circle class="ic" cx="560" cy="320" r="11"/><path class="ic-ln" d="M553.5 320 c2 -6 4.5 -6 6.5 0 s4.5 6 6.5 0"/><path class="ic-ln" d="M546 324 H549"/>
+        <text lang="en" class="mu" x="590" y="302">Synchronous<tspan x="590" dy="17">generator model</tspan></text>
+        <text lang="ja" class="mu" x="590" y="310">同期発電機モデル</text>
+        </svg>
+        <figcaption id="bg-fig-overview-cap"><span lang="en">A power system as a transmission network and the devices connected to its buses. Device <span class="bg-math-inline" data-tex="k"></span> injects the current <span class="bg-math-inline" data-tex="I_k"></span> into bus <span class="bg-math-inline" data-tex="k"></span>, whose voltage has the magnitude <span class="bg-math-inline" data-tex="|V_k|"></span> and the angle <span class="bg-math-inline" data-tex="\theta_k"></span>.</span><span lang="ja">電力系統を、送電ネットワークとその母線につながる機器として表した図です。機器 <span class="bg-math-inline" data-tex="k"></span> は母線 <span class="bg-math-inline" data-tex="k"></span> に電流 <span class="bg-math-inline" data-tex="I_k"></span> を流し込み、母線の電圧は大きさ <span class="bg-math-inline" data-tex="|V_k|"></span> と位相角 <span class="bg-math-inline" data-tex="\theta_k"></span> をもちます。</span></figcaption>
       </figure>
-      <p lang="en">A power system consists of devices, such as generators, loads and inverters, connected to buses, and of transmission lines between the buses. The quantities that matter for stability, such as the rotor angle and the rotor speed of a generator, change on time scales of, typically, about 0.1 s to tens of seconds. They are states with differential equations.</p>
-      <p lang="ja">電力系統は、母線につながる発電機・負荷・インバータなどの機器と、母線どうしを結ぶ送電線からなります。安定性で問題になる量、たとえば発電機の回転子の位相角や回転速度は、目安としておよそ 0.1 秒から数十秒の時間スケールで変化します。これらは微分方程式をもつ状態です。</p>
+      <p lang="en">A power system consists of devices, such as generators and loads, connected to buses, and of transmission lines between the buses. To keep the explanation simple, this page considers a power system built only from synchronous generator models and load models. GUILDA has other device models as well, such as inverters; they are listed under <code>Component</code> in the class list of the Reference (<a href="_GUILDAdoc/index.html#ref-inherited">Inherited Classes</a>).</p>
+      <p lang="ja">電力系統は、母線につながる発電機や負荷などの機器と、母線どうしを結ぶ送電線からなります。説明を簡単にするため、このページでは同期発電機モデルと負荷モデルだけからなる電力系統を考えます。GUILDA にはインバータなどほかの機器モデルもあり、リファレンスのクラス一覧（<a href="_GUILDAdoc/index.html#ref-inherited">継承クラス</a>）の <code>Component</code> の下に並んでいます。</p>
+      <p lang="en">The quantities that matter for stability, such as the rotor angle and the rotor speed of a generator, change on time scales of, typically, about 0.1 s to tens of seconds. They are states with differential equations.</p>
+      <p lang="ja">安定性で問題になる量、たとえば発電機の回転子の位相角や回転速度は、目安としておよそ 0.1 秒から数十秒の時間スケールで変化します。これらは微分方程式をもつ状態です。</p>
       <p lang="en">The voltages and currents of the lines also follow differential equations of inductors and capacitors, but their transients typically decay within milliseconds. On the time scale of the devices they can be taken as settled at every instant, so the network gives algebraic equations. The bus voltages have no derivative of their own: at each time they are determined by the states and inputs of the devices.</p>
       <p lang="ja">送電線の電圧・電流もインダクタやキャパシタの微分方程式に従いますが、その過渡現象は目安として数ミリ秒以内に減衰します。機器の時間スケールで見れば各時刻で落ち着いているとみなせるので、ネットワークは代数方程式を与えます。母線電圧はそれ自身の微分をもたず、各時刻の機器の状態と入力によって決まります。</p>
       <p lang="en">The whole system therefore takes the form below, with the states <span class="bg-math-inline" data-tex="x"></span> of the devices, the bus voltages <span class="bg-math-inline" data-tex="V"></span> and the inputs <span class="bg-math-inline" data-tex="u"></span>. The first line is the differential part, the second the algebraic part, written in GUILDA as the balance of currents at the buses (Section 3).</p>
       <p lang="ja">そのため系統全体は、機器の状態 <span class="bg-math-inline" data-tex="x"></span>、母線電圧 <span class="bg-math-inline" data-tex="V"></span>、入力 <span class="bg-math-inline" data-tex="u"></span> を使って次の形になります。1 行目が微分方程式、2 行目が代数方程式で、GUILDA では代数方程式を母線での電流の釣り合いとして書きます（3 節）。</p>
-      <div class="bg-math" data-tex="\begin{aligned} M\dot{x} &amp;= f(x, V, u) \\ 0 &amp;= I(x, V, u) - Y V \end{aligned}"></div>
-      <p lang="en">The bus voltages could be eliminated, but GUILDA keeps them as variables. Each device is then described only through the voltage of its own bus and the current it injects into that bus. Device models can therefore be written, added and replaced one by one, and a change of the network, such as a fault or an opened line, changes only the algebraic part.</p>
-      <p lang="ja">母線電圧を消去することもできますが、GUILDA は母線電圧を変数として残します。こうすると、各機器は自分の母線の電圧と、その母線に流し込む電流だけで記述できます。そのため機器のモデルを一つずつ書き、追加し、差し替えることができ、地絡や線路の開放のようなネットワークの変化は代数方程式の側だけを変えます。</p>
+      <div class="bg-math" data-tex="\begin{cases} M\dot{x} = f(x, V, u) \\ 0 = I(x, V, u) - Y V \end{cases}"></div>
+
+      <h3 id="bg-structure"><span lang="en">Keeping the bus voltages: a structure-preserving model</span><span lang="ja">母線電圧を残す：構造保存型モデル</span></h3>
+      <p lang="en">The bus voltages could be eliminated from these equations. Why are they kept as variables? A simple DC circuit shows the idea.</p>
+      <p lang="ja">この方程式から母線電圧を消去することもできます。それでも母線電圧を変数として残すのはなぜでしょうか。簡単な直流回路で考えます。</p>
+      <figure class="bg-fig bg-slide">
+        <div class="bg-slide-grid">
+          <div class="bg-slide-col">
+            <p class="bg-bubble"><svg class="bg-person" viewBox="0 0 20 28" aria-hidden="true" focusable="false"><circle cx="10" cy="6" r="4.5"/><path d="M10 11 V20 M3 15 H17 M10 20 L5 27 M10 20 L15 27"/></svg><span lang="en">Start from a simple DC circuit</span><span lang="ja">簡単な直流回路から考えます</span></p>
+            <svg id="bg-svg-dc-whole" viewBox="0 0 340 196" role="img" aria-labelledby="bg-fig-dc-cap">
+            <path class="el" d="M50 124 V54 H82"/>
+            <path class="el" d="M82 54 L84.5 48 L89.5 60 L94.5 48 L99.5 60 L104.5 48 L109.5 60 L114.5 48 L119.5 60 L122 54"/>
+            <path class="el" d="M122 54 H140"/>
+            <circle class="tm" cx="144.5" cy="54" r="4.5"/>
+            <path class="el" d="M149 54 H166"/>
+            <path class="el" d="M166 54 L168.5 48 L173.5 60 L178.5 48 L183.5 60 L188.5 48 L193.5 60 L198.5 48 L203.5 60 L206 54"/>
+            <path class="el" d="M206 54 H224"/>
+            <circle class="tm" cx="228.5" cy="54" r="4.5"/>
+            <path class="el" d="M233 54 H250"/>
+            <path class="el" d="M250 54 L252.5 48 L257.5 60 L262.5 48 L267.5 60 L272.5 48 L277.5 60 L282.5 48 L287.5 60 L290 54"/>
+            <path class="el" d="M290 54 H290 V124"/>
+            <path class="el" d="M35 124 H65"/><path class="el pl" d="M42 132 H58"/>
+            <path class="el" d="M50 132 V164"/>
+            <path class="el" d="M37 164 H63 M42 170 H58 M47 176 H53"/>
+            <path class="el" d="M275 124 H305"/><path class="el pl" d="M282 132 H298"/>
+            <path class="el" d="M290 132 V164"/>
+            <path class="el" d="M277 164 H303 M282 170 H298 M287 176 H293"/>
+            <path class="ar" d="M36 76 l6 8 h-3.5 v8 h-5 v-8 h-3.5 Z"/>
+            <text class="sym" x="30" y="92" text-anchor="end">I<tspan class="sb" dx="1" baseline-shift="sub">1</tspan></text>
+            <path class="ar" d="M304 76 l6 8 h-3.5 v8 h-5 v-8 h-3.5 Z"/>
+            <text class="sym" x="312" y="92">I<tspan class="sb" dx="1" baseline-shift="sub">2</tspan></text>
+            <text class="sym" x="28" y="136" text-anchor="end">E<tspan class="sb" dx="1" baseline-shift="sub">1</tspan></text>
+            <text class="sym" x="312" y="136">E<tspan class="sb" dx="1" baseline-shift="sub">2</tspan></text>
+            <text class="sym" x="102" y="40" text-anchor="middle">R<tspan class="sb" dx="1" baseline-shift="sub">1</tspan></text>
+            <text class="sym" x="186" y="40" text-anchor="middle">R<tspan class="sb" dx="1" baseline-shift="sub">12</tspan></text>
+            <text class="sym" x="270" y="40" text-anchor="middle">R<tspan class="sb" dx="1" baseline-shift="sub">2</tspan></text>
+            </svg>
+            <p class="bg-slide-note"><span lang="en">Ohm's law gives the current.</span><span lang="ja">オームの法則から電流が求まります。</span></p>
+            <div class="bg-math" data-tex="I_1 = \frac{E_1 - E_2}{R_1 + R_{12} + R_2}"></div>
+          </div>
+          <div class="bg-slide-col is-wide">
+            <p class="bg-slide-head"><span lang="en">Define the voltages of the junctions as intermediate variables</span><span lang="ja">中継点の電圧を中間変数として定義します</span></p>
+            <svg id="bg-svg-dc-split" viewBox="-18 0 636 152" role="img" aria-labelledby="bg-fig-dc-cap">
+            <rect class="pn" x="0" y="1" width="150" height="150" rx="8"/>
+            <rect class="pn" x="166" y="1" width="268" height="150" rx="8"/>
+            <rect class="pn" x="450" y="1" width="150" height="150" rx="8"/>
+            <path class="el" d="M30 107 V67 H46"/>
+            <path class="el" d="M46 67 L48.1 61 L52.4 73 L56.6 61 L60.9 73 L65.1 61 L69.4 73 L73.6 61 L77.9 73 L80 67"/>
+            <path class="el" d="M80 67 H98"/>
+            <circle class="tm" cx="102.5" cy="67" r="4.5"/>
+            <path class="el" d="M107 67 H146"/>
+            <path class="el" d="M15 107 H45"/><path class="el pl" d="M22 115 H38"/>
+            <path class="el" d="M30 115 V133"/>
+            <path class="el" d="M17 133 H43 M22 139 H38 M27 145 H33"/>
+            <path class="ar" d="M17 79 l6 8 h-3.5 v8 h-5 v-8 h-3.5 Z"/>
+            <text class="sym" x="11" y="95" text-anchor="end">I<tspan class="sb" dx="1" baseline-shift="sub">1</tspan></text>
+            <text class="sym" x="16" y="123" text-anchor="end">E<tspan class="sb" dx="1" baseline-shift="sub">1</tspan></text>
+            <text class="sym" x="63" y="54" text-anchor="middle">R<tspan class="sb" dx="1" baseline-shift="sub">1</tspan></text>
+            <text class="sym" x="104" y="93" text-anchor="middle">V<tspan class="sb" dx="1" baseline-shift="sub">1</tspan></text>
+            <rect class="jn" x="146" y="39" width="24" height="64" rx="2"/>
+            <rect class="jn" x="430" y="39" width="24" height="64" rx="2"/>
+            <path class="el" d="M170 67 H186"/>
+            <circle class="tm" cx="190.5" cy="67" r="4.5"/>
+            <path class="el" d="M195 67 H280"/>
+            <path class="el" d="M280 67 L282.5 61 L287.5 73 L292.5 61 L297.5 73 L302.5 61 L307.5 73 L312.5 61 L317.5 73 L320 67"/>
+            <path class="el" d="M320 67 H405"/>
+            <circle class="tm" cx="409.5" cy="67" r="4.5"/>
+            <path class="el" d="M414 67 H430"/>
+            <path class="ar" d="M250 51 l-8 6 v-3.5 h-8 v-5 h8 v-3.5 Z"/>
+            <text class="sym sm2" x="242" y="39" text-anchor="middle">I<tspan class="sb" dx="1" baseline-shift="sub">12</tspan></text>
+            <path class="ar" d="M350 51 l8 6 v-3.5 h8 v-5 h-8 v-3.5 Z"/>
+            <text class="sym sm2" x="358" y="39" text-anchor="middle">I<tspan class="sb" dx="1" baseline-shift="sub">21</tspan></text>
+            <text class="sym" x="300" y="54" text-anchor="middle">R<tspan class="sb" dx="1" baseline-shift="sub">12</tspan></text>
+            <text class="sym" x="192" y="93" text-anchor="middle">V<tspan class="sb" dx="1" baseline-shift="sub">1</tspan></text>
+            <text class="sym" x="408" y="93" text-anchor="middle">V<tspan class="sb" dx="1" baseline-shift="sub">2</tspan></text>
+            <path class="el" d="M454 67 H489"/>
+            <circle class="tm" cx="493.5" cy="67" r="4.5"/>
+            <path class="el" d="M498 67 H516"/>
+            <path class="el" d="M516 67 L518.1 61 L522.4 73 L526.6 61 L530.9 73 L535.1 61 L539.4 73 L543.6 61 L547.9 73 L550 67"/>
+            <path class="el" d="M550 67 H570 V107"/>
+            <path class="el" d="M555 107 H585"/><path class="el pl" d="M562 115 H578"/>
+            <path class="el" d="M570 115 V133"/>
+            <path class="el" d="M557 133 H583 M562 139 H578 M567 145 H573"/>
+            <path class="ar" d="M584 79 l6 8 h-3.5 v8 h-5 v-8 h-3.5 Z"/>
+            <text class="sym" x="590" y="95">I<tspan class="sb" dx="1" baseline-shift="sub">2</tspan></text>
+            <text class="sym" x="584" y="123">E<tspan class="sb" dx="1" baseline-shift="sub">2</tspan></text>
+            <text class="sym" x="533" y="54" text-anchor="middle">R<tspan class="sb" dx="1" baseline-shift="sub">2</tspan></text>
+            <text class="sym" x="492" y="93" text-anchor="middle">V<tspan class="sb" dx="1" baseline-shift="sub">2</tspan></text>
+            </svg>
+            <div class="bg-eq-row">
+              <div class="bg-math" data-tex="I_1 = \frac{E_1 - V_1}{R_1}"></div>
+              <div class="bg-math" data-tex="\begin{bmatrix} I_{12} \\ I_{21} \end{bmatrix} = \begin{bmatrix} 1/R_{12} &amp; -1/R_{12} \\ -1/R_{12} &amp; 1/R_{12} \end{bmatrix} \begin{bmatrix} V_1 \\ V_2 \end{bmatrix}"></div>
+              <div class="bg-math" data-tex="I_2 = \frac{E_2 - V_2}{R_2}"></div>
+            </div>
+            <p class="bg-slide-note"><span lang="en">Eliminating <span class="bg-math-inline" data-tex="V_1"></span> and <span class="bg-math-inline" data-tex="V_2"></span> gives the same expression.</span><span lang="ja">電圧 <span class="bg-math-inline" data-tex="V_1"></span>、<span class="bg-math-inline" data-tex="V_2"></span> を消去すると、同じ式が得られます。</span></p>
+            <div class="bg-math" data-tex="I_1 = \frac{E_1 - E_2}{R_1 + R_{12} + R_2}"></div>
+          </div>
+        </div>
+        <figcaption id="bg-fig-dc-cap"><span lang="en">The same current found in two ways: from the whole circuit at once (left), and from the equations of its three parts, joined by the voltages of the junctions (right).</span><span lang="ja">同じ電流を 2 通りに求めた図です。左は回路全体から一度に、右は回路を三つの部分に分け、中継点の電圧でつないだ方程式から求めます。</span></figcaption>
+      </figure>
+      <p lang="en">The circuit on the left is a single loop, and Ohm's law gives the current at once. On the right the same circuit is cut at the two junctions, and their voltages <span class="bg-math-inline" data-tex="V_1"></span> and <span class="bg-math-inline" data-tex="V_2"></span> are taken as intermediate variables. Each part then has an equation of its own: the source on the left gives <span class="bg-math-inline" data-tex="I_1"></span> from <span class="bg-math-inline" data-tex="V_1"></span>, the source on the right gives <span class="bg-math-inline" data-tex="I_2"></span> from <span class="bg-math-inline" data-tex="V_2"></span>, and the resistor <span class="bg-math-inline" data-tex="R_{12}"></span> in the middle relates the currents <span class="bg-math-inline" data-tex="I_{12}"></span> and <span class="bg-math-inline" data-tex="I_{21}"></span> flowing into it at its two ends to <span class="bg-math-inline" data-tex="V_1"></span> and <span class="bg-math-inline" data-tex="V_2"></span>. At each junction the current that comes in goes out, <span class="bg-math-inline" data-tex="I_1 = I_{12}"></span> and <span class="bg-math-inline" data-tex="I_2 = I_{21}"></span>. Solving these equations and eliminating <span class="bg-math-inline" data-tex="V_1"></span> and <span class="bg-math-inline" data-tex="V_2"></span> gives the same current as on the left.</p>
+      <p lang="ja">左の回路は一つのループなので、オームの法則からすぐに電流が求まります。右は同じ回路を二つの中継点で切り分け、中継点の電圧 <span class="bg-math-inline" data-tex="V_1"></span>、<span class="bg-math-inline" data-tex="V_2"></span> を中間変数としたものです。すると部分ごとに式が立ちます。左の電源は <span class="bg-math-inline" data-tex="V_1"></span> から <span class="bg-math-inline" data-tex="I_1"></span> を、右の電源は <span class="bg-math-inline" data-tex="V_2"></span> から <span class="bg-math-inline" data-tex="I_2"></span> を与え、中央の抵抗 <span class="bg-math-inline" data-tex="R_{12}"></span> は両端から流れ込む電流 <span class="bg-math-inline" data-tex="I_{12}"></span>、<span class="bg-math-inline" data-tex="I_{21}"></span> を <span class="bg-math-inline" data-tex="V_1"></span>、<span class="bg-math-inline" data-tex="V_2"></span> と結び付けます。各中継点では流れ込む電流と流れ出る電流が等しく、<span class="bg-math-inline" data-tex="I_1 = I_{12}"></span>、<span class="bg-math-inline" data-tex="I_2 = I_{21}"></span> です。これらの式を解いて <span class="bg-math-inline" data-tex="V_1"></span>、<span class="bg-math-inline" data-tex="V_2"></span> を消去すると、左と同じ電流が得られます。</p>
+
+      <figure class="bg-fig">
+        <svg id="bg-svg-dc-map" viewBox="-18 0 636 392" role="img" aria-labelledby="bg-fig-map-cap">
+        <defs><marker id="bg-arr-map" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path class="hd" d="M0 0 L10 5 L0 10 Z"/></marker></defs>
+        <rect class="pn" x="0" y="1" width="150" height="150" rx="8"/>
+        <rect class="pn" x="166" y="1" width="268" height="150" rx="8"/>
+        <rect class="pn" x="450" y="1" width="150" height="150" rx="8"/>
+        <path class="el" d="M30 107 V67 H46"/>
+        <path class="el" d="M46 67 L48.1 61 L52.4 73 L56.6 61 L60.9 73 L65.1 61 L69.4 73 L73.6 61 L77.9 73 L80 67"/>
+        <path class="el" d="M80 67 H98"/>
+        <circle class="tm" cx="102.5" cy="67" r="4.5"/>
+        <path class="el" d="M107 67 H146"/>
+        <path class="el" d="M15 107 H45"/><path class="el pl" d="M22 115 H38"/>
+        <path class="el" d="M30 115 V133"/>
+        <path class="el" d="M17 133 H43 M22 139 H38 M27 145 H33"/>
+        <path class="ar" d="M17 79 l6 8 h-3.5 v8 h-5 v-8 h-3.5 Z"/>
+        <text class="sym" x="11" y="95" text-anchor="end">I<tspan class="sb" dx="1" baseline-shift="sub">1</tspan></text>
+        <text class="sym" x="16" y="123" text-anchor="end">E<tspan class="sb" dx="1" baseline-shift="sub">1</tspan></text>
+        <text class="sym" x="63" y="54" text-anchor="middle">R<tspan class="sb" dx="1" baseline-shift="sub">1</tspan></text>
+        <text class="sym" x="104" y="93" text-anchor="middle">V<tspan class="sb" dx="1" baseline-shift="sub">1</tspan></text>
+        <rect class="jn" x="146" y="39" width="24" height="64" rx="2"/>
+        <rect class="jn" x="430" y="39" width="24" height="64" rx="2"/>
+        <path class="el" d="M170 67 H186"/>
+        <circle class="tm" cx="190.5" cy="67" r="4.5"/>
+        <path class="el" d="M195 67 H280"/>
+        <path class="el" d="M280 67 L282.5 61 L287.5 73 L292.5 61 L297.5 73 L302.5 61 L307.5 73 L312.5 61 L317.5 73 L320 67"/>
+        <path class="el" d="M320 67 H405"/>
+        <circle class="tm" cx="409.5" cy="67" r="4.5"/>
+        <path class="el" d="M414 67 H430"/>
+        <path class="ar" d="M250 51 l-8 6 v-3.5 h-8 v-5 h8 v-3.5 Z"/>
+        <text class="sym sm2" x="242" y="39" text-anchor="middle">I<tspan class="sb" dx="1" baseline-shift="sub">12</tspan></text>
+        <path class="ar" d="M350 51 l8 6 v-3.5 h8 v-5 h-8 v-3.5 Z"/>
+        <text class="sym sm2" x="358" y="39" text-anchor="middle">I<tspan class="sb" dx="1" baseline-shift="sub">21</tspan></text>
+        <text class="sym" x="300" y="54" text-anchor="middle">R<tspan class="sb" dx="1" baseline-shift="sub">12</tspan></text>
+        <text class="sym" x="192" y="93" text-anchor="middle">V<tspan class="sb" dx="1" baseline-shift="sub">1</tspan></text>
+        <text class="sym" x="408" y="93" text-anchor="middle">V<tspan class="sb" dx="1" baseline-shift="sub">2</tspan></text>
+        <path class="el" d="M454 67 H489"/>
+        <circle class="tm" cx="493.5" cy="67" r="4.5"/>
+        <path class="el" d="M498 67 H516"/>
+        <path class="el" d="M516 67 L518.1 61 L522.4 73 L526.6 61 L530.9 73 L535.1 61 L539.4 73 L543.6 61 L547.9 73 L550 67"/>
+        <path class="el" d="M550 67 H570 V107"/>
+        <path class="el" d="M555 107 H585"/><path class="el pl" d="M562 115 H578"/>
+        <path class="el" d="M570 115 V133"/>
+        <path class="el" d="M557 133 H583 M562 139 H578 M567 145 H573"/>
+        <path class="ar" d="M584 79 l6 8 h-3.5 v8 h-5 v-8 h-3.5 Z"/>
+        <text class="sym" x="590" y="95">I<tspan class="sb" dx="1" baseline-shift="sub">2</tspan></text>
+        <text class="sym" x="584" y="123">E<tspan class="sb" dx="1" baseline-shift="sub">2</tspan></text>
+        <text class="sym" x="533" y="54" text-anchor="middle">R<tspan class="sb" dx="1" baseline-shift="sub">2</tspan></text>
+        <text class="sym" x="492" y="93" text-anchor="middle">V<tspan class="sb" dx="1" baseline-shift="sub">2</tspan></text>
+        <path class="bgar" d="M276 162 H324 V184 H344 L300 210 L256 184 H276 Z"/>
+        <text lang="en" class="mu" x="300" y="232" text-anchor="middle">Matched to the parts of a power system,</text><text lang="ja" class="mu" x="300" y="232" text-anchor="middle">電力系統の構成に対応付けると、</text>
+        <text lang="en" class="mu" x="300" y="252" text-anchor="middle">the dynamics of each device and of the lines can be treated separately.</text><text lang="ja" class="mu" x="300" y="252" text-anchor="middle">機器ごとの動特性と送電線の動特性を分けて考えられます。</text>
+        <rect class="pn" x="0" y="266" width="150" height="124" rx="8"/>
+        <rect class="pn" x="166" y="266" width="268" height="124" rx="8"/>
+        <rect class="pn" x="450" y="266" width="150" height="124" rx="8"/>
+        <text lang="en" class="mu" x="75" y="286" text-anchor="middle">Component 1</text><text lang="ja" class="mu" x="75" y="286" text-anchor="middle">機器 1</text>
+        <text lang="en" class="mu" x="300" y="286" text-anchor="middle">Branch</text><text lang="ja" class="mu" x="300" y="286" text-anchor="middle">ブランチ</text>
+        <text lang="en" class="mu" x="525" y="286" text-anchor="middle">Component 2</text><text lang="ja" class="mu" x="525" y="286" text-anchor="middle">機器 2</text>
+        <path class="ln" d="M196 318 Q300 340 404 318"/>
+        <path class="ln" d="M112 356 C140 356 170 326 196 318"/>
+        <path class="ln" d="M404 318 C430 326 460 358 486 362"/>
+        <g class="tw"><path d="M184 364 L193 312 L199 312 L208 364"/><path d="M181 318 H211 M185 330 H207"/><path class="lt" d="M185.5 358 L205.4 348 L187.7 339 L203 330 M206.5 358 L186.6 348 L204.3 339 L189 330"/></g>
+        <g class="tw"><path d="M392 364 L401 312 L407 312 L416 364"/><path d="M389 318 H419 M393 330 H415"/><path class="lt" d="M393.5 358 L413.4 348 L395.7 339 L411 330 M414.5 358 L394.6 348 L412.3 339 L397 330"/></g>
+        <ellipse class="gd is-gen" cx="71" cy="364" rx="55" ry="9"/><rect class="ic" x="34" y="314" width="8" height="40"/><path class="st" d="M34 320 h8 M34 328 h8"/><rect class="ic" x="52" y="314" width="8" height="40"/><path class="st" d="M52 320 h8 M52 328 h8"/><circle class="sm" cx="43" cy="309" r="4"/><circle class="sm" cx="61" cy="308" r="3.5"/><path class="ic" d="M28 364 V342 L46 334 V342 L64 334 V342 L82 334 V364 Z"/><circle class="ic" cx="102" cy="348" r="11"/><path class="ic-ln" d="M95.5 348 c2 -6 4.5 -6 6.5 0 s4.5 6 6.5 0"/><path class="ic-ln" d="M82 348 H91"/>
+        <ellipse class="gd is-load" cx="525" cy="364" rx="55" ry="9"/><path class="ic" d="M480 364 V351 L490 342 L500 351 V364 Z"/><rect class="wn" x="487" y="354" width="6" height="6"/><path class="ic" d="M504 358 V345 L515 336 L526 345 V358 Z"/><rect class="wn" x="512" y="348" width="6" height="6"/><path class="ic" d="M530 366 V353 L539 344 L548 353 V366 Z"/><rect class="wn" x="536" y="356" width="6" height="6"/><path class="ic" d="M552 366 V342 L560 336 V342 L568 336 V342 L576 336 V366 Z"/>
+        </svg>
+        <figcaption id="bg-fig-map-cap"><span lang="en">The three parts of the circuit matched to a power system: a device (component) on each side and a transmission line (branch) between them.</span><span lang="ja">回路の三つの部分を電力系統に対応付けた図です。両側が機器（component）、その間が送電線（branch）にあたります。</span></figcaption>
+      </figure>
+      <p lang="en">In a power system, a source with its resistor corresponds to a device, such as a generator or a load, and the resistor in the middle to a transmission line. Each device is described by its own equation between the voltage of its junction and the current it injects there, and the line by an equation between the voltages and the currents at its two ends. The dynamics of each device and those of the network can therefore be treated separately.</p>
+      <p lang="ja">電力系統では、電源とその抵抗が発電機や負荷などの機器に、中央の抵抗が送電線にあたります。各機器は、中継点の電圧とそこに流し込む電流の間の自分の式で表され、送電線は両端の電圧と電流の間の式で表されます。そのため、機器ごとの動特性と送電線の動特性を分けて考えられます。</p>
+
+      <figure class="bg-fig bg-slide">
+        <p class="bg-bubble"><svg class="bg-person" viewBox="0 0 20 28" aria-hidden="true" focusable="false"><circle cx="10" cy="6" r="4.5"/><path d="M10 11 V20 M3 15 H17 M10 20 L5 27 M10 20 L15 27"/></svg><span lang="en">The benefit: even for a complex topology, the model keeps the structure of the system</span><span lang="ja">利点：トポロジーが複雑になっても、構造を保ったままモデルを作れます</span></p>
+        <svg id="bg-svg-mesh" viewBox="-8 0 660 344" role="img" aria-labelledby="bg-fig-mesh-cap">
+        <rect class="bx is-net" x="200" y="8" width="240" height="328" rx="8"/>
+        <rect class="pn" x="0" y="8" width="130" height="150" rx="8"/>
+        <text lang="en" class="mu" x="12" y="28">Component</text><text lang="ja" class="mu" x="12" y="28">機器</text>
+        <path class="el" d="M30 102 V62 H46"/>
+        <path class="el" d="M46 62 L48.1 56 L52.4 68 L56.6 56 L60.9 68 L65.1 56 L69.4 68 L73.6 56 L77.9 68 L80 62"/>
+        <path class="el" d="M80 62 H98"/>
+        <circle class="tm" cx="102.5" cy="62" r="4.5"/>
+        <path class="el" d="M107 62 H150"/>
+        <path class="el" d="M15 102 H45"/><path class="el pl" d="M22 110 H38"/>
+        <path class="el" d="M30 110 V128"/>
+        <path class="el" d="M17 128 H43 M22 134 H38 M27 140 H33"/>
+        <path class="ar" d="M17 74 l6 8 h-3.5 v8 h-5 v-8 h-3.5 Z"/>
+        <text class="sym" x="11" y="90" text-anchor="end">I<tspan class="sb" dx="1" baseline-shift="sub">i</tspan></text>
+        <text class="sym" x="16" y="118" text-anchor="end">E<tspan class="sb" dx="1" baseline-shift="sub">i</tspan></text>
+        <text class="sym" x="63" y="49" text-anchor="middle">R<tspan class="sb" dx="1" baseline-shift="sub">i</tspan></text>
+        <text class="sym" x="104" y="88" text-anchor="middle">V<tspan class="sb" dx="1" baseline-shift="sub">i</tspan></text>
+        <rect class="pn" x="0" y="186" width="130" height="150" rx="8"/>
+        <text lang="en" class="mu" x="12" y="206">Component</text><text lang="ja" class="mu" x="12" y="206">機器</text>
+        <path class="el" d="M30 280 V240 H46"/>
+        <path class="el" d="M46 240 L48.1 234 L52.4 246 L56.6 234 L60.9 246 L65.1 234 L69.4 246 L73.6 234 L77.9 246 L80 240"/>
+        <path class="el" d="M80 240 H98"/>
+        <circle class="tm" cx="102.5" cy="240" r="4.5"/>
+        <path class="el" d="M107 240 H150"/>
+        <path class="el" d="M15 280 H45"/><path class="el pl" d="M22 288 H38"/>
+        <path class="el" d="M30 288 V306"/>
+        <path class="el" d="M17 306 H43 M22 312 H38 M27 318 H33"/>
+        <path class="ar" d="M17 252 l6 8 h-3.5 v8 h-5 v-8 h-3.5 Z"/>
+        <text class="sym" x="11" y="268" text-anchor="end">I<tspan class="sb" dx="1" baseline-shift="sub">j</tspan></text>
+        <text class="sym" x="16" y="296" text-anchor="end">E<tspan class="sb" dx="1" baseline-shift="sub">j</tspan></text>
+        <text class="sym" x="63" y="227" text-anchor="middle">R<tspan class="sb" dx="1" baseline-shift="sub">j</tspan></text>
+        <text class="sym" x="104" y="266" text-anchor="middle">V<tspan class="sb" dx="1" baseline-shift="sub">j</tspan></text>
+        <rect class="pn" x="510" y="8" width="130" height="150" rx="8"/>
+        <text lang="en" class="mu" x="628" y="28" text-anchor="end">Component</text><text lang="ja" class="mu" x="628" y="28" text-anchor="end">機器</text>
+        <path class="el" d="M490 62 H533"/>
+        <circle class="tm" cx="537.5" cy="62" r="4.5"/>
+        <path class="el" d="M542 62 H560"/>
+        <path class="el" d="M560 62 L562.1 56 L566.4 68 L570.6 56 L574.9 68 L579.1 56 L583.4 68 L587.6 56 L591.9 68 L594 62"/>
+        <path class="el" d="M594 62 H610 V102"/>
+        <path class="el" d="M595 102 H625"/><path class="el pl" d="M602 110 H618"/>
+        <path class="el" d="M610 110 V128"/>
+        <path class="el" d="M597 128 H623 M602 134 H618 M607 140 H613"/>
+        <path class="ar" d="M624 74 l6 8 h-3.5 v8 h-5 v-8 h-3.5 Z"/>
+        <text class="sym" x="630" y="90">I<tspan class="sb" dx="1" baseline-shift="sub">k</tspan></text>
+        <text class="sym" x="624" y="118">E<tspan class="sb" dx="1" baseline-shift="sub">k</tspan></text>
+        <text class="sym" x="577" y="49" text-anchor="middle">R<tspan class="sb" dx="1" baseline-shift="sub">k</tspan></text>
+        <text class="sym" x="536" y="88" text-anchor="middle">V<tspan class="sb" dx="1" baseline-shift="sub">k</tspan></text>
+        <rect class="pn" x="510" y="186" width="130" height="150" rx="8"/>
+        <text lang="en" class="mu" x="628" y="206" text-anchor="end">Component</text><text lang="ja" class="mu" x="628" y="206" text-anchor="end">機器</text>
+        <path class="el" d="M490 240 H533"/>
+        <circle class="tm" cx="537.5" cy="240" r="4.5"/>
+        <path class="el" d="M542 240 H560"/>
+        <path class="el" d="M560 240 L562.1 234 L566.4 246 L570.6 234 L574.9 246 L579.1 234 L583.4 246 L587.6 234 L591.9 246 L594 240"/>
+        <path class="el" d="M594 240 H610 V280"/>
+        <path class="el" d="M595 280 H625"/><path class="el pl" d="M602 288 H618"/>
+        <path class="el" d="M610 288 V306"/>
+        <path class="el" d="M597 306 H623 M602 312 H618 M607 318 H613"/>
+        <path class="ar" d="M624 252 l6 8 h-3.5 v8 h-5 v-8 h-3.5 Z"/>
+        <text class="sym" x="630" y="268">I<tspan class="sb" dx="1" baseline-shift="sub">l</tspan></text>
+        <text class="sym" x="624" y="296">E<tspan class="sb" dx="1" baseline-shift="sub">l</tspan></text>
+        <text class="sym" x="577" y="227" text-anchor="middle">R<tspan class="sb" dx="1" baseline-shift="sub">l</tspan></text>
+        <text class="sym" x="536" y="266" text-anchor="middle">V<tspan class="sb" dx="1" baseline-shift="sub">l</tspan></text>
+        <rect class="busbx" x="150" y="32" width="24" height="76" rx="2"/>
+        <text lang="en" class="on" x="162" y="70" text-anchor="middle" transform="rotate(-90 162 70)">bus</text>
+        <text lang="ja" class="on" x="162" y="70" text-anchor="middle" transform="rotate(-90 162 70)">母線</text>
+        <rect class="busbx" x="150" y="210" width="24" height="76" rx="2"/>
+        <text lang="en" class="on" x="162" y="248" text-anchor="middle" transform="rotate(-90 162 248)">bus</text>
+        <text lang="ja" class="on" x="162" y="248" text-anchor="middle" transform="rotate(-90 162 248)">母線</text>
+        <rect class="busbx" x="466" y="32" width="24" height="76" rx="2"/>
+        <text lang="en" class="on" x="478" y="70" text-anchor="middle" transform="rotate(-90 478 70)">bus</text>
+        <text lang="ja" class="on" x="478" y="70" text-anchor="middle" transform="rotate(-90 478 70)">母線</text>
+        <rect class="busbx" x="466" y="210" width="24" height="76" rx="2"/>
+        <text lang="en" class="on" x="478" y="248" text-anchor="middle" transform="rotate(-90 478 248)">bus</text>
+        <text lang="ja" class="on" x="478" y="248" text-anchor="middle" transform="rotate(-90 478 248)">母線</text>
+        <path class="el" d="M174 46 H181.5"/>
+        <path class="el" d="M174 88 H181.5"/>
+        <path class="el" d="M174 224 H181.5"/>
+        <path class="el" d="M174 266 H181.5"/>
+        <path class="el" d="M458.5 46 H466"/>
+        <path class="el" d="M458.5 88 H466"/>
+        <path class="el" d="M458.5 224 H466"/>
+        <path class="el" d="M458.5 266 H466"/>
+        <path class="el" d="M190.5 46 H300"/><path class="el" d="M300 46 L302.5 40 L307.5 52 L312.5 40 L317.5 52 L322.5 40 L327.5 52 L332.5 40 L337.5 52 L340 46"/><path class="el" d="M340 46 H449.5"/>
+        <text class="sym" x="320" y="72" text-anchor="middle">R<tspan class="sb" dx="1" baseline-shift="sub">ik</tspan></text>
+        <path class="el" d="M190.5 88 H250 V146"/><path class="el" d="M250 146 L256 148.5 L244 153.5 L256 158.5 L244 163.5 L256 168.5 L244 173.5 L256 178.5 L244 183.5 L250 186"/><path class="el" d="M250 186 V224 H190.5"/>
+        <text class="sym" x="238" y="172" text-anchor="end">R<tspan class="sb" dx="1" baseline-shift="sub">ij</tspan></text>
+        <path class="el" d="M449.5 88 H390 V146"/><path class="el" d="M390 146 L396 148.5 L384 153.5 L396 158.5 L384 163.5 L396 168.5 L384 173.5 L396 178.5 L384 183.5 L390 186"/><path class="el" d="M390 186 V224 H449.5"/>
+        <text class="sym" x="402" y="172">R<tspan class="sb" dx="1" baseline-shift="sub">kl</tspan></text>
+        <path class="el" d="M190.5 266 H300"/><path class="el" d="M300 266 L302.5 260 L307.5 272 L312.5 260 L317.5 272 L322.5 260 L327.5 272 L332.5 260 L337.5 272 L340 266"/><path class="el" d="M340 266 H449.5"/>
+        <text class="sym" x="320" y="252" text-anchor="middle">R<tspan class="sb" dx="1" baseline-shift="sub">jl</tspan></text>
+        <circle class="tm" cx="186" cy="46" r="4.5"/>
+        <circle class="tm" cx="186" cy="88" r="4.5"/>
+        <circle class="tm" cx="186" cy="224" r="4.5"/>
+        <circle class="tm" cx="186" cy="266" r="4.5"/>
+        <circle class="tm" cx="454" cy="46" r="4.5"/>
+        <circle class="tm" cx="454" cy="88" r="4.5"/>
+        <circle class="tm" cx="454" cy="224" r="4.5"/>
+        <circle class="tm" cx="454" cy="266" r="4.5"/>
+        <text lang="en" class="nm" x="320" y="176" text-anchor="middle">Network</text><text lang="ja" class="nm" x="320" y="176" text-anchor="middle">ネットワーク</text>
+        </svg>
+        <div class="bg-eq-cards">
+          <div class="bg-eq-card">
+            <p class="bg-slide-head"><span lang="en">Output equation of each device</span><span lang="ja">機器ごとの出力方程式</span></p>
+            <div class="bg-math" data-tex="I_x = \frac{E_x - V_x}{R_x}, \quad x \in \{i, j, k, l\}"></div>
+          </div>
+          <div class="bg-eq-card is-net">
+            <p class="bg-slide-head"><span lang="en">Algebraic equation of the network</span><span lang="ja">送電線の代数方程式</span></p>
+            <div class="bg-math" data-tex="\begin{bmatrix} I_i \\ I_j \\ I_k \\ I_l \end{bmatrix} = \begin{bmatrix} 1/R_{ij} + 1/R_{ik} &amp; -1/R_{ij} &amp; -1/R_{ik} &amp; 0 \\ -1/R_{ij} &amp; 1/R_{ij} + 1/R_{jl} &amp; 0 &amp; -1/R_{jl} \\ -1/R_{ik} &amp; 0 &amp; 1/R_{ik} + 1/R_{kl} &amp; -1/R_{kl} \\ 0 &amp; -1/R_{jl} &amp; -1/R_{kl} &amp; 1/R_{jl} + 1/R_{kl} \end{bmatrix} \begin{bmatrix} V_i \\ V_j \\ V_k \\ V_l \end{bmatrix}"></div>
+          </div>
+        </div>
+        <p class="bg-callout"><span lang="en">In a power system these junctions are called buses, and the whole system is modelled with the bus voltages as algebraic variables.</span><span lang="ja">この接続点を電力系統では「母線」と呼び、母線の電圧を代数変数として系統の数理モデルを作ります。</span></p>
+        <figcaption id="bg-fig-mesh-cap"><span lang="en">Four devices <span class="bg-math-inline" data-tex="i, j, k, l"></span> connected through a network of resistors. Each device keeps its own equation, and the network gives one linear equation between the currents and the voltages of the junctions.</span><span lang="ja">4 つの機器 <span class="bg-math-inline" data-tex="i, j, k, l"></span> を抵抗のネットワークでつないだ図です。各機器は自分の式をもち、ネットワークは中継点の電流と電圧の間の一つの線形な式を与えます。</span></figcaption>
+      </figure>
+      <p lang="en">The same holds for a network of any topology. Each device keeps its own output equation, and the network gives one linear equation between the currents injected at the junctions and their voltages. An off-diagonal entry of its matrix is nonzero only where two junctions are joined by a resistor (here <span class="bg-math-inline" data-tex="i"></span> and <span class="bg-math-inline" data-tex="l"></span>, and <span class="bg-math-inline" data-tex="j"></span> and <span class="bg-math-inline" data-tex="k"></span>, are not), so the matrix follows the topology. Adding a device adds its equation, and adding or removing a line changes only the matrix; the equations of the other parts stay as they are. A model of this form keeps the structure of the system and is called a structure-preserving model. In a power system the junctions are the buses, the resistors become complex impedances, and the matrix becomes the bus admittance matrix <span class="bg-math-inline" data-tex="Y"></span> (Section 3).</p>
+      <p lang="ja">どんなトポロジーのネットワークでも同じです。各機器は自分の出力方程式をもち、ネットワークは中継点に流し込む電流と中継点の電圧の間の一つの線形な式を与えます。その行列の非対角成分は、二つの中継点が抵抗でつながっているときだけ 0 でない値をもつので（この図では <span class="bg-math-inline" data-tex="i"></span> と <span class="bg-math-inline" data-tex="l"></span>、<span class="bg-math-inline" data-tex="j"></span> と <span class="bg-math-inline" data-tex="k"></span> はつながっていません）、行列はトポロジーをそのまま表します。機器を加えればその式が加わり、送電線を加えたり外したりしても行列が変わるだけで、ほかの部分の式はそのままです。このように系統の構造を保ったモデルを、構造保存型モデルと呼びます。電力系統では中継点が母線、抵抗が複素インピーダンスになり、行列は母線アドミタンス行列 <span class="bg-math-inline" data-tex="Y"></span> になります（3 節）。</p>
+      <p lang="en">GUILDA keeps the bus voltages as variables in this way. Each device is described only through the voltage of its own bus and the current it injects into that bus. Device models can therefore be written, added and replaced one by one, and a change of the network, such as a fault or an opened line, changes only the algebraic part.</p>
+      <p lang="ja">GUILDA もこのように母線電圧を変数として残します。各機器は自分の母線の電圧と、その母線に流し込む電流だけで記述できます。そのため機器のモデルを一つずつ書き、追加し、差し替えることができ、地絡や線路の開放のようなネットワークの変化は代数方程式の側だけを変えます。</p>
 
       <figure class="bg-fig">
         <svg viewBox="0 0 680 360" role="img" aria-labelledby="bg-fig-structure-cap">
@@ -1170,11 +1505,10 @@ res.plot_eigenvalue();</code></pre>
           <text lang="ja" class="mu" x="22" y="188">状態なし、u = (R, X)</text>
 
           <rect class="bx is-dev" x="10" y="224" width="250" height="76" rx="6"/>
-          <text lang="en" class="nm" x="22" y="248">Inverter</text>
-          <text lang="ja" class="nm" x="22" y="248">インバータ</text>
-          <text class="mono" x="22" y="270">gfl-static</text>
-          <text lang="en" class="mu" x="22" y="290">no state, u = (Pref, Qref)</text>
-          <text lang="ja" class="mu" x="22" y="290">状態なし、u = (Pref, Qref)</text>
+          <text lang="en" class="nm" x="22" y="248">Generator</text>
+          <text lang="ja" class="nm" x="22" y="248">発電機</text>
+          <text class="mono" x="22" y="270">gen-1axis</text>
+          <text class="mu" x="22" y="290">x = (delta, omega, Eq), u = (Pmech, Vfield)</text>
 
           <!-- bus bars -->
           <path class="bus" d="M340 30 V86 M340 132 V188 M340 234 V290"/>
@@ -1229,8 +1563,24 @@ res.plot_eigenvalue();</code></pre>
       <p lang="ja">交流の電圧は系統周波数 <span class="bg-math-inline" data-tex="\omega_0"></span>（50 Hz または 60 Hz。<code>PowerNetwork</code> の <code>tab_parameter.base</code> の <code>Hz</code> で、<code>get_Hz()</code> で読めます）で振動します。振幅と位相がゆっくり変わる正弦波は、フェーザと呼ぶ複素数で表します。</p>
       <div class="bg-math" data-tex="v(t) = \sqrt{2}\,|V|\cos(2\pi\omega_0 t + \theta) \quad\longleftrightarrow\quad V = |V|e^{j\theta} = V_\mathrm{re} + jV_\mathrm{im}"></div>
       <figure class="bg-fig">
-        <img src="./images/background/phasor-ac.gif" width="720" height="334" loading="lazy" alt="Animation: a vector rotating in the complex plane on the left, and on the right the AC voltage against time, traced by the projection of the tip of the vector" data-alt-ja="アニメーション。左は複素平面上で回転するベクトル、右はそのベクトルの先端を射影して描いた交流電圧の時間波形です。">
-        <figcaption><span lang="en">An AC voltage as a rotating vector. The projection of its tip traces the sinusoid, so the magnitude and the angle of the vector describe the voltage. (Labels: フェーザ phasor, 交流電源 AC source, 時間 time.)</span><span lang="ja">交流電圧を回転するベクトルで表した図です。ベクトルの先端を射影すると正弦波になるので、電圧はベクトルの大きさと角度で表せます。</span></figcaption>
+        <svg id="bg-svg-phasor-ac" viewBox="0 0 720 340" role="img" aria-labelledby="bg-fig-phasor-ac-cap">
+        <defs><marker id="bg-arr-ax" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="hd" d="M0 1 L10 5 L0 9 Z"/></marker></defs>
+        <text lang="en" class="nm" x="40" y="26">Phasor</text><text lang="ja" class="nm" x="40" y="26">フェーザ</text>
+        <text lang="en" class="nm" x="344" y="26">AC voltage</text><text lang="ja" class="nm" x="344" y="26">交流電圧</text>
+        <g class="pg"><circle cx="160" cy="176" r="27.5"/><circle cx="160" cy="176" r="55"/><circle cx="160" cy="176" r="82.5"/><circle cx="160" cy="176" r="110"/><path d="M187.5 176 L270 176 M183.8 162.2 L255.3 121 M173.8 152.2 L215 80.7 M160 148.5 L160 66 M146.2 152.2 L105 80.7 M136.2 162.2 L64.7 121 M132.5 176 L50 176 M136.2 189.8 L64.7 231 M146.2 199.8 L105 271.3 M160 203.5 L160 286 M173.8 199.8 L215 271.3 M183.8 189.8 L255.3 231"/></g>
+        <path class="ln" d="M34 176 H292" marker-end="url(#bg-arr-ax)"/>
+        <path class="ln" d="M160 298 V50" marker-end="url(#bg-arr-ax)"/>
+        <text class="sym" x="288" y="168">Re</text>
+        <text class="sym" x="168" y="60">Im</text>
+        <path class="ln" d="M340 176 H706" marker-end="url(#bg-arr-ax)"/>
+        <path class="ln" d="M340 304 V44" marker-end="url(#bg-arr-ax)"/>
+        <text lang="en" class="mu" x="706" y="216" text-anchor="end">time t</text><text lang="ja" class="mu" x="706" y="216" text-anchor="end">時間 t</text>
+        <path class="wave" data-x0="340" data-x1="672" data-cy="176" data-r="110" d=""/>
+        <path class="proj" d=""/>
+        <path class="vec" data-cx="160" data-cy="176" d=""/>
+        <circle class="tip" r="5"/><circle class="tip tip2" r="5"/>
+        </svg>
+        <figcaption id="bg-fig-phasor-ac-cap"><span lang="en">An AC voltage as a rotating vector. The projection of its tip traces the sinusoid, so the magnitude and the angle of the vector describe the voltage.</span><span lang="ja">交流電圧を回転するベクトルで表した図です。ベクトルの先端を射影すると正弦波になるので、電圧はベクトルの大きさと角度で表せます。</span></figcaption>
       </figure>
       <p lang="en">The vectors of all buses rotate together at the network frequency. Seen from a frame that rotates with them, a steady AC voltage stands still at its phasor, and only changes of the magnitude or the angle move it.</p>
       <p lang="ja">すべての母線のベクトルは、系統周波数でそろって回転します。これらと一緒に回転する座標系から見ると、定常な交流電圧はフェーザの位置に静止し、振幅や位相角が変わったときだけ動きます。</p>
@@ -1321,27 +1671,29 @@ res.plot_eigenvalue();</code></pre>
       <h2 id="bg-device"><span lang="en">4. A device: an input-output system at its bus</span><span lang="ja">4. 機器：母線につながる入出力システム</span></h2>
       <p lang="en">In GUILDA a device connected to a bus is a <a href="_GUILDAdoc/class.html?class=Component"><code>Component</code></a>, added with <code>Bus.add_component</code> and a model key. It is a dynamical system with the state <span class="bg-math-inline" data-tex="x"></span>; its inputs are the voltage <span class="bg-math-inline" data-tex="V"></span> of its bus and the input signals <span class="bg-math-inline" data-tex="u"></span>, and its output is the current <span class="bg-math-inline" data-tex="I"></span> it injects into the bus (positive for generation). It may also have output signals <span class="bg-math-inline" data-tex="y"></span> that controllers read.</p>
       <p lang="ja">GUILDA では、母線につながる機器は <a href="_GUILDAdoc/class.html?class=Component"><code>Component</code></a> で、<code>Bus.add_component</code> にモデルの Key を与えて追加します。機器は状態 <span class="bg-math-inline" data-tex="x"></span> をもつ動的システムで、入力は母線の電圧 <span class="bg-math-inline" data-tex="V"></span> と入力信号 <span class="bg-math-inline" data-tex="u"></span>、出力は母線に流し込む電流 <span class="bg-math-inline" data-tex="I"></span>（発電の向きが正）です。制御器が読む出力信号 <span class="bg-math-inline" data-tex="y"></span> をもつこともあります。</p>
-      <div class="bg-math" data-tex="M\dot{x} = f(x, V, u), \qquad I = h(x, V, u), \qquad y = g(x, V)"></div>
+      <div class="bg-math" data-tex="\begin{cases} M\dot{x} = f(x, V, u) \\ I = h(x, V, u) \\ y = g(x, V) \end{cases}"></div>
       <p lang="en">These are the functions <code>fcn_Mass</code>, <code>fcn_dx</code>, <code>fcn_I</code> and <code>fcn_Y</code> of the class, and the names of <span class="bg-math-inline" data-tex="x"></span>, <span class="bg-math-inline" data-tex="u"></span> and <span class="bg-math-inline" data-tex="y"></span> are its properties <code>sv_x</code>, <code>sv_u</code> and <code>sv_y</code>. None of them takes the voltage of another bus or the current of another device: devices interact only through the network equation of Section 3. <code>GUILDA.disp_equations("gen-classical")</code> prints the equations and variables of a model key, and <code>comp.disp_io()</code> the values of <span class="bg-math-inline" data-tex="x, V, u"></span> and of <span class="bg-math-inline" data-tex="\dot{x}, I, y"></span> of a component at its equilibrium.</p>
       <p lang="ja">これらはクラスの関数 <code>fcn_Mass</code>、<code>fcn_dx</code>、<code>fcn_I</code>、<code>fcn_Y</code> で、<span class="bg-math-inline" data-tex="x"></span>、<span class="bg-math-inline" data-tex="u"></span>、<span class="bg-math-inline" data-tex="y"></span> の名前はプロパティ <code>sv_x</code>、<code>sv_u</code>、<code>sv_y</code> にあります。どの関数も、ほかの母線の電圧やほかの機器の電流を引数にとりません。機器どうしは 3 節のネットワークの式を通してだけ影響し合います。<code>GUILDA.disp_equations("gen-classical")</code> でモデルの Key の方程式と変数を、<code>comp.disp_io()</code> で機器の平衡点での <span class="bg-math-inline" data-tex="x, V, u"></span> と <span class="bg-math-inline" data-tex="\dot{x}, I, y"></span> の値を表示できます。</p>
 
       <h3><span lang="en">Generators</span><span lang="ja">発電機</span></h3>
       <p lang="en">The simplest generator model is the classical model (<a href="_GUILDAdoc/class.html?class=component.generator.classical"><code>gen-classical</code></a>). Its states are the rotor angle <span class="bg-math-inline" data-tex="\delta"></span> [rad], measured in the frame that rotates at <span class="bg-math-inline" data-tex="\omega_0"></span> like the phasors, and the speed deviation <span class="bg-math-inline" data-tex="\omega"></span> [pu]. Its inputs are the mechanical power <span class="bg-math-inline" data-tex="P_\mathrm{mech}"></span> and the field voltage <span class="bg-math-inline" data-tex="V_\mathrm{field}"></span>.</p>
       <p lang="ja">最も簡単な発電機のモデルは古典モデル（<a href="_GUILDAdoc/class.html?class=component.generator.classical"><code>gen-classical</code></a>）です。状態は、フェーザと同じく <span class="bg-math-inline" data-tex="\omega_0"></span> で回転する座標で測った回転子の位相角 <span class="bg-math-inline" data-tex="\delta"></span> [rad] と、回転速度の偏差 <span class="bg-math-inline" data-tex="\omega"></span> [pu] です。入力は機械入力 <span class="bg-math-inline" data-tex="P_\mathrm{mech}"></span> と界磁電圧 <span class="bg-math-inline" data-tex="V_\mathrm{field}"></span> です。</p>
-      <div class="bg-math" data-tex="\begin{aligned} \dot{\delta} &amp;= 2\pi\omega_0\,\omega \\ M\dot{\omega} &amp;= -D\,\omega - P + P_\mathrm{mech} \end{aligned}"></div>
-      <p lang="en"><span class="bg-math-inline" data-tex="M"></span> is the inertia constant, <span class="bg-math-inline" data-tex="D"></span> the damping coefficient and <span class="bg-math-inline" data-tex="P"></span> the active power supplied to the bus. When the two reactances of the model are equal, <span class="bg-math-inline" data-tex="X_d = X_q = X"></span>, the generator is the voltage source <span class="bg-math-inline" data-tex="V_\mathrm{field}\,e^{j\delta}"></span> behind the reactance <span class="bg-math-inline" data-tex="X"></span>:</p>
-      <p lang="ja"><span class="bg-math-inline" data-tex="M"></span> は慣性定数、<span class="bg-math-inline" data-tex="D"></span> は制動係数、<span class="bg-math-inline" data-tex="P"></span> は母線に供給する有効電力です。モデルの二つのリアクタンスが等しい場合（<span class="bg-math-inline" data-tex="X_d = X_q = X"></span>）、発電機はリアクタンス <span class="bg-math-inline" data-tex="X"></span> の背後にある電圧源 <span class="bg-math-inline" data-tex="V_\mathrm{field}\,e^{j\delta}"></span> になります。</p>
-      <div class="bg-math" data-tex="I = \frac{V_\mathrm{field}\,e^{j\delta} - V}{jX}, \qquad P = \frac{V_\mathrm{field}\,|V|}{X}\sin(\delta - \theta)"></div>
+      <p lang="en">When the two reactances of the model are equal, <span class="bg-math-inline" data-tex="X_d = X_q = X"></span>, the generator is the voltage source <span class="bg-math-inline" data-tex="V_\mathrm{field}\,e^{j\delta}"></span> behind the reactance <span class="bg-math-inline" data-tex="X"></span>, and the model is</p>
+      <p lang="ja">モデルの二つのリアクタンスが等しい場合（<span class="bg-math-inline" data-tex="X_d = X_q = X"></span>）、発電機はリアクタンス <span class="bg-math-inline" data-tex="X"></span> の背後にある電圧源 <span class="bg-math-inline" data-tex="V_\mathrm{field}\,e^{j\delta}"></span> になり、モデルは次のようになります。</p>
+      <div class="bg-math" data-tex="\begin{cases} \dot{\delta} = 2\pi\omega_0\,\omega \\ M\dot{\omega} = -D\,\omega - P + P_\mathrm{mech} \\ I = \dfrac{V_\mathrm{field}\,e^{j\delta} - V}{jX} \end{cases}"></div>
+      <p lang="en"><span class="bg-math-inline" data-tex="M"></span> is the inertia constant, <span class="bg-math-inline" data-tex="D"></span> the damping coefficient, and <span class="bg-math-inline" data-tex="P"></span> the active power supplied to the bus, the real part of <span class="bg-math-inline" data-tex="V\overline{I}"></span>:</p>
+      <p lang="ja"><span class="bg-math-inline" data-tex="M"></span> は慣性定数、<span class="bg-math-inline" data-tex="D"></span> は制動係数、<span class="bg-math-inline" data-tex="P"></span> は母線に供給する有効電力で、<span class="bg-math-inline" data-tex="V\overline{I}"></span> の実部です。</p>
+      <div class="bg-math" data-tex="P = \frac{V_\mathrm{field}\,|V|}{X}\sin(\delta - \theta)"></div>
       <p lang="en">The power depends on the angle difference <span class="bg-math-inline" data-tex="\delta - \theta"></span> between the rotor and the bus voltage. While this difference is within ±90°, a rotor that moves ahead supplies more power and is slowed down, so the generators swing against each other like masses connected by springs (<code>net.plot_spring_model</code> draws this picture of an equilibrium). Other generator models add states of the field and damper circuits: <code>gen-1axis</code> adds <code>Eq</code>, <code>gen-2axis</code> <code>Eq</code> and <code>Ed</code>, and <code>gen-park</code> <code>Eq</code>, <code>Ed</code>, <code>psiq</code> and <code>psid</code>. <code>gen-droop</code> has no inertia and only the angle <code>delta</code>.</p>
       <p lang="ja">電力は回転子と母線電圧の位相角の差 <span class="bg-math-inline" data-tex="\delta - \theta"></span> で決まります。この差が ±90° の範囲にある間は、先に進んだ回転子ほど多くの電力を送り出して減速するので、発電機どうしはばねでつながった質点のように揺れ合います（<code>net.plot_spring_model</code> は平衡点をこの見方で描きます）。ほかの発電機モデルは界磁回路や制動巻線の状態を加えたもので、<code>gen-1axis</code> は <code>Eq</code>、<code>gen-2axis</code> は <code>Eq</code> と <code>Ed</code>、<code>gen-park</code> は <code>Eq</code>、<code>Ed</code>、<code>psiq</code>、<code>psid</code> をもちます。<code>gen-droop</code> は慣性をもたず、状態は位相角 <code>delta</code> だけです。</p>
 
       <h3><span lang="en">Loads</span><span lang="ja">負荷</span></h3>
-      <p lang="en">The load models have no states; they differ in how their current depends on the bus voltage. <code>load-power</code> keeps <span class="bg-math-inline" data-tex="P"></span> and <span class="bg-math-inline" data-tex="Q"></span> constant, <code>load-current</code> keeps the in-phase and quadrature parts of the current (so <span class="bg-math-inline" data-tex="P"></span> and <span class="bg-math-inline" data-tex="Q"></span> are proportional to <span class="bg-math-inline" data-tex="|V|"></span>), <code>load-impedance</code> is a fixed impedance <span class="bg-math-inline" data-tex="R + jX"></span> (<span class="bg-math-inline" data-tex="P"></span> and <span class="bg-math-inline" data-tex="Q"></span> proportional to <span class="bg-math-inline" data-tex="|V|^2"></span>), and <code>load-ZIP</code> mixes the three. Their setpoints, such as <code>Pload</code> and <code>Qload</code>, are the inputs <span class="bg-math-inline" data-tex="u"></span>. Because <span class="bg-math-inline" data-tex="I"></span> is the current injected into the bus, the power of a consuming load is negative.</p>
-      <p lang="ja">負荷のモデルは状態をもたず、電流が母線電圧にどう依存するかで分かれます。<code>load-power</code> は <span class="bg-math-inline" data-tex="P"></span> と <span class="bg-math-inline" data-tex="Q"></span> を一定に保ち、<code>load-current</code> は電流の同相分と直交分を一定に保ち（<span class="bg-math-inline" data-tex="P"></span> と <span class="bg-math-inline" data-tex="Q"></span> は <span class="bg-math-inline" data-tex="|V|"></span> に比例）、<code>load-impedance</code> は一定のインピーダンス <span class="bg-math-inline" data-tex="R + jX"></span>（<span class="bg-math-inline" data-tex="P"></span> と <span class="bg-math-inline" data-tex="Q"></span> は <span class="bg-math-inline" data-tex="|V|^2"></span> に比例）です。<code>load-ZIP</code> はこの三つを混ぜたものです。<code>Pload</code>、<code>Qload</code> などの設定値は入力 <span class="bg-math-inline" data-tex="u"></span> です。<span class="bg-math-inline" data-tex="I"></span> は母線に流し込む電流なので、電力を消費する負荷の電力は負になります。</p>
-
-      <h3><span lang="en">Inverters</span><span lang="ja">インバータ</span></h3>
-      <p lang="en"><code>gfl-static</code> is a grid-following inverter that injects the constant power <span class="bg-math-inline" data-tex="P_\mathrm{ref} + jQ_\mathrm{ref}"></span>; it has no states. <code>gfm-vsg-classical</code> is a grid-forming inverter controlled as a virtual synchronous generator: its states <code>delta</code> and <code>omega</code> follow the swing equation of the classical model with a virtual inertia.</p>
-      <p lang="ja"><code>gfl-static</code> は一定の電力 <span class="bg-math-inline" data-tex="P_\mathrm{ref} + jQ_\mathrm{ref}"></span> を注入するグリッドフォローイング型インバータで、状態をもちません。<code>gfm-vsg-classical</code> は仮想同期発電機として制御するグリッドフォーミング型インバータで、状態 <code>delta</code> と <code>omega</code> は仮想的な慣性をもつ古典モデルの動揺方程式に従います。</p>
+      <p lang="en">The load models have no states; they differ in how their current depends on the bus voltage. Their setpoints are the inputs <span class="bg-math-inline" data-tex="u"></span>, and because <span class="bg-math-inline" data-tex="I"></span> is the current injected into the bus, the power of a consuming load is negative. <code>load-power</code> keeps the power <span class="bg-math-inline" data-tex="V\overline{I} = P_\mathrm{load} + jQ_\mathrm{load}"></span> constant, and <code>load-impedance</code> is a fixed impedance <span class="bg-math-inline" data-tex="R + jX"></span>, so its power is proportional to <span class="bg-math-inline" data-tex="|V|^2"></span>:</p>
+      <p lang="ja">負荷のモデルは状態をもたず、電流が母線電圧にどう依存するかで分かれます。設定値が入力 <span class="bg-math-inline" data-tex="u"></span> で、<span class="bg-math-inline" data-tex="I"></span> は母線に流し込む電流なので、電力を消費する負荷の電力は負になります。<code>load-power</code> は電力 <span class="bg-math-inline" data-tex="V\overline{I} = P_\mathrm{load} + jQ_\mathrm{load}"></span> を一定に保ち、<code>load-impedance</code> は一定のインピーダンス <span class="bg-math-inline" data-tex="R + jX"></span> で、電力は <span class="bg-math-inline" data-tex="|V|^2"></span> に比例します。</p>
+      <div class="bg-math" data-tex="\texttt{load-power}: \begin{cases} I = \overline{\left(\dfrac{P_\mathrm{load} + jQ_\mathrm{load}}{V}\right)} \end{cases}"></div>
+      <div class="bg-math" data-tex="\texttt{load-impedance}: \begin{cases} I = -\dfrac{V}{R + jX} \end{cases}"></div>
+      <p lang="en"><code>load-current</code> keeps the in-phase and quadrature parts <code>Ip</code> and <code>Iq</code> of the current (so <span class="bg-math-inline" data-tex="P"></span> and <span class="bg-math-inline" data-tex="Q"></span> are proportional to <span class="bg-math-inline" data-tex="|V|"></span>), and <code>load-ZIP</code> mixes the three.</p>
+      <p lang="ja"><code>load-current</code> は電流の同相分と直交分 <code>Ip</code>、<code>Iq</code> を一定に保ち（<span class="bg-math-inline" data-tex="P"></span> と <span class="bg-math-inline" data-tex="Q"></span> は <span class="bg-math-inline" data-tex="|V|"></span> に比例）、<code>load-ZIP</code> はこの三つを混ぜたものです。</p>
 
       <div class="bg-table-wrap">
         <table class="bg-table">
@@ -1358,8 +1710,6 @@ res.plot_eigenvalue();</code></pre>
             <tr><td><a href="_GUILDAdoc/class.html?class=component.load.current"><code>load-current</code></a></td><td><span lang="en">none</span><span lang="ja">なし</span></td><td><code>Ip, Iq</code></td></tr>
             <tr><td><a href="_GUILDAdoc/class.html?class=component.load.impedance"><code>load-impedance</code></a></td><td><span lang="en">none</span><span lang="ja">なし</span></td><td><code>R, X</code></td></tr>
             <tr><td><a href="_GUILDAdoc/class.html?class=component.load.ZIP"><code>load-ZIP</code></a></td><td><span lang="en">none</span><span lang="ja">なし</span></td><td><code>Pload, Qload</code></td></tr>
-            <tr><td><a href="_GUILDAdoc/class.html?class=component.GFLInverter.Static"><code>gfl-static</code></a></td><td><span lang="en">none</span><span lang="ja">なし</span></td><td><code>Pref, Qref</code></td></tr>
-            <tr><td><a href="_GUILDAdoc/class.html?class=component.GFMInverter.VSG_classical"><code>gfm-vsg-classical</code></a></td><td><code>delta, omega</code></td><td><code>Pref, Vref</code></td></tr>
           </tbody>
         </table>
       </div>
@@ -1589,6 +1939,47 @@ resDAE = net.get_sys(Type="DAE"); % keep the bus voltages as algebraic variables
     document.addEventListener('guilda-tabchange', e => {
       if (e.detail?.tabId === 'tab-background') loadBackgroundMath();
     });
+
+    // Background tab, Section 2: the AC voltage as a rotating vector. The tip of the vector is
+    // projected onto the time plot, whose curve scrolls to the right. One turn takes 2.5 s; the
+    // animation runs only while the figure is on screen, and a still frame is drawn when the
+    // reader prefers reduced motion.
+    (function () {
+      const svg = document.getElementById('bg-svg-phasor-ac');
+      if (!svg) return;
+      const wave = svg.querySelector('.wave'), vec = svg.querySelector('.vec'), proj = svg.querySelector('.proj');
+      const [tip, tip2] = svg.querySelectorAll('.tip');
+      const cx = +vec.dataset.cx, cy = +vec.dataset.cy;
+      const x0 = +wave.dataset.x0, x1 = +wave.dataset.x1, r = +wave.dataset.r;
+      const k = 2 * Math.PI / 90;   // four periods on the time axis
+      function draw(phi) {
+        const tx = cx + r * Math.cos(phi), ty = cy - r * Math.sin(phi);
+        let d = '';
+        for (let x = x0; x <= x1; x += 2) d += `${x === x0 ? 'M' : 'L'}${x} ${(cy - r * Math.sin(phi - k * (x - x0))).toFixed(1)} `;
+        wave.setAttribute('d', d);
+        vec.setAttribute('d', `M${cx} ${cy} L${tx.toFixed(1)} ${ty.toFixed(1)}`);
+        proj.setAttribute('d', `M${tx.toFixed(1)} ${ty.toFixed(1)} H${x0}`);
+        tip.setAttribute('cx', tx.toFixed(1)); tip.setAttribute('cy', ty.toFixed(1));
+        tip2.setAttribute('cx', x0); tip2.setAttribute('cy', ty.toFixed(1));
+      }
+      draw(Math.PI * 2 / 9);
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+      let running = false, start = null, offset = Math.PI * 2 / 9;
+      function step(t) {
+        if (!running) return;
+        if (start === null) start = t;
+        draw(offset + 2 * Math.PI * (t - start) / 2500);
+        requestAnimationFrame(step);
+      }
+      new IntersectionObserver(entries => {
+        const visible = entries.some(e => e.isIntersecting);
+        if (visible && !running) { running = true; start = null; requestAnimationFrame(step); }
+        if (!visible && running) {
+          running = false;
+          offset = Number.isFinite(+tip.getAttribute('cx')) ? Math.atan2(cy - +tip.getAttribute('cy'), +tip.getAttribute('cx') - cx) : offset;
+        }
+      }).observe(svg);
+    })();
 
     // The analysis of a Step or a course (its "analyses" in database/list_Tutorials.js): the class
     // that gives an item the colour of its first analysis, and one label (.an-chip) per analysis.
