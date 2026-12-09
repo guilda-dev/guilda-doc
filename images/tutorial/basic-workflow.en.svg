@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1418" width="720" height="1418" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 1296" width="1100" height="1296" role="img" aria-labelledby="t d">
   <title id="t">Basic workflow of GUILDA</title>
-  <desc id="d">Flowchart: build or load a network, add controllers, check and edit the network data, power flow and initialization, time-domain simulation, visualize the results, other analyses (linearization, optimal power flow, continuation power flow), settings and data I/O. It follows the order of tutorial Steps 1 to 12. Colours stand for classes.</desc>
+  <desc id="d">Flowchart: build or load a network, add controllers, check and edit the network data, power flow and initialization; then a time-domain simulation, linearization, optimal power flow or continuation power flow, each with its result class (ResultODE, ResultLIN, ResultOPF, ResultCPF) to check and plot the results. It follows the order of tutorial Steps 1 to 10. Colours stand for classes.</desc>
   <style>
     .h { font-family: -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #1B2127; }
     .t { font-family: -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #1B2127; }
@@ -14,7 +14,7 @@
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#5A6570"/></marker>
   </defs>
-  <rect x="0.5" y="0.5" width="719" height="1417" rx="6" fill="#FFFFFF" stroke="#DADFE4"/>
+  <rect x="0.5" y="0.5" width="1099" height="1295" rx="6" fill="#FFFFFF" stroke="#DADFE4"/>
   <rect x="24" y="13" width="12" height="12" rx="2" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
   <text class="lg" x="41" y="23">PowerNetwork</text>
   <rect x="129.0" y="13" width="12" height="12" rx="2" fill="#FBE8D8" stroke="#C2682A" stroke-width="1.5"/>
@@ -27,121 +27,145 @@
   <text class="lg" x="353.0" y="23">LocalController / GlobalController</text>
   <rect x="573.0" y="13" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#8A949E" stroke-width="1.5"/>
   <text class="lg" x="590.0" y="23">Scenario</text>
-  <rect x="12" y="44" width="696" height="332" rx="4" fill="#F5F6F7"/>
+  <rect x="12" y="44" width="1076" height="332" rx="4" fill="#F5F6F7"/>
   <text class="h" x="24" y="65">1  Build or load a network</text>
-  <rect x="250" y="76" width="220" height="28" rx="14" fill="#FFFFFF" stroke="#1B2127" stroke-width="1.5"/>
-  <text class="t" x="360.0" y="94.5" text-anchor="middle">Build your own network?</text>
-  <path class="ln" d="M250 90 H134 V128" marker-end="url(#a)"/>
-  <path class="ln" d="M470 90 H498 V128" marker-end="url(#a)"/>
-  <text class="yn" x="142" y="106">No</text>
-  <text class="yn" x="506" y="106">Yes</text>
-  <rect x="24" y="130" width="220" height="58" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
-  <text class="t" x="36" y="148">Load a packaged network</text>
-  <text class="c" x="36" y="166">net = network.IEEE14bus();</text>
-  <text class="cm" x="36" y="181">% IEEE9bus, IEEE68bus, ...</text>
-  <rect x="300" y="130" width="396" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
-  <text class="t" x="312" y="148">Create the network</text>
-  <text class="c" x="312" y="166">net = PowerNetwork("TestSystem");</text>
-  <path class="ln" d="M498 174 V186" marker-end="url(#a)"/>
-  <rect x="300" y="188" width="396" height="44" rx="4" fill="#FBE8D8" stroke="#C2682A" stroke-width="1.5"/>
-  <text class="t" x="312" y="206">Add buses</text>
-  <text class="c" x="312" y="224">bus1 = net.add_bus();</text>
-  <path class="ln" d="M498 232 V244" marker-end="url(#a)"/>
-  <rect x="300" y="246" width="396" height="44" rx="4" fill="#F8F0D2" stroke="#B08A18" stroke-width="1.5"/>
-  <text class="t" x="312" y="264">Add branches</text>
-  <text class="c" x="312" y="282">net.add_branch("pi", [1, 2]);</text>
-  <path class="ln" d="M498 290 V302" marker-end="url(#a)"/>
-  <rect x="300" y="304" width="396" height="44" rx="4" fill="#E4EFE6" stroke="#2E6B3F" stroke-width="1.5"/>
-  <text class="t" x="312" y="322">Add components to buses by Key</text>
-  <text class="c" x="312" y="340">bus1.add_component("gen-park");</text>
-  <rect x="12" y="388" width="696" height="128" rx="4" fill="#F5F6F7"/>
+  <rect x="440" y="76" width="220" height="28" rx="14" fill="#FFFFFF" stroke="#1B2127" stroke-width="1.5"/>
+  <text class="t" x="550" y="94.5" text-anchor="middle">Build your own network?</text>
+  <path class="ln" d="M440 90 H324 V128" marker-end="url(#a)"/>
+  <path class="ln" d="M660 90 H688 V128" marker-end="url(#a)"/>
+  <text class="yn" x="332" y="106">No</text>
+  <text class="yn" x="696" y="106">Yes</text>
+  <rect x="214" y="130" width="220" height="58" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="226" y="148">Load a packaged network</text>
+  <text class="c" x="226" y="166">net = network.IEEE14bus();</text>
+  <text class="cm" x="226" y="181">% IEEE9bus, IEEE68bus, ...</text>
+  <rect x="490" y="130" width="396" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="502" y="148">Create the network</text>
+  <text class="c" x="502" y="166">net = PowerNetwork("TestSystem");</text>
+  <path class="ln" d="M688 174 V186" marker-end="url(#a)"/>
+  <rect x="490" y="188" width="396" height="44" rx="4" fill="#FBE8D8" stroke="#C2682A" stroke-width="1.5"/>
+  <text class="t" x="502" y="206">Add buses</text>
+  <text class="c" x="502" y="224">bus1 = net.add_bus();</text>
+  <path class="ln" d="M688 232 V244" marker-end="url(#a)"/>
+  <rect x="490" y="246" width="396" height="44" rx="4" fill="#F8F0D2" stroke="#B08A18" stroke-width="1.5"/>
+  <text class="t" x="502" y="264">Add branches</text>
+  <text class="c" x="502" y="282">net.add_branch("pi", [1, 2]);</text>
+  <path class="ln" d="M688 290 V302" marker-end="url(#a)"/>
+  <rect x="490" y="304" width="396" height="44" rx="4" fill="#E4EFE6" stroke="#2E6B3F" stroke-width="1.5"/>
+  <text class="t" x="502" y="322">Add components to buses by Key</text>
+  <text class="c" x="502" y="340">bus1.add_component("gen-park");</text>
+  <rect x="12" y="388" width="1076" height="128" rx="4" fill="#F5F6F7"/>
   <text class="h" x="24" y="409">2  Add controllers (optional)</text>
-  <path class="ln" d="M134 188 V364 H498"/>
-  <path class="ln" d="M498 348 V364"/>
-  <circle cx="360" cy="364" r="3" fill="#5A6570"/>
-  <path class="ln" d="M360 364 V420 M184 420 H536"/>
-  <path class="ln" d="M184 420 V430" marker-end="url(#a)"/>
-  <path class="ln" d="M536 420 V430" marker-end="url(#a)"/>
-  <rect x="24" y="432" width="320" height="58" rx="4" fill="#E2EBF5" stroke="#0059A7" stroke-width="1.5"/>
-  <text class="t" x="36" y="450">Local controller: add to a component by Key</text>
-  <text class="c" x="36" y="468">gen = net.a_Bus{1}.a_Component{1};</text>
-  <text class="c" x="36" y="483">gen.add_local_controller("avr-ST1");</text>
-  <rect x="376" y="432" width="320" height="58" rx="4" fill="#E2EBF5" stroke="#0059A7" stroke-width="1.5"/>
-  <text class="t" x="388" y="450">Global controller: add to the network</text>
-  <text class="c" x="388" y="468">net.add_global_controller("agc-PI", {gen});</text>
-  <path class="ln" d="M184 490 V504 H536 V490"/>
-  <circle cx="360" cy="504" r="3" fill="#5A6570"/>
-  <rect x="12" y="528" width="696" height="126" rx="4" fill="#F5F6F7"/>
+  <path class="ln" d="M324 188 V364 H688"/>
+  <path class="ln" d="M688 348 V364"/>
+  <circle cx="550" cy="364" r="3" fill="#5A6570"/>
+  <path class="ln" d="M550 364 V420 M374 420 H726"/>
+  <path class="ln" d="M374 420 V430" marker-end="url(#a)"/>
+  <path class="ln" d="M726 420 V430" marker-end="url(#a)"/>
+  <rect x="214" y="432" width="320" height="58" rx="4" fill="#E2EBF5" stroke="#0059A7" stroke-width="1.5"/>
+  <text class="t" x="226" y="450">Local controller: add to a component by Key</text>
+  <text class="c" x="226" y="468">gen = net.a_Bus{1}.a_Component{1};</text>
+  <text class="c" x="226" y="483">gen.add_local_controller("avr-ST1");</text>
+  <rect x="566" y="432" width="320" height="58" rx="4" fill="#E2EBF5" stroke="#0059A7" stroke-width="1.5"/>
+  <text class="t" x="578" y="450">Global controller: add to the network</text>
+  <text class="c" x="578" y="468">net.add_global_controller("agc-PI", {gen});</text>
+  <path class="ln" d="M374 490 V504 H726 V490"/>
+  <circle cx="550" cy="504" r="3" fill="#5A6570"/>
+  <rect x="12" y="528" width="1076" height="126" rx="4" fill="#F5F6F7"/>
   <text class="h" x="24" y="549">3  Check and edit the network data (optional)</text>
-  <path class="ln" d="M360 504 V566" marker-end="url(#a)"/>
-  <rect x="160" y="568" width="400" height="74" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
-  <text class="t" x="172" y="586">Read and edit the parameter tables and the summary</text>
-  <rect x="172" y="596" width="8" height="8" rx="1.5" fill="#FBE8D8" stroke="#C2682A" stroke-width="1.2"/>
-  <text class="c" x="186" y="604">bus1.tab_parameter.powerflow</text>
-  <rect x="172" y="611" width="8" height="8" rx="1.5" fill="#E4EFE6" stroke="#2E6B3F" stroke-width="1.2"/>
-  <text class="c" x="186" y="619">gen.tab_parameter.dynamics</text>
-  <rect x="172" y="626" width="8" height="8" rx="1.5" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.2"/>
-  <text class="c" x="186" y="634">net.disp_summary();</text>
-  <rect x="12" y="666" width="696" height="212" rx="4" fill="#F5F6F7"/>
+  <path class="ln" d="M550 504 V566" marker-end="url(#a)"/>
+  <rect x="350" y="568" width="400" height="74" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="362" y="586">Read and edit the parameter tables and the summary</text>
+  <rect x="362" y="596" width="8" height="8" rx="1.5" fill="#FBE8D8" stroke="#C2682A" stroke-width="1.2"/>
+  <text class="c" x="376" y="604">bus1.tab_parameter.powerflow</text>
+  <rect x="362" y="611" width="8" height="8" rx="1.5" fill="#E4EFE6" stroke="#2E6B3F" stroke-width="1.2"/>
+  <text class="c" x="376" y="619">gen.tab_parameter.dynamics</text>
+  <rect x="362" y="626" width="8" height="8" rx="1.5" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.2"/>
+  <text class="c" x="376" y="634">net.disp_summary();</text>
+  <rect x="12" y="666" width="1076" height="212" rx="4" fill="#F5F6F7"/>
   <text class="h" x="24" y="687">4  Power flow and initialization</text>
-  <path class="ln" d="M360 642 V704" marker-end="url(#a)"/>
-  <rect x="160" y="706" width="400" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
-  <text class="t" x="172" y="724">Check the power-flow conditions (bus types, set values)</text>
-  <text class="c" x="172" y="742">net.get_pf_condition();</text>
-  <path class="ln" d="M360 750 V762" marker-end="url(#a)"/>
-  <rect x="160" y="764" width="400" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5" stroke-dasharray="5 3"/>
-  <text class="t" x="172" y="782">Check the power flow (optional)</text>
-  <text class="c" x="172" y="800">powerflow = net.calculate_powerflow();</text>
-  <path class="ln" d="M360 808 V820" marker-end="url(#a)"/>
-  <rect x="160" y="822" width="400" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
-  <text class="t" x="172" y="840">Initialize: set the equilibrium of every object</text>
-  <text class="c" x="172" y="858">net.initialize();</text>
-  <rect x="12" y="890" width="696" height="130" rx="4" fill="#F5F6F7"/>
-  <text class="h" x="24" y="911">5  Time-domain simulation</text>
-  <path class="ln" d="M360 866 V920 H184 V930" marker-end="url(#a)"/>
-  <rect x="24" y="932" width="320" height="76" rx="4" fill="#FFFFFF" stroke="#8A949E" stroke-width="1.5"/>
-  <text class="t" x="36" y="950">Define disturbances in a scenario</text>
-  <text class="c" x="36" y="968">sc = net.add_scenario("fault");</text>
-  <text class="c" x="36" y="983">sc.add_fault("B008", [3, 3.1]);</text>
-  <text class="cm" x="36" y="998">% Time=[0, 10] (default)</text>
-  <path class="ln" d="M344 970 H374" marker-end="url(#a)"/>
-  <rect x="376" y="932" width="320" height="76" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
-  <text class="t" x="388" y="950">Time-domain simulation</text>
-  <text class="c" x="388" y="968">sol = net.simulate("fault");</text>
-  <text class="c" x="388" y="983">verdict = sol.judge_out_of_step();</text>
-  <rect x="12" y="1032" width="696" height="124" rx="4" fill="#F5F6F7"/>
-  <text class="h" x="24" y="1053">6  Visualize the results</text>
-  <path class="ln" d="M536 1008 V1068" marker-end="url(#a)"/>
-  <rect x="160" y="1070" width="400" height="74" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
-  <text class="t" x="172" y="1088">Plot the results</text>
-  <text class="c" x="172" y="1106">G = net.plot_diagram();</text>
-  <text class="c" x="172" y="1121">G = sol.plot_trajectory();</text>
-  <text class="cm" x="172" y="1136">% plot_voltage, plot_spring_model, ...</text>
-  <rect x="12" y="1168" width="696" height="100" rx="4" fill="#F5F6F7"/>
-  <text class="h" x="24" y="1189">7  Other analyses (choose by purpose)</text>
-  <path class="ln" d="M360 1144 V1196 M108.0 1196 H568.5"/>
-  <path class="ln" d="M108.0 1196 V1210" marker-end="url(#a)"/>
-  <path class="ln" d="M316.5 1196 V1210" marker-end="url(#a)"/>
-  <path class="ln" d="M568.5 1196 V1210" marker-end="url(#a)"/>
-  <rect x="24" y="1212" width="168" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
-  <text class="t" x="36" y="1230">Linearization</text>
-  <text class="cs" x="36" y="1248">sys = net.get_sys();</text>
-  <rect x="204" y="1212" width="225" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
-  <text class="t" x="216" y="1230">Optimal power flow</text>
-  <text class="cs" x="216" y="1248">net.calculate_optimal_powerflow();</text>
-  <rect x="441" y="1212" width="255" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
-  <text class="t" x="453" y="1230">Continuation power flow</text>
-  <text class="cs" x="453" y="1248">net.calculate_continuation_powerflow();</text>
-  <rect x="12" y="1280" width="696" height="126" rx="4" fill="#F5F6F7"/>
-  <text class="h" x="24" y="1301">8  Settings and data I/O (at any stage)</text>
-  <rect x="24" y="1320" width="320" height="74" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
-  <text class="t" x="36" y="1338">Settings: change the analysis defaults</text>
-  <text class="c" x="36" y="1356">GUILDA.setting("PowerFlowCalculation", ...</text>
-  <text class="c" x="36" y="1371">    Tolerance=1e-9);</text>
-  <text class="c" x="36" y="1386">GUILDA.config("PowerFlowCalculation");</text>
-  <rect x="376" y="1320" width="320" height="74" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
-  <text class="t" x="388" y="1338">Export and import networks and results</text>
-  <text class="c" x="388" y="1356">net.export("MyNet");</text>
-  <text class="c" x="388" y="1371">net = PowerNetwork.import("MyNet");</text>
-  <text class="c" x="388" y="1386">sol.export("sim.csv");</text>
+  <path class="ln" d="M550 642 V704" marker-end="url(#a)"/>
+  <rect x="350" y="706" width="400" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="362" y="724">Check the power-flow conditions (bus types, set values)</text>
+  <text class="c" x="362" y="742">net.get_pf_condition();</text>
+  <path class="ln" d="M550 750 V762" marker-end="url(#a)"/>
+  <rect x="350" y="764" width="400" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text class="t" x="362" y="782">Check the power flow (optional)</text>
+  <text class="c" x="362" y="800">powerflow = net.calculate_powerflow();</text>
+  <path class="ln" d="M550 808 V820" marker-end="url(#a)"/>
+  <rect x="350" y="822" width="400" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="362" y="840">Initialize: set the equilibrium of every object</text>
+  <text class="c" x="362" y="858">net.initialize();</text>
+  <rect x="12" y="890" width="1076" height="192" rx="4" fill="#F5F6F7"/>
+  <text class="h" x="24" y="911">5  Analyses (choose by purpose)</text>
+  <path class="ln" d="M550 866 V918"/>
+  <path class="ln" d="M146.0 918 H926.0"/>
+  <circle cx="550" cy="918" r="3" fill="#5A6570"/>
+  <path class="ln" d="M146.0 918 V932" marker-end="url(#a)"/>
+  <path class="ln" d="M380.0 918 V932" marker-end="url(#a)"/>
+  <path class="ln" d="M628.0 918 V932" marker-end="url(#a)"/>
+  <path class="ln" d="M926.0 918 V932" marker-end="url(#a)"/>
+  <rect x="24" y="934" width="244" height="74" rx="4" fill="#FFFFFF" stroke="#8A949E" stroke-width="1.5"/>
+  <text class="t" x="36" y="952">Scenario: define disturbances</text>
+  <text class="c" x="36" y="970">sc = net.add_scenario("fault");</text>
+  <text class="c" x="36" y="985">sc.add_fault("B008", [3, 3.1]);</text>
+  <text class="cm" x="36" y="1000">% Time=[0, 10] (default)</text>
+  <path class="ln" d="M146.0 1008 V1022" marker-end="url(#a)"/>
+  <rect x="24" y="1024" width="244" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="36" y="1042">Time-domain simulation</text>
+  <text class="c" x="36" y="1060">sol = net.simulate("fault");</text>
+  <rect x="280" y="934" width="200" height="59" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="292" y="952">Linearization</text>
+  <text class="c" x="292" y="970">sys = net.get_sys();</text>
+  <text class="cm" x="292" y="985">% Type="ODE" | "DAE"</text>
+  <rect x="492" y="934" width="272" height="59" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="504" y="952">Optimal power flow</text>
+  <text class="cs" x="504" y="970">opf = net.calculate_optimal_powerflow();</text>
+  <text class="cm" x="504" y="985">% Method="AC OPF" | "DC OPF" | "ELD"</text>
+  <rect x="776" y="934" width="300" height="59" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="788" y="952">Continuation power flow</text>
+  <text class="cs" x="788" y="970">cpf = net.calculate_continuation_powerflow();</text>
+  <text class="cm" x="788" y="985">% Limits=["Q", "V"]</text>
+  <rect x="12" y="1094" width="1076" height="190" rx="4" fill="#F5F6F7"/>
+  <text class="h" x="24" y="1115">6  Check and plot the results</text>
+  <path class="ln" d="M246 1068 V1134" marker-end="url(#a)"/>
+  <path class="ln" d="M380.0 993 V1134" marker-end="url(#a)"/>
+  <path class="ln" d="M628.0 993 V1134" marker-end="url(#a)"/>
+  <path class="ln" d="M926.0 993 V1134" marker-end="url(#a)"/>
+  <rect x="24" y="1136" width="244" height="134" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="36" y="1154">Simulation result: ResultODE</text>
+  <text class="c" x="36" y="1172">sol.judge_out_of_step();</text>
+  <text class="c" x="36" y="1187">sol.get_trajectory("Vabs");</text>
+  <text class="c" x="36" y="1202">sol.plot_trajectory();</text>
+  <text class="c" x="36" y="1217">sol.plot_diagram();</text>
+  <text class="c" x="36" y="1232">sol.plot_spring_model();</text>
+  <text class="c" x="36" y="1247">sol.plot_pqv();</text>
+  <text class="c" x="36" y="1262">sol.export("sim.csv");</text>
+  <rect x="280" y="1136" width="200" height="134" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="292" y="1154">Linearization: ResultLIN</text>
+  <text class="c" x="292" y="1172">sys.disp_mode();</text>
+  <text class="c" x="292" y="1187">sys.get_eigenvalue();</text>
+  <text class="c" x="292" y="1202">sys.get_ss();</text>
+  <text class="c" x="292" y="1217">sys.plot_eigenvalue();</text>
+  <text class="c" x="292" y="1232">sys.plot_participation();</text>
+  <text class="c" x="292" y="1247">sys.plot_kernel();</text>
+  <text class="c" x="292" y="1262">sys.plot_matrix();</text>
+  <rect x="492" y="1136" width="272" height="134" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="504" y="1154">Optimal power flow: ResultOPF</text>
+  <text class="c" x="504" y="1172">opf.disp_summary();</text>
+  <text class="c" x="504" y="1187">opf.disp_binding();</text>
+  <text class="c" x="504" y="1202">opf.get_lmp();</text>
+  <text class="c" x="504" y="1217">opf.plot_dispatch();</text>
+  <text class="c" x="504" y="1232">opf.plot_lmp();</text>
+  <text class="c" x="504" y="1247">opf.plot_iteration();</text>
+  <text class="c" x="504" y="1262">opf.export("opf.csv");</text>
+  <rect x="776" y="1136" width="300" height="134" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="788" y="1154">Continuation PF: ResultCPF</text>
+  <text class="c" x="788" y="1172">cpf.plot_pvcurve();</text>
+  <text class="c" x="788" y="1187">cpf.plot_stability_index();</text>
+  <text class="c" x="788" y="1202">cpf.plot_diagram();</text>
+  <text class="c" x="788" y="1217">cpf.plot_generator();</text>
+  <text class="c" x="788" y="1232">cpf.plot_branch();</text>
+  <text class="c" x="788" y="1247">cpf.plot_pqv();</text>
+  <text class="c" x="788" y="1262">cpf.export("cpf.csv");</text>
 </svg>
