@@ -1,15 +1,15 @@
 function sct_result = publish_doc()
-% Rebuild the GUILDA class reference and copy it, with the For Developer pages and the update log, into this site.
+% Rebuild the GUILDA class reference and copy it, with the For Developer pages, into this site.
 %
 % >> publish                              % usual way: pull guilda/, run this, commit (repository root)
 % >> addpath("scripts"); publish_doc      % only rebuild and copy; nothing is committed
 %
-% The class reference, the For Developer pages and the update log change
-% with the GUILDA code, so their sources stay in GUILDA (_GUILDAdoc). This
+% The class reference and the For Developer pages change with the GUILDA
+% code, so their sources stay in GUILDA (_GUILDAdoc). This
 % function takes them from the GUILDA that setup_guilda finds (GUILDA_ROOT,
 % else the submodule guilda/) and writes them into the folder _GUILDAdoc/ of
-% this site, which the tabs Reference, For Developer and Update log of
-% index.html open. Steps:
+% this site, which the tabs Reference and For Developer of index.html
+% open. Steps:
 %   1. Checks: git is available and the GUILDA source has no uncommitted
 %      changes and no untracked files under _GUILDAdoc (publish checks this
 %      repository).

@@ -4,9 +4,9 @@ Source of the GUILDA documentation site, <https://guilda-dev.github.io/guilda-do
 Home, About, Getting Started and Tutorial (`index.html`).
 
 GUILDA itself is developed in [guilda-dev/guilda](https://github.com/guilda-dev/guilda).
-The class reference, the For Developer pages and the update log change with the code, so their
-sources stay in that repository (`_GUILDAdoc`); `publish` copies them into the folder
-`_GUILDAdoc/` of this site, which the tabs Reference, For Developer and Update Log of `index.html` open.
+The class reference and the For Developer pages change with the code, so their sources stay in
+that repository (`_GUILDAdoc`); `publish` copies them into the folder `_GUILDAdoc/` of this site,
+which the tabs Reference and For Developer of `index.html` open.
 
 The pages are static HTML and work from `file://` as well; open `index.html` in a browser.
 GitHub Pages serves the `main` branch from the repository root (`.nojekyll` turns off Jekyll).
@@ -50,8 +50,7 @@ preview                 % open index.html in the web browser
    `git submodule update`), the `branch` of `.gitmodules` (`version4.0`). It fetches that branch
    shallowly and sets the local branch to it. With `GUILDA_ROOT` set, that GUILDA is used as it is.
 2. runs `scripts/publish_doc.m`: rebuilds the class reference from GUILDA (GUILDA classes only) and
-   replaces `_GUILDAdoc/` with the GUILDA `_GUILDAdoc` (the reference, the For Developer pages and the
-   update log). The header tabs Home, About, Getting Started and Tutorial are pointed to
+   replaces `_GUILDAdoc/` with the GUILDA `_GUILDAdoc` (the reference and the For Developer pages). The header tabs Home, About, Getting Started and Tutorial are pointed to
    `../index.html`, so they stay in this site. The log says what each step reads and writes.
 3. commits `_GUILDAdoc/` and the `guilda` gitlink as `docs: publish reference from guilda@<sha> (<branch>)`.
    It never pushes.

@@ -453,33 +453,6 @@ html[data-lang="ja"] body [lang="en"] { display: none !important; }
   line-height: 1.4;
 }
 
-/* Update log (doc-updatelog.js): a dated list, newest first. Home (.is-compact) shows the
-   latest entries with the text clamped; updatelog.html shows every entry in full. */
-.ulog { margin: 8px 0 0; }
-.ulog-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.ulog-item {
-  display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 4px 18px; padding: 12px 0 12px 12px;
-  border-bottom: 1px solid var(--line); border-left: 3px solid var(--ulog-rule, var(--line-strong));
-}
-.ulog .is-model, .ulog-legend .is-model { --ulog-c: var(--ok); --ulog-rule: var(--ok); }
-.ulog .is-feature, .ulog-legend .is-feature { --ulog-c: var(--brand); --ulog-rule: var(--brand); }
-.ulog .is-fix, .ulog-legend .is-fix { --ulog-c: var(--warn); --ulog-rule: var(--warn-line); }
-.ulog-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-.ulog-date { display: block; color: var(--muted); font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600; }
-.ulog-type { flex: none; padding: 0 6px; border: 1px solid var(--ulog-rule); border-radius: var(--radius); color: var(--ulog-c); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; line-height: 1.6; text-transform: uppercase; }
-.ulog-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 10px; padding: 0; color: var(--muted); font-size: 0.82rem; }
-.ulog-legend li { display: inline-flex; align-items: center; gap: 7px; }
-.ulog-legend li::before { content: ""; width: 14px; height: 3px; background: var(--ulog-rule); }
-.ulog-title { margin: 0 0 4px; font-size: 1rem; line-height: 1.35; color: var(--ink); border: none; padding: 0; }
-.ulog-text { margin: 0; color: var(--ink-2); font-size: 0.88rem; line-height: 1.55; overflow-wrap: anywhere; }
-.ulog.is-compact .ulog-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-.ulog-empty { color: var(--muted); }
-.ulog-more { margin: 14px 0 0; }
-@media (max-width: 560px) {
-  .ulog-item { grid-template-columns: minmax(0, 1fr); padding-left: 10px; }
-  .ulog-meta { flex-direction: row; align-items: center; gap: 10px; }
-}
-
 /* --- Referenceタブ：セクションごとのカード背景 --- */
 .reference-section {
   background-color: var(--surface); 
@@ -1621,7 +1594,7 @@ body.doc-layout .meta-box table th {
 
 /* Tutorial: Basic Workflow flowchart */
 .tutorial-flow { margin: 16px 0 8px; }
-.tutorial-flow img { display: block; width: 100%; max-width: 720px; height: auto; margin: 0 auto; }
+.tutorial-flow img { display: block; width: 100%; max-width: 100%; height: auto; margin: 0 auto; }
 
 /* Tutorial tab: links to its sections */
 .tutorial-toc { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 24px; padding: 0 0 12px; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
@@ -1916,7 +1889,18 @@ main .tutorial-toc a:hover, main .tutorial-toc a:focus-visible { border-color: v
    Background tab: the power system as a DAE. Formulas are KaTeX ([data-tex], rendered by
    index.html when the tab opens); the figures are inline SVG drawn with the page tokens.
 ========================================= */
-#tab-background h1, #tab-background h2, #tab-background h3 { scroll-margin-top: 104px; }
+#tab-background h1, #tab-background h2, #tab-background h3, #tab-background h4 { scroll-margin-top: 104px; }
+/* Background tab: two parts (h2.bg-part), numbered sections (h3.bg-sec), subsections (h4) */
+#tab-background > h2.bg-part { margin: 64px 0 4px; padding: 0 0 8px; border-bottom: 2px solid var(--ink); font-size: 1.6rem; line-height: 1.3; }
+#tab-background > h2.bg-part:first-of-type { margin-top: 36px; }
+.bg-part-no { display: block; margin-bottom: 2px; color: var(--muted); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; }
+#tab-background > h3.bg-sec { margin-top: 44px; font-size: 1.3rem; }
+#tab-background > h2.bg-part + h3.bg-sec, #tab-background > h2.bg-part + p + p + h3.bg-sec { margin-top: 24px; }
+#tab-background > h4 { margin-top: 28px; font-size: 1.05rem; }
+#tab-background > h3 + .an-tags { margin: -4px 0 10px; }
+.bg-toc-parts > li { margin: 6px 0; font-weight: 600; }
+.bg-toc-parts > li > ol { margin: 2px 0 4px; padding-left: 1.6em; font-weight: 400; }
+.bg-toc .bg-toc-parts { list-style: none; padding-left: 0; }
 .bg-toc { margin: 12px 0 24px; padding: 12px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-subtle); }
 .bg-toc ol { margin: 0; padding-left: 1.4em; }
 .bg-toc li { margin: 2px 0; }
@@ -2012,6 +1996,68 @@ main .tutorial-toc a:hover, main .tutorial-toc a:focus-visible { border-color: v
 .bg-eq-card { min-width: 0; padding: 6px 12px; border-radius: 8px; background: var(--surface-subtle); }
 .bg-eq-card .bg-math { margin: 6px 0; }
 .bg-callout { margin: 12px 0 0; padding: 8px 14px; border-left: 3px solid var(--ink); background: var(--surface-subtle); color: var(--ink); font-weight: 600; }
+/* Background tab: "In GUILDA" column between paragraphs; the main text stays free of GUILDA terms */
+.bg-column { box-sizing: border-box; max-width: 50em; margin: 16px 0 22px; padding: 8px 16px 4px; border: 1px solid var(--line); border-left: 3px solid var(--line-strong); border-radius: 0 8px 8px 0; background: var(--surface-subtle); font-size: 0.93rem; }
+.bg-column-label { display: flex; align-items: center; gap: 6px; margin: 0 0 2px; color: var(--muted); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; }
+.bg-column-label::before { content: ""; flex: none; width: 12px; height: 9px; border: 1.5px solid currentColor; border-radius: 2px; box-sizing: border-box; }
+.bg-column > p { margin: 6px 0 10px; }
+.bg-column pre { margin: 8px 0 12px; background: var(--surface); border: 1px solid var(--line); font-size: 0.85rem; overflow-x: auto; }
+.bg-column .bg-table th { background: var(--surface); }
+/* Background tab, Part 2: the analysis map. One four-bus system shown again in each section:
+   the equations of the section are highlighted (.is-hl) in its analysis colour, the others dimmed
+   (.is-dim), and the values are chips: given (dashed), unknown (dotted), found before (.is-old,
+   outlined in the colour of the analysis that found them) and found here (.is-new, filled).
+   The equilibrium (.an-eqm) is neutral: it is the common start of the time simulation and of the
+   linearization, not an analysis colour of its own. */
+.an-eqm { --an: var(--ink-2); --an-ink: var(--ink); --an-tint: #ECECEA; }
+:where(.bg-map) { --an: var(--line-strong); --an-ink: var(--ink); --an-tint: var(--surface-subtle); }
+.bg-map { padding: 12px 14px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.bg-map.an-pf, .bg-map.an-ode, .bg-map.an-lin, .bg-map.an-eqm { border-top: 4px solid var(--an); }
+.bg-map-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0 0 12px; font-size: 0.8rem; }
+.bg-map-step { padding: 1px 9px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.bg-map-step.is-done { border-color: var(--an); color: var(--an-ink); }
+.bg-map-step.is-now { border-color: var(--an); background: var(--an-tint); color: var(--an-ink); box-shadow: inset 0 0 0 1px var(--an); }
+.bg-map-arrow { color: var(--muted); }
+.bg-map-grid { display: grid; grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1.05fr) 96px minmax(0, 1fr); grid-template-areas: "d1 b1 net b3 d3" "d2 b2 net b4 d4"; gap: 12px 0; }
+.bg-map-dev, .bg-map-net { min-width: 0; padding: 6px 10px 8px; border: 1.5px solid var(--line-strong); border-radius: 8px; background: var(--surface); }
+.bg-map-net { padding-bottom: 6px; background: var(--surface-subtle); }
+.bg-map-name { margin: 0 0 2px; color: var(--ink); font-size: 0.85rem; font-weight: 600; }
+.bg-map-eqname { margin: 4px 0 0; color: var(--muted); font-size: 0.76rem; }
+.bg-map-note { margin: 2px 0; color: var(--muted); font-size: 0.78rem; text-align: center; }
+.bg-map .bg-map-eq { margin: 2px 0; padding: 2px 6px; border: 1.5px solid transparent; border-radius: 6px; font-size: 0.84rem; text-align: left; }
+.bg-map-eq.is-hl { border-color: var(--an); background: var(--an-tint); }
+.bg-map-eq.is-dim { opacity: 0.4; }
+.bg-map .bg-map-eq .katex-display { margin: 0; text-align: left; }
+.bg-map .bg-map-eq .katex-display > .katex { text-align: left; }
+.bg-map-topo { display: block; width: 100%; max-width: 150px !important; margin: 2px auto 0 !important; }
+.bg-map-topo .tl { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.bg-map-topo .tl.is-open { stroke: var(--an-ode); stroke-dasharray: 4 4; }
+.bg-map-topo .tx { fill: none; stroke: var(--an-ode-ink); stroke-width: 2.4; stroke-linecap: round; }
+.bg-map-topo .tn { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.bg-fig .bg-map-topo text.tk { font-size: 12px; font-weight: 600; }
+.bg-map-bus { position: relative; min-width: 0; padding: 0 4px; text-align: center; }
+.bg-map-bus::before { content: ""; position: absolute; left: 0; right: 0; top: 30px; border-top: 1.5px solid var(--ink); }
+.bg-map-bar { position: relative; display: block; width: 8px; height: 44px; margin: 8px auto 2px; background: var(--ink); border-radius: 1px; }
+.bg-map-busname { margin: 0; color: var(--ink); font-size: 0.8rem; font-weight: 600; line-height: 1.3; }
+.bg-map-type { display: block; color: var(--muted); font-size: 0.72rem; font-weight: 400; }
+.bg-map-vals { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin: 4px 0 0; }
+.bg-map-dev .bg-map-vals { justify-content: flex-start; }
+.bg-map-v { display: inline-block; box-sizing: border-box; min-height: 1.4em; padding: 0 5px; border: 1.5px solid var(--line-strong); border-radius: 5px; background: var(--surface); color: var(--ink); font-size: 0.8rem; line-height: 1.5; white-space: nowrap; }
+.bg-map-v.is-given { border-style: dashed; color: var(--muted); }
+.bg-map-v.is-unknown { border-style: dotted; color: var(--muted); }
+.bg-map-v.is-old { border-color: var(--an); }
+.bg-map-v.is-new { border-color: var(--an); background: var(--an-tint); color: var(--an-ink); font-weight: 600; }
+.bg-map-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: 10px 0 0; color: var(--muted); font-size: 0.78rem; }
+.bg-map-key { display: inline-flex; align-items: center; gap: 5px; }
+.bg-map-key .bg-map-v { width: 18px; min-height: 12px; height: 12px; padding: 0; }
+.bg-map-result { margin: 8px 0 0; padding: 6px 10px; border-radius: 6px; background: var(--an-tint); color: var(--ink); font-size: 0.88rem; }
+.bg-map-result-label { margin-right: 6px; color: var(--an-ink); font-weight: 700; }
+@media (max-width: 760px) {
+  .bg-map { padding: 10px 10px 8px; }
+  .bg-map-grid { grid-template-columns: 80px minmax(0, 1fr); grid-template-areas: "net net" "b1 d1" "b2 d2" "b3 d3" "b4 d4"; gap: 10px 0; }
+  .bg-map-bus::before { left: 50%; }
+  .bg-map-net { margin-bottom: 4px; }
+}
 @media (max-width: 760px) {
   .bg-slide-grid, .bg-eq-cards { grid-template-columns: minmax(0, 1fr); }
 }
