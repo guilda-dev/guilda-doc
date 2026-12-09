@@ -1043,6 +1043,67 @@
       "Deprecated": ""
     },
     {
+      "Name": "get_design_eigenvalue",
+      "Defining": "controller.pss.Retrofit",
+      "Group": "get",
+      "Access": "public",
+      "Static": false,
+      "Abstract": false,
+      "Sealed": false,
+      "Hidden": false,
+      "IsConstructor": false,
+      "InputNames": [
+        "obj"
+      ],
+      "OutputNames": [
+        "cv_lambda"
+      ],
+      "Arguments": [
+        {
+          "Name": "obj",
+          "Kind": "Positional",
+          "Struct": "",
+          "Size": "",
+          "Class": "",
+          "Validators": [],
+          "Default": "",
+          "Required": true,
+          "Unit": "",
+          "Description": ""
+        }
+      ],
+      "Outputs": [
+        {
+          "Name": "cv_lambda",
+          "Kind": "Output",
+          "Struct": "",
+          "Size": "(:,1)",
+          "Class": "double",
+          "Validators": [],
+          "Default": "",
+          "Required": false,
+          "Unit": "1/s",
+          "Description": "Closed-loop eigenvalues of the design model (complex column)."
+        }
+      ],
+      "Signature": "cv_lambda = get_design_eigenvalue(obj)",
+      "File": "_GUILDAobject/+controller/+pss/@Retrofit/get_design_eigenvalue.m",
+      "Line": 1,
+      "ImplementedIn": "file",
+      "Overrides": "",
+      "Throws": [
+        "GUILDA:Retrofit:NotDesigned"
+      ],
+      "Summary": "Get the closed-loop eigenvalues of the design model.",
+      "Desc": "Returns eig(A - B*K) of the design model sys_design (ss(E\\A_d, E\\B, I, 0): the\ngenerator alone, see Equations) with the gain K, as designed by the last\nnet.initialize: eig(E\\(A_d - B K)), the eigenvalues of the error e = x - hat_x, which\nthe linearized network has in addition to its eigenvalues without the controller. They\nare sorted by the real part, the largest (the least stable) first. Before\nnet.initialize designs K it stops with GUILDA:Retrofit:NotDesigned.",
+      "SeeAlso": [
+        "controller.pss.Retrofit",
+        "controller.local_LQR.get_design_eigenvalue"
+      ],
+      "Examples": "```matlab\nnet = network.IEEE9bus(LocalController=true);\ngen = net.a_Bus{2}.a_Component{1};\ngen.remove_local_controller(gen.avr.s_tag, RemoveNested=true);\ngen.add_local_controller(\"avr-static\");\ncon = gen.add_local_controller(\"pss-retrofit\", parameter=struct(R=0.01));\nnet.initialize;\nlambda = con.get_design_eigenvalue();   % eig(sys_design.A - sys_design.B*K)\n```",
+      "Deprecated": ""
+    },
+    {
       "Name": "get_option",
       "Defining": "controller.pss.Retrofit",
       "Group": "get",

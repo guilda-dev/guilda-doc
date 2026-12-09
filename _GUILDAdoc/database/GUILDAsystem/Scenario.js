@@ -27,7 +27,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/_auxiliary/@Scenario/Scenario.m",
-      "Line": 142,
+      "Line": 143,
       "Summary": "Network the scenario belongs to (set by net.add_scenario; never empty).",
       "Desc": "",
       "SeeAlso": [],
@@ -55,7 +55,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/_auxiliary/@Scenario/Scenario.m",
-      "Line": 146,
+      "Line": 147,
       "Summary": "Events of the scenario, in the order added (EventFault, EventTrip, EventOpenBranch, EventOffset, EventInput).",
       "Desc": "",
       "SeeAlso": [],
@@ -83,7 +83,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/_auxiliary/@Scenario/Scenario.m",
-      "Line": 150,
+      "Line": 151,
       "Summary": "Fault and parallel events (Tag, Target, Time, Status, Point), in the order added.",
       "Desc": "",
       "SeeAlso": [],
@@ -111,7 +111,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/_auxiliary/@Scenario/Scenario.m",
-      "Line": 151,
+      "Line": 152,
       "Summary": "Input signals over time, one row each (Tag, TimeSpan, InputUnit, InputName, InputValue, InputMethod).",
       "Desc": "",
       "SeeAlso": [],
@@ -139,7 +139,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/_auxiliary/@Scenario/Scenario.m",
-      "Line": 152,
+      "Line": 153,
       "Summary": "Offsets of the initial states, one row each (Tag, TimeSpan, OffsetUnit, OffsetState, OffsetValue).",
       "Desc": "",
       "SeeAlso": [],
@@ -169,7 +169,7 @@
       },
       "Unit": "s",
       "File": "_GUILDAsystem/_auxiliary/@Scenario/Scenario.m",
-      "Line": 156,
+      "Line": 157,
       "Summary": "Simulation time [t0, tend] of net.simulate(tag); the Time option of the call replaces it for that call.",
       "Desc": "",
       "SeeAlso": [],
@@ -197,7 +197,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/_auxiliary/@Scenario/Scenario.m",
-      "Line": 157,
+      "Line": 158,
       "Summary": "Free text describing the scenario.",
       "Desc": "",
       "SeeAlso": [],
@@ -225,7 +225,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/_auxiliary/@Scenario/Scenario.m",
-      "Line": 161,
+      "Line": 162,
       "Summary": "Empty table: a scenario has no parameters.",
       "Desc": "",
       "SeeAlso": [],
@@ -253,7 +253,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/_auxiliary/@Scenario/Scenario.m",
-      "Line": 165,
+      "Line": 166,
       "Summary": "Parent in the layer structure: a_PowerNetwork.",
       "Desc": "",
       "SeeAlso": [],
@@ -281,7 +281,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/_auxiliary/@Scenario/Scenario.m",
-      "Line": 166,
+      "Line": 167,
       "Summary": "Children in the layer structure: none.",
       "Desc": "",
       "SeeAlso": [],
@@ -309,7 +309,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/_auxiliary/@Scenario/Scenario.m",
-      "Line": 170,
+      "Line": 171,
       "Summary": "Version of this class.",
       "Desc": "",
       "SeeAlso": [],
@@ -462,7 +462,7 @@
       ],
       "Signature": "obj = Scenario(net, s_tag)",
       "File": "_GUILDAsystem/_auxiliary/@Scenario/Scenario.m",
-      "Line": 174,
+      "Line": 175,
       "ImplementedIn": "classdef",
       "Overrides": "",
       "Throws": [],
@@ -566,13 +566,15 @@
           "Name": "unit",
           "Kind": "Positional",
           "Struct": "",
-          "Size": "(1,1)",
+          "Size": "(:,1)",
           "Class": "string",
-          "Validators": [],
+          "Validators": [
+            "mustBeNonempty"
+          ],
           "Default": "",
           "Required": true,
           "Unit": "",
-          "Description": "Tag of the component."
+          "Description": "Tags of the components."
         },
         {
           "Name": "name",
@@ -598,7 +600,7 @@
           "Default": "",
           "Required": true,
           "Unit": "",
-          "Description": "Constants (one per input or one for all), or a time series [t, v_1, ..., v_n] or table."
+          "Description": "Constants (one per input or one for all), a time series [t, v_1, ..., v_n] or table, or constants per unit (a row per unit, a column per input)."
         },
         {
           "Name": "time",
@@ -630,13 +632,13 @@
           "Name": "Tag",
           "Kind": "NameValue",
           "Struct": "opt",
-          "Size": "(1,1)",
+          "Size": "(:,1)",
           "Class": "string",
           "Validators": [],
           "Default": "\"\"",
           "Required": false,
           "Unit": "",
-          "Description": "Tag of the input; \"\" for input<n> (not Fault or Parallel followed by digits)."
+          "Description": "Tags of the inputs, one per unit; \"\" for input<n> (not Fault or Parallel followed by digits)."
         }
       ],
       "Outputs": [
@@ -650,7 +652,7 @@
           "Default": "",
           "Required": false,
           "Unit": "",
-          "Description": "The added event (a handle: edit it with ev.edit)."
+          "Description": "The added events, one per unit (handles: edit them with ev(k).edit)."
         }
       ],
       "Signature": "ev = add_input(obj, unit, name, value, time, Name=Value)",
@@ -658,11 +660,13 @@
       "Line": 1,
       "ImplementedIn": "file",
       "Overrides": "",
-      "Throws": [],
-      "Summary": "Add values to inputs of a component from t_start to t_end.",
-      "Desc": "The input is an EventInput, returned: change it with ev.edit and remove it with\nremove_event(ev.s_tag). It gives one row in tab_input.\n\nThe value is a constant or a time series:\n\n- Constant: one number per input, or one for all.\n- Time series: a matrix [t, v_1, ..., v_n] with one column per input, or a table with\n  the variables Time and the input names. t is the time since t_start [s]: finite,\n  strictly increasing and starting at 0. Method chooses the interpolation between the\n  points: \"zoh\" (hold the value until the next point), \"foh\" (linear, the default) or\n  \"spline\"; after the last point the last value is kept until t_end. A \"zoh\" series\n  with many points makes the simulation slower.\n\nMethod given for a constant stops with GUILDA:EventInput:MethodWithoutSeries.",
+      "Throws": [
+        "GUILDA:Scenario:InputTagCountMismatch"
+      ],
+      "Summary": "Add values to inputs of components from t_start to t_end.",
+      "Desc": "Each unit gets its own EventInput, returned (one per unit, in the order of unit): change\none with ev(k).edit and remove it with remove_event(ev(k).s_tag). Each gives one row in\ntab_input; several units share only the call. When adding one of them fails, none is\nadded.\n\nThe value is a constant or a time series:\n\n- Constant: one number per input, or one for all.\n- Time series: a matrix [t, v_1, ..., v_n] with one column per input, or a table with\n  the variables Time and the input names. t is the time since t_start [s]: finite,\n  strictly increasing and starting at 0. Method chooses the interpolation between the\n  points: \"zoh\" (hold the value until the next point), \"foh\" (linear, the default) or\n  \"spline\"; after the last point the last value is kept until t_end. A \"zoh\" series\n  with many points makes the simulation slower.\n- Several units: a value of these forms applies to every unit. A matrix with one row per\n  unit and one column per input (a column with one element per unit for one input)\n  gives each unit its own constants.\n\nMethod given for a constant stops with GUILDA:EventInput:MethodWithoutSeries. Tag is \"\"\n(input<n> for every unit) or one tag per unit (GUILDA:Scenario:InputTagCountMismatch).",
       "SeeAlso": [],
-      "Examples": "```matlab\nsc.add_input(\"B002SG1\", [\"Pmech\"; \"Vfield\"], [0.05; 0.01], [1, 1.5]);   % constants\nsc.add_input(\"B002SG1\", \"Pmech\", [0, 0; 2, 0.02], [1, 3]);               % ramp from t = 1 to 3\nsc.add_input(\"B002SG1\", \"Pmech\", [0, 0.1; 1, 0], [1, 3], Method=\"zoh\");  % 0.1 for 1 s, then 0\n```",
+      "Examples": "```matlab\nsc.add_input(\"B002SG1\", [\"Pmech\"; \"Vfield\"], [0.05; 0.01], [1, 1.5]);   % constants\nsc.add_input(\"B002SG1\", \"Pmech\", [0, 0; 2, 0.02], [1, 3]);               % ramp from t = 1 to 3\nsc.add_input(\"B002SG1\", \"Pmech\", [0, 0.1; 1, 0], [1, 3], Method=\"zoh\");  % 0.1 for 1 s, then 0\nev = sc.add_input(sv_gen, \"Vfield\", 0.01, [1, 1.1]);                     % the same pulse on every generator in sv_gen\nsc.add_input(sv_load, \"Pload\", 0.03*tab_load.P, [1, Inf]);               % one value per load (a column)\nsc.add_input([\"B002SG1\"; \"B003SG1\"], \"Pmech\", 0.01, [1, 2], Tag=[\"g2\"; \"g3\"]);   % one tag per unit\n```",
       "Deprecated": ""
     },
     {

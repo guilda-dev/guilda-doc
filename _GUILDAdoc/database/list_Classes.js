@@ -163,7 +163,7 @@ window.GUILDA_DOC_INDEX = {
       "Sealed": false,
       "Hidden": false,
       "Summary": "Abstract class of a line or transformer between two buses, which computes its own 2x2 admittance matrix.",
-      "Desc": "The network sums the matrices of its branches into the bus admittance matrix used by the\npower flow, the OPF and the simulation.\n\n- Owns R, X, C, tap, phase, circuit (`tab_parameter.dynamics`), its operating limits\n  (`tab_parameter.operation`: Smax, Imax, Pmax, Qmax, Vargmax) and drawing data, and\n  decides how they form an admittance matrix (the subclass contract\n  `get_admittance_matrix`).\n- Parameters (`tab_parameter`) are per unit on the system base, set by add_branch (R, X,\n  C, Tap, Phase, Circuit and the limits) or by writing the table. An edit of dynamics\n  makes the power flow of the network stale; operation and graph make nothing stale.\n- R, X and C are the values of all circuits together; `circuit` (default 2) is the number\n  of parallel circuits. One circuit has n*R, n*X and C/n, so its closed matrix is the\n  closed matrix of the branch divided by n. Only the states that act on one circuit\n  (\"3LG\", \"3open\") depend on `circuit`.\n- get_admittance_matrix(Status=, Point=) gives the matrix of the branch in one of five\n  states: \"close\" (default, the normal matrix), \"3LG\" (one circuit grounded at Point),\n  \"6LG\" (all circuits grounded at Point), \"3open\" (one circuit open) and \"6open\" (all\n  circuits open: the zero matrix). Point is the fault position along the branch, from 0\n  (from end) to 1 (to end), with 0 < Point < 1; only \"3LG\" and \"6LG\" use it and the other\n  states ignore it. A fault at an end is a bus fault (Scenario.add_fault on the bus).\n  Faults are bolted (no fault resistance). A branch with one circuit has no \"3LG\" or\n  \"3open\" (error GUILDA:Branch:SingleCircuit). The faulted circuit is split at Point into\n  two sections of the same form as the branch (pi into two pi sections, T into two T\n  sections) with the series impedance and the shunt in proportion to their lengths; the\n  shunt at the fault point is shorted to ground. A transformer has its ideal transformer\n  (tap and phase) at the from end, and Point is the position on the series part after it\n  (the series impedance of a two-winding transformer, the pi line of a pi transformer).\n  Common simulators place a transformer fault on a terminal bus and only open a\n  transformer; GUILDA also accepts the fault states for transformers.\n- PowerNetwork.get_admittance_matrix(BranchStatus=) sums these matrices for a table of\n  branch states (the network matrix of a fault or an open branch).\n- Refers to its two end buses (`a_Bus`, from and to), but is not their parent and does\n  not own their voltages. The end voltages and currents it shows are derived from the\n  buses. The order of `a_Bus` is the row and column order of the 2x2 matrix.\n- struct(br) is the LayerPackage struct with one more field, `cm_Y`: the 2x2 matrix of\n  get_admittance_matrix. A network snapshot (struct(net, false)) thus carries the\n  admittance of every branch, also of a branch class of your own; ResultPF reads it.\n- Has no states and no function-handle cache. It takes part in the simulation only\n  through the admittance matrix built when an analysis starts.\n- Created only by `PowerNetwork.add_branch` (the constructors of the concrete classes\n  are accessible only from `PowerNetwork`); only the network sets `a_PowerNetwork` and\n  `a_Bus`, and `PowerNetwork.remove_branch` deletes the branch. No dangling ends: `PowerNetwork.remove_bus` on a bus with\n  branches stops unless RemoveBranches=true.\n\nSubclasses in the `branch` package define `key` (the type name of add_branch), `header`\n(the tag prefix, \"EL\" for lines and \"ET\" for transformers) and `get_admittance_matrix`.",
+      "Desc": "The network sums the matrices of its branches into the bus admittance matrix used by the\npower flow, the OPF and the simulation.\n\n- Owns R, X, C, tap, phase, circuit (`tab_parameter.dynamics`), its operating limits\n  (`tab_parameter.operation`: Smax, Imax, Pmax, Qmax, Vargmax) and drawing data, and\n  decides how they form an admittance matrix (the subclass contract\n  `get_admittance_matrix`).\n- Parameters (`tab_parameter`) are per unit on the system base, set by add_branch (R, X,\n  C, Tap, Phase, Circuit and the limits) or by writing the table. An edit of dynamics\n  makes the power flow of the network stale; operation and graph make nothing stale.\n- R, X and C are the values of all circuits together; `circuit` (default 2) is the number\n  of parallel circuits. One circuit has n*R, n*X and C/n, so its closed matrix is the\n  closed matrix of the branch divided by n. Only the states that act on one circuit\n  (\"3LG\", \"3open\") depend on `circuit`. set_circuit(n) changes the number of circuits\n  and keeps the values of one circuit (R, X times n_old/n, C times n/n_old).\n- get_admittance_matrix(Status=, Point=) gives the matrix of the branch in one of five\n  states: \"close\" (default, the normal matrix), \"3LG\" (one circuit grounded at Point),\n  \"6LG\" (all circuits grounded at Point), \"3open\" (one circuit open) and \"6open\" (all\n  circuits open: the zero matrix). Point is the fault position along the branch, from 0\n  (from end) to 1 (to end), with 0 < Point < 1; only \"3LG\" and \"6LG\" use it and the other\n  states ignore it. A fault at an end is a bus fault (Scenario.add_fault on the bus).\n  Faults are bolted (no fault resistance). A branch with one circuit has no \"3LG\" or\n  \"3open\" (error GUILDA:Branch:SingleCircuit). The faulted circuit is split at Point into\n  two sections of the same form as the branch (pi into two pi sections, T into two T\n  sections) with the series impedance and the shunt in proportion to their lengths; the\n  shunt at the fault point is shorted to ground. A transformer has its ideal transformer\n  (tap and phase) at the from end, and Point is the position on the series part after it\n  (the series impedance of a two-winding transformer, the pi line of a pi transformer).\n  Common simulators place a transformer fault on a terminal bus and only open a\n  transformer; GUILDA also accepts the fault states for transformers.\n- PowerNetwork.get_admittance_matrix(BranchStatus=) sums these matrices for a table of\n  branch states (the network matrix of a fault or an open branch).\n- Refers to its two end buses (`a_Bus`, from and to), but is not their parent and does\n  not own their voltages. The end voltages and currents it shows are derived from the\n  buses. The order of `a_Bus` is the row and column order of the 2x2 matrix.\n- struct(br) is the LayerPackage struct with one more field, `cm_Y`: the 2x2 matrix of\n  get_admittance_matrix. A network snapshot (struct(net, false)) thus carries the\n  admittance of every branch, also of a branch class of your own; ResultPF reads it.\n- Has no states and no function-handle cache. It takes part in the simulation only\n  through the admittance matrix built when an analysis starts.\n- Created only by `PowerNetwork.add_branch` (the constructors of the concrete classes\n  are accessible only from `PowerNetwork`); only the network sets `a_PowerNetwork` and\n  `a_Bus`, and `PowerNetwork.remove_branch` deletes the branch. No dangling ends: `PowerNetwork.remove_bus` on a bus with\n  branches stops unless RemoveBranches=true.\n\nSubclasses in the `branch` package define `key` (the type name of add_branch), `header`\n(the tag prefix, \"EL\" for lines and \"ET\" for transformers) and `get_admittance_matrix`.",
       "SeeAlso": [
         "PowerNetwork.add_branch",
         "PowerNetwork.get_admittance_matrix",
@@ -189,8 +189,8 @@ window.GUILDA_DOC_INDEX = {
         "Total": 14
       },
       "MethodCount": {
-        "Own": 6,
-        "Total": 16
+        "Own": 7,
+        "Total": 17
       },
       "path": "./database/GUILDAsystem/Branch.js",
       "Image": "./database/images/Branch.svg"
@@ -237,7 +237,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 2,
-        "Total": 16
+        "Total": 17
       },
       "path": "./database/GUILDAobject/branch.pi.js",
       "Image": ""
@@ -284,7 +284,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 2,
-        "Total": 16
+        "Total": 17
       },
       "path": "./database/GUILDAobject/branch.pi_transformer.js",
       "Image": ""
@@ -330,7 +330,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 2,
-        "Total": 16
+        "Total": 17
       },
       "path": "./database/GUILDAobject/branch.T.js",
       "Image": ""
@@ -376,7 +376,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 2,
-        "Total": 16
+        "Total": 17
       },
       "path": "./database/GUILDAobject/branch.two_winding_transformer.js",
       "Image": ""
@@ -573,7 +573,7 @@ window.GUILDA_DOC_INDEX = {
       "Sealed": false,
       "Hidden": false,
       "Summary": "Base class of the synchronous generator models.",
-      "Desc": "A generator model connects to one bus, takes the mechanical power `Pmech` and\nthe field voltage `Vfield` as input signals, and injects a current into the bus.\nSubclasses define the state variables, the equations and the parameter names\n(`sv_x`, `sv_u`, `sv_y`, `sv_para`).\n\nAdd a generator with `Bus.add_component` and a model key such as\n`\"gen-classical\"`, `\"gen-1axis\"`, `\"gen-2axis\"`, `\"gen-park\"` or `\"gen-droop\"`.\nIn the power flow the generator is a PV source: `tab_parameter.powerflow.Q`\nis always `NaN`. A `Q` other than `NaN` or 0 is ignored with a warning.\n\nThe `parameter` argument of `add_component` sets the dynamic parameters:\n- a table whose columns include the names in `sv_para`;\n- `\"NGT2\"`, `\"NGT6\"` or `\"NGT8\"`, a row of the bundled `parameter.csv`;\n- anything else but text (default `NaN`): the first row of `parameter.csv` (NGT2).\n\nA missing column or another name stops with an error.\n\nA new generator has a Static AVR (`\"avr-static\"`) and a Static governor\n(`\"gov-static\"`), which keep `Vfield` and `Pmech` at their equilibrium\n(controller.avr.Static, controller.governor.Static). Another AVR or governor\nreplaces them without a warning. A model without the input `Vfield` (`Pmech`) gets\nno Static AVR (governor).",
+      "Desc": "A generator model connects to one bus, takes the mechanical power `Pmech` and\nthe field voltage `Vfield` as input signals, and injects a current into the bus.\nSubclasses define the state variables, the equations and the parameter names\n(`sv_x`, `sv_u`, `sv_y`, `sv_para`).\n\nAdd a generator with `Bus.add_component` and a model key such as\n`\"gen-classical\"`, `\"gen-1axis\"`, `\"gen-2axis\"`, `\"gen-park\"` or `\"gen-droop\"`.\nIn the power flow the generator is a PV source: `tab_parameter.powerflow.Q`\nis always `NaN`. A `Q` other than `NaN` or 0 is ignored with a warning.\n\nThe `parameter` argument of `add_component` sets the dynamic parameters:\n- a table whose columns include the names in `sv_para`;\n- a scalar struct with some of the names in `sv_para`: a missing field or a NaN value\n  takes the value of the first row of the bundled `parameter.csv` (NGT2), and another\n  field name stops with an error (`ParameterID` is ignored);\n- `\"NGT2\"`, `\"NGT6\"` or `\"NGT8\"`, a row of the bundled `parameter.csv`;\n- anything else but text (default `NaN`): the first row of `parameter.csv` (NGT2).\n\nA table without a column of `sv_para`, or a name not in `parameter.csv`, stops with an error.\n\nA new generator has a Static AVR (`\"avr-static\"`) and a Static governor\n(`\"gov-static\"`), which keep `Vfield` and `Pmech` at their equilibrium\n(controller.avr.Static, controller.governor.Static). Another AVR or governor\nreplaces them without a warning. A model without the input `Vfield` (`Pmech`) gets\nno Static AVR (governor).",
       "SeeAlso": [
         "Component",
         "Bus.add_component",
@@ -956,7 +956,7 @@ window.GUILDA_DOC_INDEX = {
       "Sealed": false,
       "Hidden": false,
       "Summary": "Base class of the grid-forming inverter models.",
-      "Desc": "A grid-forming inverter connects to one bus, sets its own internal voltage and\nfrequency, and injects a current into the bus. Subclasses define the state variables,\nthe equations and the parameter names (`sv_x`, `sv_u`, `sv_y`, `sv_para`).\n\nAdd a grid-forming inverter with `Bus.add_component` and a model key such as\n`\"gfm-vsg-classical\"`. Its tag is the bus tag + `\"GFM\"` + a number, e.g. `\"B001GFM1\"`.\nIn the power flow the inverter is a PV source: `tab_parameter.powerflow.Q` is always\n`NaN`. A `Q` other than `NaN` or 0 is ignored with a warning.\n\nThe `parameter` argument of `add_component` sets the dynamic parameters:\n- a table whose columns include the names in `sv_para`;\n- a name in the column `Name` of the `parameter.csv` bundled with the subclass\n  (in its class folder);\n- anything else but text (default `NaN`): the first row of that `parameter.csv`.\n\nA missing column or another name stops with an error. A new inverter has no local\ncontrollers: its inputs stay at their equilibrium until a controller drives them.",
+      "Desc": "A grid-forming inverter connects to one bus, sets its own internal voltage and\nfrequency, and injects a current into the bus. Subclasses define the state variables,\nthe equations and the parameter names (`sv_x`, `sv_u`, `sv_y`, `sv_para`).\n\nAdd a grid-forming inverter with `Bus.add_component` and a model key such as\n`\"gfm-vsg-classical\"`. Its tag is the bus tag + `\"GFM\"` + a number, e.g. `\"B001GFM1\"`.\nIn the power flow the inverter is a PV source: `tab_parameter.powerflow.Q` is always\n`NaN`. A `Q` other than `NaN` or 0 is ignored with a warning.\n\nThe `parameter` argument of `add_component` sets the dynamic parameters:\n- a table whose columns include the names in `sv_para`;\n- a scalar struct with some of the names in `sv_para`: a missing field or a NaN value\n  takes the value of the first row of the `parameter.csv` bundled with the subclass, and\n  another field name stops with an error (`ParameterID` is ignored);\n- a name in the column `Name` of the `parameter.csv` bundled with the subclass\n  (in its class folder);\n- anything else but text (default `NaN`): the first row of that `parameter.csv`.\n\nA table without a column of `sv_para`, or a name not in `parameter.csv`, stops with an error.\nA new inverter has no local controllers: its inputs stay at their equilibrium until a\ncontroller drives them.",
       "SeeAlso": [
         "Component",
         "Bus.add_component",
@@ -1846,8 +1846,8 @@ window.GUILDA_DOC_INDEX = {
         "Total": 38
       },
       "MethodCount": {
-        "Own": 16,
-        "Total": 38
+        "Own": 17,
+        "Total": 39
       },
       "path": "./database/GUILDAobject/controller.local_LQR.js",
       "Image": ""
@@ -1988,8 +1988,8 @@ window.GUILDA_DOC_INDEX = {
         "Total": 34
       },
       "MethodCount": {
-        "Own": 14,
-        "Total": 36
+        "Own": 15,
+        "Total": 37
       },
       "path": "./database/GUILDAobject/controller.pss.Retrofit.js",
       "Image": ""
@@ -3592,7 +3592,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 52
+        "Total": 57
       },
       "path": "./database/GUILDAobject/network.GUILDAlogo.js",
       "Image": ""
@@ -3639,7 +3639,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 52
+        "Total": 57
       },
       "path": "./database/GUILDAobject/network.IEEE14bus.js",
       "Image": ""
@@ -3685,7 +3685,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 52
+        "Total": 57
       },
       "path": "./database/GUILDAobject/network.IEEE14bus_lossless.js",
       "Image": ""
@@ -3731,7 +3731,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 52
+        "Total": 57
       },
       "path": "./database/GUILDAobject/network.IEEE14bus_NoTap.js",
       "Image": ""
@@ -3777,7 +3777,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 52
+        "Total": 57
       },
       "path": "./database/GUILDAobject/network.IEEE39Bus.js",
       "Image": ""
@@ -3824,7 +3824,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 52
+        "Total": 57
       },
       "path": "./database/GUILDAobject/network.IEEE68bus.js",
       "Image": ""
@@ -3871,7 +3871,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 52
+        "Total": 57
       },
       "path": "./database/GUILDAobject/network.IEEE9bus.js",
       "Image": ""
@@ -3920,7 +3920,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 52
+        "Total": 57
       },
       "path": "./database/GUILDAobject/network.IEEJ_EAST10.js",
       "Image": ""
@@ -3969,7 +3969,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 52
+        "Total": 57
       },
       "path": "./database/GUILDAobject/network.IEEJ_EAST30.js",
       "Image": ""
@@ -4017,7 +4017,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 52
+        "Total": 57
       },
       "path": "./database/GUILDAobject/network.IEEJ_WEST10.js",
       "Image": ""
@@ -4067,7 +4067,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 52
+        "Total": 57
       },
       "path": "./database/GUILDAobject/network.IEEJ_WEST30.js",
       "Image": ""
@@ -4112,7 +4112,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 52
+        "Total": 57
       },
       "path": "./database/GUILDAobject/network.TEST31bus.js",
       "Image": ""
@@ -4160,7 +4160,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 52
+        "Total": 57
       },
       "path": "./database/GUILDAobject/network.Tutorial10bus.js",
       "Image": ""
@@ -4207,7 +4207,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 52
+        "Total": 57
       },
       "path": "./database/GUILDAobject/network.Tutorial3bus.js",
       "Image": ""
@@ -4254,7 +4254,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 52
+        "Total": 57
       },
       "path": "./database/GUILDAobject/network.Tutorial6bus.js",
       "Image": ""
@@ -4299,7 +4299,7 @@ window.GUILDA_DOC_INDEX = {
       },
       "MethodCount": {
         "Own": 1,
-        "Total": 52
+        "Total": 57
       },
       "path": "./database/GUILDAobject/network.Txt3Bus.js",
       "Image": ""
@@ -4427,12 +4427,12 @@ window.GUILDA_DOC_INDEX = {
         }
       ],
       "PropertyCount": {
-        "Own": 14,
-        "Total": 20
+        "Own": 15,
+        "Total": 21
       },
       "MethodCount": {
-        "Own": 66,
-        "Total": 76
+        "Own": 71,
+        "Total": 81
       },
       "path": "./database/GUILDAsystem/PowerNetwork.js",
       "Image": "./database/images/PowerNetwork.svg"
@@ -4713,14 +4713,14 @@ window.GUILDA_DOC_INDEX = {
       "Sealed": false,
       "Hidden": false,
       "Summary": "Result of net.simulate.",
-      "Desc": "Holds the time response of the bus voltages, currents and powers, of the states and\ninputs of the components and controllers, and of their outputs. It is built from data\nonly: the trajectories of the solver, the variable map and the output functions of the\nrun, a struct snapshot of the network (sct_network = struct(net, false)) and the solver\ninformation. It keeps no reference to the network: its methods (get_trajectory, plot_trajectory,\nget_point, export, judge_out_of_step, odeResults) work after the network is edited or\ndeleted.\nflag is 1 when the simulation reached the end time, 2 when it stopped by StopOnOutOfStep\n(output.outOfStep holds the stop), 0 when it stopped by TimeLimit and -1 when the solver\nstopped early; then the trajectories end at output.tEnd. When the first phase could not\nbe solved, they have no time points.\n\nThe trajectory is stored once, in the order of the variable map of the network\n(rm_variable, columns = rows of tab_variable): the states of the components with their\nlocal controllers, the states of the global controllers, the bus voltages, the inputs\nof the components and the inputs of the controllers. odeResults is a view of it per bus and component, and get_point gives\nthe values at a time, for example for net.get_sys({sim, t}). get_trajectory returns a\ntrajectory of the buses or components as a table (one column per bus or component, also\nrelative to the center of inertia) and plot_trajectory draws it, plot_spring_model an animated spring-mass\npicture of the phasors and plot_diagram a 3D network diagram of every output time.\nplot_pqv draws the path of each bus in (P, Q, |V|) as a 3D line over the output times.\nexport writes all trajectories as a table (CSV, Excel) or as a MAT-file.\njudge_out_of_step judges the rotor angles (stable, out of step).\n\n- `tab_variable` has one row per variable with Index, Kind (\"x\" | \"Vre\" | \"Vim\" | \"u\" |\n  \"uc\"), Role, Owner, Name, Label, Bus and Equilibrium: the leading rows of\n  net.get_variable_map() (its rows y and yc, the signals, are in tab_output).\n- In `rm_variable` the states and inputs of a tripped unit are NaN while it is tripped\n  (u of a component, uc of a local controller, u of a global controller). The inputs u\n  are the inputs applied to the components (steady value, outputs of the controllers and\n  event inputs), the inputs uc those applied to the controllers.\n- `rm_I` holds the columns B1 Ireal, B1 Iimag, B2 Ireal, ... They are not variables of the\n  map; odeResults.Bus(i).I and .PQ are made from them.\n- `rm_Icomponent` holds the current each component injects into its bus (its f_I at each\n  time, positive into the bus): Ireal, Iimag of each component in the order of sv_bus and\n  c_component. It is NaN while the component is tripped. At each time the currents of\n  the components of a bus add up to its rm_I (Y V) within the tolerance of the solver\n  (the residual of the current balance), except at a faulted bus during the fault: rm_I\n  there also holds the fault current.\n- `tab_output` has the rows y (outputs of the components) and yc (outputs of the\n  controllers) of the variable map, with the columns of tab_variable. `rm_output` holds\n  their trajectories, computed by the constructor from the output functions of the\n  blocks at each time (t from the start of the phase, as the solver). The outputs of a\n  tripped unit (its states are NaN) are NaN.\n- `odeResults` has the fields t (time [s], column), Bus(i).V (table Vreal, Vimag),\n  Bus(i).I (Ireal, Iimag), Bus(i).PQ (P, Q), Bus(i).Component(j).X (states, columns named\n  by sv_x), Bus(i).Component(j).U (inputs, columns named by sv_u),\n  Bus(i).Component(j).Y (outputs, columns named by sv_y) and Bus(i).Component(j).I (the\n  current of the component: Ireal, Iimag of rm_Icomponent). Bus(i) follows net.a_Bus and\n  Component(j) follows a_Component of the bus. The states and outputs of the local and\n  global controllers are in rm_variable and rm_output only.\n- `sct_branchY` holds the admittance matrix of each branch at each time of rv_t, in the\n  branch states of the phase (opened circuits, a fault inside the branch): iv_Y picks\n  the set of matrices c_Ybranch of each time. plot_diagram computes the branch flows\n  from it, so an opened branch carries no current (\"6open\") or the current of the\n  circuits left (\"3open\"), and a faulted branch the currents of its two ends into the\n  fault.\n- At a boundary between two phases the time appears twice in rv_t and odeResults: the\n  end of one phase, then the start of the next (see get_point).",
+      "Desc": "Holds the time response of the bus voltages, currents and powers, of the states and\ninputs of the components and controllers, and of their outputs. It is built from data\nonly: the trajectories of the solver, the variable map and the output functions of the\nrun, a struct snapshot of the network (sct_network = struct(net, false)) and the solver\ninformation. It keeps no reference to the network: its methods (get_trajectory, get_norm, plot_trajectory,\nget_point, export, judge_out_of_step, odeResults) work after the network is edited or\ndeleted.\nflag is 1 when the simulation reached the end time, 2 when it stopped by StopOnOutOfStep\n(output.outOfStep holds the stop), 0 when it stopped by TimeLimit and -1 when the solver\nstopped early; then the trajectories end at output.tEnd. When the first phase could not\nbe solved, they have no time points.\n\nThe trajectory is stored once, in the order of the variable map of the network\n(rm_variable, columns = rows of tab_variable): the states of the components with their\nlocal controllers, the states of the global controllers, the bus voltages, the inputs\nof the components and the inputs of the controllers. odeResults is a view of it per bus and component, and get_point gives\nthe values at a time, for example for net.get_sys({sim, t}). get_trajectory returns a\ntrajectory of the buses or components as a table (one column per bus or component, also\nrelative to the center of inertia, the slack generator or a component, in a chosen unit\nand time interval), get_norm its L2 or Linf norm over time, and plot_trajectory draws it\n(also with other results on the same axes), plot_spring_model an animated spring-mass\npicture of the phasors and plot_diagram a 3D network diagram of every output time.\nplot_pqv draws the path of each bus in (P, Q, |V|) as a 3D line over the output times.\nexport writes all trajectories as a table (CSV, Excel) or as a MAT-file.\njudge_out_of_step judges the rotor angles (stable, out of step).\n\n- `tab_variable` has one row per variable with Index, Kind (\"x\" | \"Vre\" | \"Vim\" | \"u\" |\n  \"uc\"), Role, Owner, Name, Label, Bus and Equilibrium: the leading rows of\n  net.get_variable_map() (its rows y and yc, the signals, are in tab_output).\n- In `rm_variable` the states and inputs of a tripped unit are NaN while it is tripped\n  (u of a component, uc of a local controller, u of a global controller). The inputs u\n  are the inputs applied to the components (steady value, outputs of the controllers and\n  event inputs), the inputs uc those applied to the controllers.\n- `rm_I` holds the columns B1 Ireal, B1 Iimag, B2 Ireal, ... They are not variables of the\n  map; odeResults.Bus(i).I and .PQ are made from them.\n- `rm_Icomponent` holds the current each component injects into its bus (its f_I at each\n  time, positive into the bus): Ireal, Iimag of each component in the order of sv_bus and\n  c_component. It is NaN while the component is tripped. At each time the currents of\n  the components of a bus add up to its rm_I (Y V) within the tolerance of the solver\n  (the residual of the current balance), except at a faulted bus during the fault: rm_I\n  there also holds the fault current.\n- `tab_output` has the rows y (outputs of the components) and yc (outputs of the\n  controllers) of the variable map, with the columns of tab_variable. `rm_output` holds\n  their trajectories, computed by the constructor from the output functions of the\n  blocks at each time (t from the start of the phase, as the solver). The outputs of a\n  tripped unit (its states are NaN) are NaN.\n- `odeResults` has the fields t (time [s], column), Bus(i).V (table Vreal, Vimag),\n  Bus(i).I (Ireal, Iimag), Bus(i).PQ (P, Q), Bus(i).Component(j).X (states, columns named\n  by sv_x), Bus(i).Component(j).U (inputs, columns named by sv_u),\n  Bus(i).Component(j).Y (outputs, columns named by sv_y) and Bus(i).Component(j).I (the\n  current of the component: Ireal, Iimag of rm_Icomponent). Bus(i) follows net.a_Bus and\n  Component(j) follows a_Component of the bus. The states and outputs of the local and\n  global controllers are in rm_variable and rm_output only.\n- `sct_branchY` holds the admittance matrix of each branch at each time of rv_t, in the\n  branch states of the phase (opened circuits, a fault inside the branch): iv_Y picks\n  the set of matrices c_Ybranch of each time. plot_diagram computes the branch flows\n  from it, so an opened branch carries no current (\"6open\") or the current of the\n  circuits left (\"3open\"), and a faulted branch the currents of its two ends into the\n  fault.\n- At a boundary between two phases the time appears twice in rv_t and odeResults: the\n  end of one phase, then the start of the next (see get_point).",
       "SeeAlso": [
         "SolverODE",
         "Scenario",
         "ResultBase",
         "PowerNetwork.get_variable_map"
       ],
-      "Examples": "```matlab\nnet = network.IEEE14bus();\nnet.initialize();\nsc = net.add_scenario(\"fault\");\nsc.add_fault(\"B008\", [1, 1.05]);\n[result, flag] = net.simulate(\"fault\");\nr = result.odeResults;               % r.t, r.Bus(i).V, r.Bus(i).Component(j).X, ...\nx = result.get_point(2);             % all variables at t = 2, in variable-map order\ntab = result.get_trajectory(\"omega\");          % t and one column per generator\nresult.plot_trajectory(Quantity=\"omega\");       % the same columns as a figure\nresult.export(\"sim.mat\");\nverdict = result.judge_out_of_step();   % \"stable\" / \"out-of-step\" / \"incomplete\"\n```",
+      "Examples": "```matlab\nnet = network.IEEE14bus();\nnet.initialize();\nsc = net.add_scenario(\"fault\");\nsc.add_fault(\"B008\", [1, 1.05]);\n[result, flag] = net.simulate(\"fault\");\nr = result.odeResults;               % r.t, r.Bus(i).V, r.Bus(i).Component(j).X, ...\nx = result.get_point(2);             % all variables at t = 2, in variable-map order\ntab = result.get_trajectory(\"omega\");          % t and one column per generator\nresult.plot_trajectory(Quantity=\"omega\");       % the same columns as a figure\nn = result.get_norm(Quantity=\"omega\");          % L2 norm of each column over time\nresult.export(\"sim.mat\");\nverdict = result.judge_out_of_step();   % \"stable\" / \"out-of-step\" / \"incomplete\"\n```",
       "Citations": "",
       "Deprecated": "",
       "Documented": true,
@@ -4730,8 +4730,8 @@ window.GUILDA_DOC_INDEX = {
         "Total": 22
       },
       "MethodCount": {
-        "Own": 15,
-        "Total": 19
+        "Own": 16,
+        "Total": 20
       },
       "path": "./database/GUILDAsystem/ResultODE.js",
       "Image": ""
@@ -4852,7 +4852,7 @@ window.GUILDA_DOC_INDEX = {
       "Sealed": true,
       "Hidden": false,
       "Summary": "Simulation scenario: the time, the timed disturbances and a description of one time simulation.",
-      "Desc": "A scenario holds its disturbances as events (a_Event, in the order added), and the\nsimulation time (Time, default [0, 10]) and a description. It holds data only, no\nfunction handles and no settings of the solver (GUILDA.setting, or the Name-Value options\nof net.simulate).\n\nEach event is an object of a subclass of EventBase: add_fault (EventFault), add_trip\n(EventTrip), add_open_branch (EventOpenBranch), add_offset (EventOffset) and add_input\n(EventInput) add one and return it. Change an event with `ev.edit(Name=Value)` (the\noptions of its add_* method): all events are checked again, and a failing edit is\nundone. remove_event(tag) removes events. The three tables are built from the events:\n\n- tab_event: faults and parallel events (trips, branch openings), one row per change of\n  the state of one target (Tag, Target, Time, Status, Point). A fault has two rows per\n  target that share its tag: the start and the return to \"none\". A trip or opening has\n  one row per target: it lasts to the end of the simulation. The tags are Fault001,\n  Fault002, ... and Parallel001, ...; they are given by the scenario, not by the user.\n- tab_offset: offsets of the states at one time (Tag, TimeSpan, OffsetUnit, OffsetState,\n  OffsetValue).\n- tab_input: inputs added to a component over a time span (Tag, TimeSpan, InputUnit,\n  InputName, InputValue, InputMethod).\n\nA scenario is a child of one network: `sc = net.add_scenario(tag)` creates it\n(net.a_Scenario, sc.a_PowerNetwork) and `net.remove_scenario(tag)` deletes it. Its tag\nshares the name space of the buses, branches and global controllers of the network: a\ntag in use gets a number suffix (LayerPackage). `net.add_scenario(tag, From=sc)` copies\nthe events and settings of another scenario, of this or another network, and\n`net.add_scenario(tag, Event={...})` copies events made with their constructors.\nEvents refer to buses, branches, components and controllers by tag. All events are\nchecked when an event is added or edited, and again at the start of each simulation against\nthe network as it is then. Scenarios are not model data: adding, renaming, editing or\nremoving them makes nothing stale (log_edit does nothing).\n\nRun it by its tag with `net.simulate(tag)` (over Time) or `net.simulate(tag, Time=[t0,\ntend], Name=Value)`: the simulation is split into phases where the state of the\ndisturbances does not change.\n\nEvents:\n\n| Kind | Tag | Target | Status | Point |\n|---|---|---|---|---|\n| fault | Fault<n> | bus | \"BG\", then \"none\" at the end | NaN |\n| fault | Fault<n> | branch | \"3LG\" (one circuit) or \"6LG\" (all circuits), then \"none\" | 0 < Point < 1 |\n| parallel | Parallel<n> | component, global or local controller | \"open\" | NaN |\n| parallel | Parallel<n> | branch | \"3open\" (one circuit) or \"6open\" (all circuits) | NaN |\n\n- The state of a target at time t is the Status of its last row with Time <= t; faults\n  and parallel events are counted apart. Without rows a target is not faulted (\"none\")\n  and connected. At one time the end of one fault is applied before the start of the\n  next, so two faults of one target may touch ([1 2] and [2 3]); two faults of one\n  target that overlap, and two parallel events of one target, are an error\n  (GUILDA:Scenario:OverlappingEvents).\n- Point is the position of a branch fault from the from end (0) to the to end (1). A\n  fault at an end of a branch is a fault of the bus (add_fault(bus, ...)).\n- A fault end at or after the end of the simulation (Inf too) keeps the state to the\n  end of the run: the rows stay in the table, and Time of a later run may reach them.\n- The admittance matrix of each phase is net.get_admittance_matrix(BranchStatus=...) of\n  the branch states of the phase (the table of Branch.get_admittance_matrix: a branch\n  with a fault and an opening at once gets one combined matrix). A branch opened with\n  \"6open\" is left out of the matrix; a bus fault holds the bus voltage at 0. Opening\n  branches, or grounding all their circuits (\"6LG\"), so that a part of the network is\n  left without any component is an error (GUILDA:PowerNetwork:OpenBranchIsland). A part\n  with components is simulated as an island; a constant-power load cut off from all\n  generators usually makes the phase fail (flag = -1).\n- A tripped component, global controller or local controller has NaN states in the\n  result from its trip to the end of the run. An input whose source is tripped (the observed component, the local\n  controller that drives it, or a global controller) takes its equilibrium value, as if\n  the source were not connected; the other sources of the input stay. A tripped AVR thus\n  keeps the field voltage of the generator at its equilibrium; a loss of excitation is\n  modelled by an input, e.g. add_input(gen, \"Vfield\", -Vfield0, [t1, t2]). The local\n  controllers of a tripped local controller keep running.\n\nOffsets and inputs:\n\n- An offset applies at its time (TimeSpan t_start) to the states of a component, a local\n  controller or a global controller. An input acts on the inputs of a component and\n  lasts from t_start to t_end (TimeSpan [t_start, t_end], t_start < t_end).\n- An input value is a constant (one number per input name, or one for all) or a time\n  series [t, v_1, ..., v_n] (or a table with the variables Time and the input names), t\n  from t_start, starting at 0 and increasing. The series is interpolated by InputMethod:\n  \"zoh\" (hold the last point), \"foh\" (linear, the default) or \"spline\"; after its last\n  point it keeps the last value. A \"zoh\" series with many points makes the run slower.\n- Offsets and inputs on the same unit are summed over the active disturbances.\n\nThe tag of an event names its column in output.phases. It is unique within the\nscenario; t1, t2, Properties, Row, Variables, an empty tag, NoAction followed by digits,\nand Fault or Parallel followed by digits are reserved for offsets and inputs.",
+      "Desc": "A scenario holds its disturbances as events (a_Event, in the order added), and the\nsimulation time (Time, default [0, 10]) and a description. It holds data only, no\nfunction handles and no settings of the solver (GUILDA.setting, or the Name-Value options\nof net.simulate).\n\nEach event is an object of a subclass of EventBase: add_fault (EventFault), add_trip\n(EventTrip), add_open_branch (EventOpenBranch), add_offset (EventOffset) and add_input\n(EventInput) add one and return it; add_input with several units adds one EventInput\nper unit and returns them. Change an event with `ev.edit(Name=Value)` (the\noptions of its add_* method): all events are checked again, and a failing edit is\nundone. remove_event(tag) removes events. The three tables are built from the events:\n\n- tab_event: faults and parallel events (trips, branch openings), one row per change of\n  the state of one target (Tag, Target, Time, Status, Point). A fault has two rows per\n  target that share its tag: the start and the return to \"none\". A trip or opening has\n  one row per target: it lasts to the end of the simulation. The tags are Fault001,\n  Fault002, ... and Parallel001, ...; they are given by the scenario, not by the user.\n- tab_offset: offsets of the states at one time (Tag, TimeSpan, OffsetUnit, OffsetState,\n  OffsetValue).\n- tab_input: inputs added to a component over a time span (Tag, TimeSpan, InputUnit,\n  InputName, InputValue, InputMethod).\n\nA scenario is a child of one network: `sc = net.add_scenario(tag)` creates it\n(net.a_Scenario, sc.a_PowerNetwork) and `net.remove_scenario(tag)` deletes it. Its tag\nshares the name space of the buses, branches and global controllers of the network: a\ntag in use gets a number suffix (LayerPackage). `net.add_scenario(tag, From=sc)` copies\nthe events and settings of another scenario, of this or another network, and\n`net.add_scenario(tag, Event={...})` copies events made with their constructors.\nEvents refer to buses, branches, components and controllers by tag. All events are\nchecked when an event is added or edited, and again at the start of each simulation against\nthe network as it is then. Scenarios are not model data: adding, renaming, editing or\nremoving them makes nothing stale (log_edit does nothing).\n\nRun it by its tag with `net.simulate(tag)` (over Time) or `net.simulate(tag, Time=[t0,\ntend], Name=Value)`: the simulation is split into phases where the state of the\ndisturbances does not change.\n\nEvents:\n\n| Kind | Tag | Target | Status | Point |\n|---|---|---|---|---|\n| fault | Fault<n> | bus | \"BG\", then \"none\" at the end | NaN |\n| fault | Fault<n> | branch | \"3LG\" (one circuit) or \"6LG\" (all circuits), then \"none\" | 0 < Point < 1 |\n| parallel | Parallel<n> | component, global or local controller | \"open\" | NaN |\n| parallel | Parallel<n> | branch | \"3open\" (one circuit) or \"6open\" (all circuits) | NaN |\n\n- The state of a target at time t is the Status of its last row with Time <= t; faults\n  and parallel events are counted apart. Without rows a target is not faulted (\"none\")\n  and connected. At one time the end of one fault is applied before the start of the\n  next, so two faults of one target may touch ([1 2] and [2 3]); two faults of one\n  target that overlap, and two parallel events of one target, are an error\n  (GUILDA:Scenario:OverlappingEvents).\n- Point is the position of a branch fault from the from end (0) to the to end (1). A\n  fault at an end of a branch is a fault of the bus (add_fault(bus, ...)).\n- A fault end at or after the end of the simulation (Inf too) keeps the state to the\n  end of the run: the rows stay in the table, and Time of a later run may reach them.\n- The admittance matrix of each phase is net.get_admittance_matrix(BranchStatus=...) of\n  the branch states of the phase (the table of Branch.get_admittance_matrix: a branch\n  with a fault and an opening at once gets one combined matrix). A branch opened with\n  \"6open\" is left out of the matrix; a bus fault holds the bus voltage at 0. Opening\n  branches, or grounding all their circuits (\"6LG\"), so that a part of the network is\n  left without any component is an error (GUILDA:PowerNetwork:OpenBranchIsland). A part\n  with components is simulated as an island; a constant-power load cut off from all\n  generators usually makes the phase fail (flag = -1).\n- A tripped component, global controller or local controller has NaN states in the\n  result from its trip to the end of the run. An input whose source is tripped (the observed component, the local\n  controller that drives it, or a global controller) takes its equilibrium value, as if\n  the source were not connected; the other sources of the input stay. A tripped AVR thus\n  keeps the field voltage of the generator at its equilibrium; a loss of excitation is\n  modelled by an input, e.g. add_input(gen, \"Vfield\", -Vfield0, [t1, t2]). The local\n  controllers of a tripped local controller keep running.\n\nOffsets and inputs:\n\n- An offset applies at its time (TimeSpan t_start) to the states of a component, a local\n  controller or a global controller. An input acts on the inputs of a component and\n  lasts from t_start to t_end (TimeSpan [t_start, t_end], t_start < t_end).\n- An input value is a constant (one number per input name, or one for all) or a time\n  series [t, v_1, ..., v_n] (or a table with the variables Time and the input names), t\n  from t_start, starting at 0 and increasing. The series is interpolated by InputMethod:\n  \"zoh\" (hold the last point), \"foh\" (linear, the default) or \"spline\"; after its last\n  point it keeps the last value. A \"zoh\" series with many points makes the run slower.\n- Offsets and inputs on the same unit are summed over the active disturbances.\n\nThe tag of an event names its column in output.phases. It is unique within the\nscenario; t1, t2, Properties, Row, Variables, an empty tag, NoAction followed by digits,\nand Fault or Parallel followed by digits are reserved for offsets and inputs.",
       "SeeAlso": [
         "PowerNetwork.add_scenario",
         "PowerNetwork.remove_scenario",
@@ -5372,6 +5372,14 @@ window.GUILDA_DOC_INDEX = {
               "Children": [],
               "Class": "Branch",
               "Method": "initialize"
+            },
+            {
+              "Name": "set_circuit.m",
+              "Kind": "file",
+              "Path": "_GUILDAsystem/@Branch/set_circuit.m",
+              "Children": [],
+              "Class": "Branch",
+              "Method": "set_circuit"
             },
             {
               "Name": "struct.m",
@@ -6144,6 +6152,14 @@ window.GUILDA_DOC_INDEX = {
               "Method": "add_global_controller"
             },
             {
+              "Name": "add_local_controller.m",
+              "Kind": "file",
+              "Path": "_GUILDAsystem/@PowerNetwork/add_local_controller.m",
+              "Children": [],
+              "Class": "PowerNetwork",
+              "Method": "add_local_controller"
+            },
+            {
               "Name": "add_scenario.m",
               "Kind": "file",
               "Path": "_GUILDAsystem/@PowerNetwork/add_scenario.m",
@@ -6407,6 +6423,14 @@ window.GUILDA_DOC_INDEX = {
               "Method": "remove_global_controller"
             },
             {
+              "Name": "remove_local_controller.m",
+              "Kind": "file",
+              "Path": "_GUILDAsystem/@PowerNetwork/remove_local_controller.m",
+              "Children": [],
+              "Class": "PowerNetwork",
+              "Method": "remove_local_controller"
+            },
+            {
               "Name": "remove_scenario.m",
               "Kind": "file",
               "Path": "_GUILDAsystem/@PowerNetwork/remove_scenario.m",
@@ -6415,12 +6439,36 @@ window.GUILDA_DOC_INDEX = {
               "Method": "remove_scenario"
             },
             {
+              "Name": "replace_component.m",
+              "Kind": "file",
+              "Path": "_GUILDAsystem/@PowerNetwork/replace_component.m",
+              "Children": [],
+              "Class": "PowerNetwork",
+              "Method": "replace_component"
+            },
+            {
+              "Name": "replace_local_controller.m",
+              "Kind": "file",
+              "Path": "_GUILDAsystem/@PowerNetwork/replace_local_controller.m",
+              "Children": [],
+              "Class": "PowerNetwork",
+              "Method": "replace_local_controller"
+            },
+            {
               "Name": "reset_solver.m",
               "Kind": "file",
               "Path": "_GUILDAsystem/@PowerNetwork/reset_solver.m",
               "Children": [],
               "Class": "PowerNetwork",
               "Method": "reset_solver"
+            },
+            {
+              "Name": "scale_demand.m",
+              "Kind": "file",
+              "Path": "_GUILDAsystem/@PowerNetwork/scale_demand.m",
+              "Children": [],
+              "Class": "PowerNetwork",
+              "Method": "scale_demand"
             },
             {
               "Name": "set_layout.m",
@@ -9358,6 +9406,14 @@ window.GUILDA_DOC_INDEX = {
                   "Children": [],
                   "Class": "ResultODE",
                   "Method": "export"
+                },
+                {
+                  "Name": "get_norm.m",
+                  "Kind": "file",
+                  "Path": "_GUILDAsystem/_auxiliary/@ResultODE/get_norm.m",
+                  "Children": [],
+                  "Class": "ResultODE",
+                  "Method": "get_norm"
                 },
                 {
                   "Name": "get_point.m",
@@ -12678,6 +12734,14 @@ window.GUILDA_DOC_INDEX = {
                       "Method": "fcn_y"
                     },
                     {
+                      "Name": "get_design_eigenvalue.m",
+                      "Kind": "file",
+                      "Path": "_GUILDAobject/+controller/+pss/@Retrofit/get_design_eigenvalue.m",
+                      "Children": [],
+                      "Class": "controller.pss.Retrofit",
+                      "Method": "get_design_eigenvalue"
+                    },
+                    {
                       "Name": "get_equilibrium.m",
                       "Kind": "file",
                       "Path": "_GUILDAobject/+controller/+pss/@Retrofit/get_equilibrium.m",
@@ -12810,6 +12874,14 @@ window.GUILDA_DOC_INDEX = {
                   "Children": [],
                   "Class": "controller.local_LQR",
                   "Method": "fcn_y"
+                },
+                {
+                  "Name": "get_design_eigenvalue.m",
+                  "Kind": "file",
+                  "Path": "_GUILDAobject/+controller/@local_LQR/get_design_eigenvalue.m",
+                  "Children": [],
+                  "Class": "controller.local_LQR",
+                  "Method": "get_design_eigenvalue"
                 },
                 {
                   "Name": "get_equilibrium.m",

@@ -270,6 +270,34 @@
       "Deprecated": ""
     },
     {
+      "Name": "tab_demandBase",
+      "Defining": "PowerNetwork",
+      "Group": "Demand scaling",
+      "GetAccess": "private",
+      "SetAccess": "private",
+      "Dependent": false,
+      "Constant": false,
+      "Abstract": false,
+      "Hidden": false,
+      "Transient": false,
+      "HasDefault": true,
+      "DefaultCode": "table()",
+      "Validation": {
+        "Class": "table",
+        "Size": "",
+        "Validators": []
+      },
+      "Unit": "",
+      "File": "_GUILDAsystem/@PowerNetwork/PowerNetwork.m",
+      "Line": 115,
+      "Summary": "Base P, Q of scale_demand (row names: component tags); cleared by an edit of them.",
+      "Desc": "",
+      "SeeAlso": [],
+      "Type": "",
+      "Stale": "",
+      "Deprecated": ""
+    },
+    {
       "Name": "cv_Vequilibrium",
       "Defining": "PowerNetwork",
       "Group": "Steady State",
@@ -289,7 +317,7 @@
       },
       "Unit": "pu",
       "File": "_GUILDAsystem/@PowerNetwork/PowerNetwork.m",
-      "Line": 115,
+      "Line": 118,
       "Summary": "Bus voltage phasors at the equilibrium, one per bus.",
       "Desc": "",
       "SeeAlso": [],
@@ -317,7 +345,7 @@
       },
       "Unit": "pu",
       "File": "_GUILDAsystem/@PowerNetwork/PowerNetwork.m",
-      "Line": 116,
+      "Line": 119,
       "Summary": "Bus current injections at the equilibrium, one per bus.",
       "Desc": "",
       "SeeAlso": [],
@@ -345,7 +373,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/@PowerNetwork/PowerNetwork.m",
-      "Line": 117,
+      "Line": 120,
       "Summary": "State equilibrium, in the order of the x rows of get_variable_map.",
       "Desc": "",
       "SeeAlso": [],
@@ -373,7 +401,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/@PowerNetwork/PowerNetwork.m",
-      "Line": 120,
+      "Line": 123,
       "Summary": "Parent in the layer structure: none (the network is the top).",
       "Desc": "",
       "SeeAlso": [],
@@ -401,7 +429,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/@PowerNetwork/PowerNetwork.m",
-      "Line": 121,
+      "Line": 124,
       "Summary": "Children in the layer structure: the buses, branches, global controllers and scenarios, then the Parameter object.",
       "Desc": "",
       "SeeAlso": [],
@@ -625,7 +653,7 @@
       ],
       "Signature": "obj = PowerNetwork(tag)",
       "File": "_GUILDAsystem/@PowerNetwork/PowerNetwork.m",
-      "Line": 126,
+      "Line": 129,
       "ImplementedIn": "classdef",
       "Overrides": "",
       "Throws": [],
@@ -1663,6 +1691,515 @@
       "Deprecated": ""
     },
     {
+      "Name": "replace_component",
+      "Defining": "PowerNetwork",
+      "Group": "Model building",
+      "Access": "public",
+      "Static": false,
+      "Abstract": false,
+      "Sealed": false,
+      "Hidden": false,
+      "IsConstructor": false,
+      "InputNames": [
+        "obj",
+        "sv_compTag",
+        "Key",
+        "parameter"
+      ],
+      "OutputNames": [
+        "a_comp"
+      ],
+      "Arguments": [
+        {
+          "Name": "obj",
+          "Kind": "Positional",
+          "Struct": "",
+          "Size": "",
+          "Class": "",
+          "Validators": [],
+          "Default": "",
+          "Required": true,
+          "Unit": "",
+          "Description": ""
+        },
+        {
+          "Name": "sv_compTag",
+          "Kind": "Positional",
+          "Struct": "",
+          "Size": "(1,:)",
+          "Class": "string",
+          "Validators": [],
+          "Default": "",
+          "Required": true,
+          "Unit": "",
+          "Description": "Tags of the components to replace, e.g. [\"B001SG1\",\"B002SG1\"]."
+        },
+        {
+          "Name": "Key",
+          "Kind": "Positional",
+          "Struct": "",
+          "Size": "(1,:)",
+          "Class": "char",
+          "Validators": [
+            "tools.mustBeKeyOf(Key, \"Component\")"
+          ],
+          "Default": "",
+          "Required": true,
+          "Unit": "",
+          "Description": "Component model key, e.g. \"gfl-static\" or \"gfm-vsg-classical\"."
+        },
+        {
+          "Name": "parameter",
+          "Kind": "Positional",
+          "Struct": "",
+          "Size": "",
+          "Class": "",
+          "Validators": [],
+          "Default": "nan",
+          "Required": false,
+          "Unit": "",
+          "Description": "Dynamic parameters: a table with one row per component, or a one-row table, struct or string for all; NaN uses the class defaults."
+        }
+      ],
+      "Outputs": [
+        {
+          "Name": "a_comp",
+          "Kind": "Output",
+          "Struct": "",
+          "Size": "(:,1)",
+          "Class": "cell",
+          "Validators": [],
+          "Default": "",
+          "Required": false,
+          "Unit": "",
+          "Description": "New Component objects, in the order of sv_compTag."
+        }
+      ],
+      "Signature": "a_comp = replace_component(obj, sv_compTag, Key, parameter)",
+      "File": "_GUILDAsystem/@PowerNetwork/replace_component.m",
+      "Line": 1,
+      "ImplementedIn": "file",
+      "Overrides": "",
+      "Throws": [
+        "GUILDA:PowerNetwork:NotComponent",
+        "GUILDA:PowerNetwork:ParameterRowCount"
+      ],
+      "Summary": "Replace several components, each on its own bus, by components of one model.",
+      "Desc": "Finds the bus of each component named in sv_compTag and calls\nBus.replace_component(tag, Key, parameter) there, in the order of sv_compTag. Each new\ncomponent keeps the power-flow, operation, OPF and graph settings and the number of the\none it replaces; the local controllers of the replaced one are dropped as there (with\nthe warning GUILDA:Bus:ControllersDropped, except for the default Static ones). The\nreplacements are \"Topology\" edits, so `net.initialize()` is needed before the dynamic\nanalyses.\n`parameter` is the dynamic parameters of Bus.add_component: a table with one row per\ncomponent (row i for sv_compTag(i)), or a one-row table, a struct or a string (a row of\nthe bundled parameter.csv) for all of them; NaN uses the class defaults.\nChecked before anything changes: a tag that is not a component stops with\nGUILDA:PowerNetwork:NotComponent, and a table of another height with\nGUILDA:PowerNetwork:ParameterRowCount. An error of Bus.replace_component stops the\nloop; the components before it stay replaced.",
+      "SeeAlso": [
+        "Bus.replace_component",
+        "Bus.add_component",
+        "PowerNetwork.get_element"
+      ],
+      "Examples": "```matlab\nnet = network.IEEE9bus();\nnet.replace_component(\"B003SG1\", \"gfl-static\");\nvsg = struct(M=8, D=10, Xd=0.3, Xq=0.3, alpha=0);                  % the same for all\nnet.replace_component([\"B002SG1\",\"B003GFL1\"], \"gfm-vsg-classical\", vsg);\ntab = table([8; 12], [10; 10], [0.3; 0.3], [0.3; 0.3], [0; 0], ...\n    'VariableNames', [\"M\",\"D\",\"Xd\",\"Xq\",\"alpha\"]);                 % one row each\nnet.replace_component([\"B002GFM1\",\"B003GFM1\"], \"gfm-vsg-classical\", tab);\n```",
+      "Deprecated": ""
+    },
+    {
+      "Name": "replace_local_controller",
+      "Defining": "PowerNetwork",
+      "Group": "Model building",
+      "Access": "public",
+      "Static": false,
+      "Abstract": false,
+      "Sealed": false,
+      "Hidden": false,
+      "IsConstructor": false,
+      "InputNames": [
+        "obj",
+        "sv_comp",
+        "opt"
+      ],
+      "OutputNames": [
+        "a_con"
+      ],
+      "Arguments": [
+        {
+          "Name": "obj",
+          "Kind": "Positional",
+          "Struct": "",
+          "Size": "",
+          "Class": "",
+          "Validators": [],
+          "Default": "",
+          "Required": true,
+          "Unit": "",
+          "Description": ""
+        },
+        {
+          "Name": "sv_comp",
+          "Kind": "Positional",
+          "Struct": "",
+          "Size": "(1,:)",
+          "Class": "string",
+          "Validators": [],
+          "Default": "",
+          "Required": true,
+          "Unit": "",
+          "Description": "Tags of the components, e.g. [\"B001SG1\",\"B002SG1\"]."
+        },
+        {
+          "Name": "Role",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,1)",
+          "Class": "string",
+          "Validators": [
+            "mustBeMember(opt.Role, [\"avr\",\"pss\",\"governor\"])"
+          ],
+          "Default": "",
+          "Required": false,
+          "Unit": "",
+          "Description": "Slot of the controller to replace (required), e.g. Role=\"avr\"."
+        },
+        {
+          "Name": "Key",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,:)",
+          "Class": "char",
+          "Validators": [
+            "tools.mustBeKeyOf(opt.Key, \"LocalController\")"
+          ],
+          "Default": "",
+          "Required": false,
+          "Unit": "",
+          "Description": "Model key of the new controller (required), with the role Role, e.g. Key=\"avr-static\"."
+        },
+        {
+          "Name": "parameter",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "",
+          "Class": "",
+          "Validators": [
+            "mustBeA(opt.parameter, [\"struct\",\"table\"])"
+          ],
+          "Default": "struct()",
+          "Required": false,
+          "Unit": "",
+          "Description": "Constructor parameters: a struct or one-row table for all, or a table with one row per component."
+        }
+      ],
+      "Outputs": [
+        {
+          "Name": "a_con",
+          "Kind": "Output",
+          "Struct": "",
+          "Size": "(:,1)",
+          "Class": "cell",
+          "Validators": [],
+          "Default": "",
+          "Required": false,
+          "Unit": "",
+          "Description": "Added LocalController objects, in the order of sv_comp."
+        }
+      ],
+      "Signature": "a_con = replace_local_controller(obj, sv_comp, Name=Value)",
+      "File": "_GUILDAsystem/@PowerNetwork/replace_local_controller.m",
+      "Line": 1,
+      "ImplementedIn": "file",
+      "Overrides": "",
+      "Throws": [
+        "GUILDA:PowerNetwork:MissingOption",
+        "GUILDA:PowerNetwork:ControllerRoleMismatch",
+        "GUILDA:PowerNetwork:NotComponent",
+        "GUILDA:PowerNetwork:ParameterRowCount"
+      ],
+      "Summary": "Replace the local controller of one role on each of several components by a controller of another model.",
+      "Desc": "On each component named in sv_comp, in that order: the controller in the slot `Role`\n(\"avr\", \"pss\" or \"governor\") is removed, as Component.remove_local_controller(Role=...)\ndoes, and the controller of the model key `Key` is attached with\nComponent.add_local_controller(Key, parameter=...). Replacing the AVR also removes the\nPSS under it (add_local_controller alone would move it to the new AVR). A component\nwithout a controller of the role just gets the new one.\nThe main use is the Static AVR in the place of an AVR and its PSS:\n`net.replace_local_controller(sv_gen, Role=\"avr\", Key=\"avr-static\")`.\n`parameter` is a struct or a one-row table for all the components, or a table with one\nrow per component (row i for sv_comp(i)).\nChecked before anything changes: Role and Key are required\n(GUILDA:PowerNetwork:MissingOption), the role (s_role) of the class of Key must be Role\n(GUILDA:PowerNetwork:ControllerRoleMismatch), every tag must be a component\n(GUILDA:PowerNetwork:NotComponent) and a table must have one row or one per component\n(GUILDA:PowerNetwork:ParameterRowCount). An error of Component.add_local_controller\nstops the loop; the components before it keep their new controller.",
+      "SeeAlso": [
+        "Component.add_local_controller",
+        "Component.remove_local_controller",
+        "PowerNetwork.add_local_controller",
+        "PowerNetwork.remove_local_controller"
+      ],
+      "Examples": "```matlab\nnet = network.IEEE9bus(LocalController=true);              % AVRs and PSSs\nsv_gen = [\"B001SG1\",\"B002SG1\",\"B003SG1\"];\nnet.replace_local_controller(sv_gen, Role=\"avr\", Key=\"avr-static\");   % AVR and PSS out\nnet.replace_local_controller(\"B001SG1\", Role=\"governor\", Key=\"gov-LPT1\", parameter=struct(PLM=5));\n```",
+      "Deprecated": ""
+    },
+    {
+      "Name": "remove_local_controller",
+      "Defining": "PowerNetwork",
+      "Group": "Model building",
+      "Access": "public",
+      "Static": false,
+      "Abstract": false,
+      "Sealed": false,
+      "Hidden": false,
+      "IsConstructor": false,
+      "InputNames": [
+        "obj",
+        "sv_comp",
+        "opt"
+      ],
+      "OutputNames": [],
+      "Arguments": [
+        {
+          "Name": "obj",
+          "Kind": "Positional",
+          "Struct": "",
+          "Size": "",
+          "Class": "",
+          "Validators": [],
+          "Default": "",
+          "Required": true,
+          "Unit": "",
+          "Description": ""
+        },
+        {
+          "Name": "sv_comp",
+          "Kind": "Positional",
+          "Struct": "",
+          "Size": "(1,:)",
+          "Class": "string",
+          "Validators": [],
+          "Default": "",
+          "Required": true,
+          "Unit": "",
+          "Description": "Tags of the components, e.g. [\"B001SG1\",\"B002SG1\"]."
+        },
+        {
+          "Name": "Role",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,1)",
+          "Class": "string",
+          "Validators": [
+            "mustBeMember(opt.Role, [\"avr\",\"pss\",\"governor\"])"
+          ],
+          "Default": "",
+          "Required": false,
+          "Unit": "",
+          "Description": "Slot of the controller to remove (required), e.g. Role=\"pss\"; \"avr\" also removes the PSS under it."
+        }
+      ],
+      "Outputs": [],
+      "Signature": "remove_local_controller(obj, sv_comp, Name=Value)",
+      "File": "_GUILDAsystem/@PowerNetwork/remove_local_controller.m",
+      "Line": 1,
+      "ImplementedIn": "file",
+      "Overrides": "",
+      "Throws": [
+        "GUILDA:PowerNetwork:MissingOption",
+        "GUILDA:PowerNetwork:NotComponent",
+        "GUILDA:PowerNetwork:ControllerRoleNotFound"
+      ],
+      "Summary": "Remove the local controller of one role from each of several components.",
+      "Desc": "Calls Component.remove_local_controller(Role=...) on each component named in sv_comp,\nin that order. `Role` is the slot: \"avr\" (the AVR, together with the PSS under it),\n\"pss\" (the PSS under the AVR) or \"governor\", the same roles as gen.avr, gen.pss and\ngen.governor. The removed controllers are deleted, so a handle to them becomes invalid.\nTo put another controller in the slot (e.g. \"avr-static\" in the place of an AVR), use\nPowerNetwork.replace_local_controller.\nEvery tag is checked before anything changes: a tag that is not a component stops with\nGUILDA:PowerNetwork:NotComponent, and a component without a controller of the role with\nGUILDA:PowerNetwork:ControllerRoleNotFound. A call without Role stops with\nGUILDA:PowerNetwork:MissingOption.",
+      "SeeAlso": [
+        "Component.remove_local_controller",
+        "PowerNetwork.add_local_controller",
+        "PowerNetwork.replace_local_controller"
+      ],
+      "Examples": "```matlab\nnet = network.IEEE9bus(LocalController=true);              % AVRs and PSSs\nnet.remove_local_controller([\"B001SG1\",\"B002SG1\"], Role=\"pss\");\nnet.remove_local_controller(\"B003SG1\", Role=\"avr\");         % the AVR and its PSS\n```",
+      "Deprecated": ""
+    },
+    {
+      "Name": "add_local_controller",
+      "Defining": "PowerNetwork",
+      "Group": "Model building",
+      "Access": "public",
+      "Static": false,
+      "Abstract": false,
+      "Sealed": false,
+      "Hidden": false,
+      "IsConstructor": false,
+      "InputNames": [
+        "obj",
+        "sv_comp",
+        "Key",
+        "opt"
+      ],
+      "OutputNames": [
+        "a_con"
+      ],
+      "Arguments": [
+        {
+          "Name": "obj",
+          "Kind": "Positional",
+          "Struct": "",
+          "Size": "",
+          "Class": "",
+          "Validators": [],
+          "Default": "",
+          "Required": true,
+          "Unit": "",
+          "Description": ""
+        },
+        {
+          "Name": "sv_comp",
+          "Kind": "Positional",
+          "Struct": "",
+          "Size": "(1,:)",
+          "Class": "string",
+          "Validators": [],
+          "Default": "",
+          "Required": true,
+          "Unit": "",
+          "Description": "Tags of the components, e.g. [\"B001SG1\",\"B002SG1\"]."
+        },
+        {
+          "Name": "Key",
+          "Kind": "Positional",
+          "Struct": "",
+          "Size": "(1,:)",
+          "Class": "char",
+          "Validators": [
+            "tools.mustBeKeyOf(Key, \"LocalController\")"
+          ],
+          "Default": "",
+          "Required": true,
+          "Unit": "",
+          "Description": "Local controller model key, e.g. \"avr-ST1\" or \"pss-PSS1\"."
+        },
+        {
+          "Name": "parameter",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "",
+          "Class": "",
+          "Validators": [
+            "mustBeA(opt.parameter, [\"struct\",\"table\"])"
+          ],
+          "Default": "struct()",
+          "Required": false,
+          "Unit": "",
+          "Description": "Constructor parameters: a struct or one-row table for all, or a table with one row per component."
+        }
+      ],
+      "Outputs": [
+        {
+          "Name": "a_con",
+          "Kind": "Output",
+          "Struct": "",
+          "Size": "(:,1)",
+          "Class": "cell",
+          "Validators": [],
+          "Default": "",
+          "Required": false,
+          "Unit": "",
+          "Description": "Added LocalController objects, in the order of sv_comp."
+        }
+      ],
+      "Signature": "a_con = add_local_controller(obj, sv_comp, Key, Name=Value)",
+      "File": "_GUILDAsystem/@PowerNetwork/add_local_controller.m",
+      "Line": 1,
+      "ImplementedIn": "file",
+      "Overrides": "",
+      "Throws": [
+        "GUILDA:PowerNetwork:NotComponent",
+        "GUILDA:PowerNetwork:ParameterRowCount"
+      ],
+      "Summary": "Attach a local controller of the same model key to each of several components.",
+      "Desc": "Calls Component.add_local_controller(Key, parameter=...) on each component named in\nsv_comp, in that order, so the role of the controller class decides its slot and what\nit replaces, as there (e.g. a new AVR replaces the attached one and takes its PSS).\n`parameter` is a struct or a one-row table for all the components, or a table with one\nrow per component (row i for sv_comp(i)).\nEvery tag is checked before anything changes: a tag that is not a component stops with\nGUILDA:PowerNetwork:NotComponent, and a table of another height with\nGUILDA:PowerNetwork:ParameterRowCount. An error of Component.add_local_controller stops\nthe loop; the components before it keep their new controller.",
+      "SeeAlso": [
+        "Component.add_local_controller",
+        "PowerNetwork.remove_local_controller",
+        "PowerNetwork.replace_local_controller"
+      ],
+      "Examples": "```matlab\nnet = network.IEEE9bus();\nnet.add_local_controller([\"B001SG1\",\"B002SG1\",\"B003SG1\"], \"avr-ST1\");\nnet.add_local_controller([\"B001SG1\",\"B002SG1\"], \"pss-PSS1\", parameter=struct(kpss=20));\ntab = table([20; 30], 'VariableNames', \"kap\");\nnet.add_local_controller([\"B001SG1\",\"B002SG1\"], \"avr-ST1\", parameter=tab);   % one row each\n```",
+      "Deprecated": ""
+    },
+    {
+      "Name": "scale_demand",
+      "Defining": "PowerNetwork",
+      "Group": "Model building",
+      "Access": "public",
+      "Static": false,
+      "Abstract": false,
+      "Sealed": false,
+      "Hidden": false,
+      "IsConstructor": false,
+      "InputNames": [
+        "obj",
+        "Factor",
+        "opt"
+      ],
+      "OutputNames": [],
+      "Arguments": [
+        {
+          "Name": "obj",
+          "Kind": "Positional",
+          "Struct": "",
+          "Size": "",
+          "Class": "",
+          "Validators": [],
+          "Default": "",
+          "Required": true,
+          "Unit": "",
+          "Description": ""
+        },
+        {
+          "Name": "Factor",
+          "Kind": "Positional",
+          "Struct": "",
+          "Size": "(1,1)",
+          "Class": "double",
+          "Validators": [
+            "mustBeNonnegative",
+            "mustBeFinite"
+          ],
+          "Default": "",
+          "Required": true,
+          "Unit": "",
+          "Description": "Factor on the base values, e.g. 1.2 for 120 %."
+        },
+        {
+          "Name": "Class",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,:)",
+          "Class": "string",
+          "Validators": [],
+          "Default": "strings(1,0)",
+          "Required": false,
+          "Unit": "",
+          "Description": "Scale the components of these classes or their subclasses (isa), e.g. Class=\"component.load.abstract\" (no selector: loads and generators)."
+        },
+        {
+          "Name": "Key",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,:)",
+          "Class": "string",
+          "Validators": [],
+          "Default": "strings(1,0)",
+          "Required": false,
+          "Unit": "",
+          "Description": "Scale the components of these model keys, e.g. Key=\"gfm-vsg-classical\" (no selector: loads and generators)."
+        },
+        {
+          "Name": "Owner",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,1)",
+          "Class": "string",
+          "Validators": [],
+          "Default": "\"\"",
+          "Required": false,
+          "Unit": "",
+          "Description": "Scale the components below the element with this tag, e.g. Owner=\"B005\" (\"\": all)."
+        }
+      ],
+      "Outputs": [],
+      "Signature": "scale_demand(obj, Factor, Name=Value)",
+      "File": "_GUILDAsystem/@PowerNetwork/scale_demand.m",
+      "Line": 1,
+      "ImplementedIn": "file",
+      "Overrides": "",
+      "Throws": [
+        "GUILDA:PowerNetwork:ScaleDemandNoComponent",
+        "GUILDA:PowerNetwork:ScaleDemandNoP"
+      ],
+      "Summary": "Scale the power-flow settings of the selected components to Factor times their base values.",
+      "Desc": "Class, Key and Owner select the components as in get_parameter: the components of these\nclasses or their subclasses (isa), of these model keys, and below the element with the\ntag Owner, all given conditions together. Without any of them, the selection is the\nloads and the synchronous generators, Class=[\"component.load.abstract\",\n\"component.generator.abstract\"]. Other components (inverters, sources, ...) are scaled\nonly when a selector selects them, e.g. Class=\"component.GFMInverter.abstract\" or\nKey=\"gfm-vsg-classical\". Only components are selected: the buses, branches and\ncontrollers that match are left out. No component that matches stops with\nGUILDA:PowerNetwork:ScaleDemandNoComponent, and an Owner that is not a tag with\nGUILDA:PowerNetwork:ElementNotFound.\n\nWrites tab_parameter.powerflow of the selected components: P and Q of a load\n(component.load.abstract), and P of any other component, become Factor times their\nbase. Every selected load is scaled, on any bus; the other components on the slack bus\n(its generators, ...) are always left out, so that the slack bus takes the rest of the\nchange. A selected component whose powerflow parameters have no P (for\na load: no P or Q) stops with GUILDA:PowerNetwork:ScaleDemandNoP before anything is\nwritten.\n\nFactor is relative to the base, not to the present values: scale_demand(1.2) then\nscale_demand(1.5) gives 1.5 times the base, and scale_demand(1) restores it. The base is\nkept per component: a component is captured (its P, and Q for a load) at the first call\nthat selects it, and a later call with another selection captures only the components\nthat are not yet in the base and leaves the components it does not select unchanged.\nThe base is kept in the network (not exported) until one of these edits clears it for\nall the components, so that the next call captures the values of that moment as the new\nbase:\n\n- an edit of the powerflow parameters of any component other than by scale_demand\n  (writing tab_parameter.powerflow, set_parameter, ...);\n- a component connected, replaced or removed, a bus added or removed, or another\n  slack bus.\n\nEach changed value is an edit of the component (as set_parameter does), which makes\nthe power flow stale: run net.initialize() before the dynamic analyses.",
+      "SeeAlso": [
+        "PowerNetwork.set_parameter",
+        "PowerNetwork.get_parameter"
+      ],
+      "Examples": "```matlab\nnet = network.IEEE9bus();\nnet.scale_demand(1.2);                                 % loads and non-slack generators x1.2 of the base\nnet.scale_demand(1.5);                                 % x1.5 of the base (not x1.8)\nnet.scale_demand(1.1, Class=\"component.load.abstract\"); % loads x1.1, the generators stay at x1.5\nnet.scale_demand(2, Key=\"gen-1axis\");                  % the non-slack gen-1axis generators x2\nnet.scale_demand(0.9, Owner=\"B005\");                   % the components on the bus B005\nnet.scale_demand(1);                                   % loads and generators back to the base\n```",
+      "Deprecated": ""
+    },
+    {
       "Name": "set_parameter",
       "Defining": "PowerNetwork",
       "Group": "Model building",
@@ -1675,7 +2212,8 @@
       "InputNames": [
         "obj",
         "Group",
-        "tab"
+        "tab",
+        "opt"
       ],
       "OutputNames": [],
       "Arguments": [
@@ -1710,32 +2248,81 @@
           "Size": "",
           "Class": "table",
           "Validators": [],
-          "Default": "",
-          "Required": true,
+          "Default": "table()",
+          "Required": false,
           "Unit": "",
-          "Description": "Values: row names = tags of the elements, columns = parameters of the group."
+          "Description": "Values: row names = tags of the elements, columns = parameters of the group (omit it with Value)."
+        },
+        {
+          "Name": "Key",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,:)",
+          "Class": "string",
+          "Validators": [],
+          "Default": "strings(1,0)",
+          "Required": false,
+          "Unit": "",
+          "Description": "With Value: write into the elements of these model keys, as in get_parameter (e.g. Key=\"avr-ST1\"; none: all)."
+        },
+        {
+          "Name": "Class",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,:)",
+          "Class": "string",
+          "Validators": [],
+          "Default": "strings(1,0)",
+          "Required": false,
+          "Unit": "",
+          "Description": "With Value: write into the elements of these classes or their subclasses, as in get_parameter (e.g. Class=\"component.load.abstract\")."
+        },
+        {
+          "Name": "Owner",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,1)",
+          "Class": "string",
+          "Validators": [],
+          "Default": "\"\"",
+          "Required": false,
+          "Unit": "",
+          "Description": "With Value: write into the elements below the element with this tag, as in get_parameter (e.g. Owner=\"B001SG1\"; \"\": all)."
+        },
+        {
+          "Name": "Value",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,1)",
+          "Class": "struct",
+          "Validators": [],
+          "Default": "struct()",
+          "Required": false,
+          "Unit": "",
+          "Description": "Values written into every selected element, one field per parameter, e.g. Value=struct(kap=20, Vap_max=5)."
         }
       ],
       "Outputs": [],
-      "Signature": "set_parameter(obj, Group, tab)",
+      "Signature": "set_parameter(obj, Group, tab, Name=Value)",
       "File": "_GUILDAsystem/@PowerNetwork/set_parameter.m",
       "Line": 1,
       "ImplementedIn": "file",
       "Overrides": "",
       "Throws": [
+        "GUILDA:PowerNetwork:ParameterForm",
         "GUILDA:PowerNetwork:ParameterNoRowNames",
         "GUILDA:PowerNetwork:ParameterUnknownRow",
         "GUILDA:PowerNetwork:ParameterUnknownColumn",
         "GUILDA:PowerNetwork:ParameterClassMismatch"
       ],
-      "Summary": "Write one parameter group of many elements from a table: one row per element.",
-      "Desc": "tab has the form of net.get_parameter(Group): the row names are the tags of the elements\n(a global controller with one row per unit: \"<controller tag>/<unit tag>\"), the columns\nparameters of the group. Any part can be given: some of the rows and some of the\ncolumns; what is not given stays. Each row is written into tab_parameter.(Group) of its\nelement, as writing that table directly does: each changed value is an edit of the\nelement (e.g. \"powerflow/B005LRX1: edit P: -1.25 -> -1.875\"), which makes the power flow\nor the equilibrium stale as usual, and an unchanged value is no edit.\n\nEvery row is checked before any write, and nothing is written when one is wrong: a\ntable without row names stops with GUILDA:PowerNetwork:ParameterNoRowNames; a row name\nthat is not a tag of an element with the group, with GUILDA:PowerNetwork:ParameterUnknownRow;\na column that the element does not have, with GUILDA:PowerNetwork:ParameterUnknownColumn\n(except in a table of mixed models from get_parameter: its Key column and, in a row, the\nfilled value of a parameter the element does not have, NaN, <missing> or false, are\nskipped);\na column of another class than the stored one (e.g. a string for a number), with\nGUILDA:PowerNetwork:ParameterClassMismatch; a value that the check of the group rejects\n(the graph parameters) stops with the error of that check.",
+      "Summary": "Write one parameter group of many elements from a table (one row per element), or the same values into every selected element.",
+      "Desc": "tab has the form of net.get_parameter(Group): the row names are the tags of the elements\n(a global controller with one row per unit: \"<controller tag>/<unit tag>\"), the columns\nparameters of the group. Any part can be given: some of the rows and some of the\ncolumns; what is not given stays. Each row is written into tab_parameter.(Group) of its\nelement, as writing that table directly does: each changed value is an edit of the\nelement (e.g. \"powerflow/B005LRX1: edit P: -1.25 -> -1.875\"), which makes the power flow\nor the equilibrium stale as usual, and an unchanged value is no edit.\n\nEvery row is checked before any write, and nothing is written when one is wrong: a\ntable without row names stops with GUILDA:PowerNetwork:ParameterNoRowNames; a row name\nthat is not a tag of an element with the group, with GUILDA:PowerNetwork:ParameterUnknownRow;\na column that the element does not have, with GUILDA:PowerNetwork:ParameterUnknownColumn\n(except in a table of mixed models from get_parameter: its Key column and, in a row, the\nfilled value of a parameter the element does not have, NaN, <missing> or false, are\nskipped);\na column of another class than the stored one (e.g. a string for a number), with\nGUILDA:PowerNetwork:ParameterClassMismatch; a value that the check of the group rejects\n(the graph parameters) stops with the error of that check.\n\nWith `Value` instead of tab, the fields of the struct are written into every element\nthat get_parameter(Group, Key=, Class=, Owner=) selects with the same Key, Class and\nOwner: `net.set_parameter(\"dynamics\", Key=\"avr-ST1\", Value=struct(kap=20))`. It is the\ntable form with that table: every selected element must have every field (else\nGUILDA:PowerNetwork:ParameterUnknownColumn), a value of another class than the stored\none stops with GUILDA:PowerNetwork:ParameterClassMismatch, and nothing is written when\none is wrong. A char value is written as a string. Giving both tab and Value, or Key,\nClass or Owner without Value, stops with GUILDA:PowerNetwork:ParameterForm.",
       "SeeAlso": [
         "PowerNetwork.get_parameter",
         "PowerNetwork.get_element",
         "Parameter"
       ],
-      "Examples": "```matlab\nnet = network.IEEE9bus();\ntab = net.get_parameter(\"powerflow\", Key=\"load-impedance\");\ntab.P = 1.5*tab.P;  tab.Q = 1.5*tab.Q;                 % all loads x1.5\nnet.set_parameter(\"powerflow\", tab);\n\ntab = net.get_parameter(\"OPF\", Key=\"gen-1axis\");\ntab{:, [\"HP\", \"fP\"]} = [0.02 2; 0.03 1.5; 0.025 1.8];  % quadratic and linear costs\nnet.set_parameter(\"OPF\", tab);\n\ntab = net.get_parameter(\"dynamics\", Key=\"gen-1axis\");\nnet.set_parameter(\"dynamics\", tab(\"B002SG1\", \"D\"));   % one value: D of B002SG1 (unchanged)\n```",
+      "Examples": "```matlab\nnet = network.IEEE9bus();\ntab = net.get_parameter(\"powerflow\", Key=\"load-impedance\");\ntab.P = 1.5*tab.P;  tab.Q = 1.5*tab.Q;                 % all loads x1.5\nnet.set_parameter(\"powerflow\", tab);\n\ntab = net.get_parameter(\"OPF\", Key=\"gen-1axis\");\ntab{:, [\"HP\", \"fP\"]} = [0.02 2; 0.03 1.5; 0.025 1.8];  % quadratic and linear costs\nnet.set_parameter(\"OPF\", tab);\n\ntab = net.get_parameter(\"dynamics\", Key=\"gen-1axis\");\nnet.set_parameter(\"dynamics\", tab(\"B002SG1\", \"D\"));   % one value: D of B002SG1 (unchanged)\n\nnet.set_parameter(\"dynamics\", Key=\"gen-1axis\", Value=struct(D=2));        % D = 2 of every gen-1axis\nnet.set_parameter(\"operation\", Owner=\"B002\", Value=struct(Pmax=2, Pmin=0)); % below the bus B002\n```",
       "Deprecated": ""
     },
     {
@@ -5728,7 +6315,7 @@
       "Overrides": "LayerPackage",
       "Throws": [],
       "Summary": "Network-wide rules for an edit of any layer of the network (LayerPackage.log_edit),",
-      "Desc": "also before the first initialize.\n\n- At most one slack bus: a bus reports bus.l_isSlack = true as a \"Slack\" edit, and the\n  network releases the others.\n- The stale tag powerflow is marked for the edits that change the power flow:\n    the network     base (baseMVA), Topology (buses and branches added, removed or\n                    replaced)\n    a bus           dynamics (shunt), powerflow, Slack, Topology (components connected,\n                    replaced or removed)\n    a branch        dynamics\n    a component     powerflow\n- The stale tag input is marked for an edit of the inputs of a component (set_input):\n  only initialize(Method=\"FixedInput\") keeps them.\n- The stale tag odefcn is marked for a Hz edit of the network (base, told from baseMVA\n  by s_lastEdited of its base container): the edit does not reach the models, whose handles bind\n  the frequency.\nOther edits are ignored here (the components and controllers mark their own tags).",
+      "Desc": "also before the first initialize.\n\n- At most one slack bus: a bus reports bus.l_isSlack = true as a \"Slack\" edit, and the\n  network releases the others.\n- The stale tag powerflow is marked for the edits that change the power flow:\n    the network     base (baseMVA), Topology (buses and branches added, removed or\n                    replaced)\n    a bus           dynamics (shunt), powerflow, Slack, Topology (components connected,\n                    replaced or removed)\n    a branch        dynamics\n    a component     powerflow\n- The stale tag input is marked for an edit of the inputs of a component (set_input):\n  only initialize(Method=\"FixedInput\") keeps them.\n- The stale tag odefcn is marked for a Hz edit of the network (base, told from baseMVA\n  by s_lastEdited of its base container): the edit does not reach the models, whose handles bind\n  the frequency.\n- The base of scale_demand is cleared (the next call captures it again) by an edit of\n  the powerflow of a component, the Topology of a bus or of the network, and Slack.\nOther edits are ignored here (the components and controllers mark their own tags).",
       "SeeAlso": [],
       "Examples": "",
       "Deprecated": ""
@@ -5879,7 +6466,7 @@
       "Overrides": "",
       "Throws": [],
       "Summary": "Elements of the network, one row each: buses, branches, components (bus by bus), local",
-      "Desc": "controllers (component by component, depth first), global controllers, scenarios.\n\nShared by get_element, get_element_table, get_parameter and set_parameter.",
+      "Desc": "controllers (component by component, depth first), global controllers, scenarios.\n\nShared by get_element, get_element_table, get_parameter, set_parameter and scale_demand.",
       "SeeAlso": [],
       "Examples": "",
       "Deprecated": ""
@@ -5976,7 +6563,7 @@
         "GUILDA:PowerNetwork:ElementNotFound"
       ],
       "Summary": "Rows of the elements below the element s_owner (children, their children, ...; not",
-      "Desc": "s_owner itself), from the tags and parent tags of element_list.\n\nShared by get_element_table and get_parameter. An s_owner that is not a tag stops with\nGUILDA:PowerNetwork:ElementNotFound.",
+      "Desc": "s_owner itself), from the tags and parent tags of element_list.\n\nShared by get_element_table, get_parameter and scale_demand. An s_owner that is not a tag stops with\nGUILDA:PowerNetwork:ElementNotFound.",
       "SeeAlso": [],
       "Examples": "",
       "Deprecated": ""

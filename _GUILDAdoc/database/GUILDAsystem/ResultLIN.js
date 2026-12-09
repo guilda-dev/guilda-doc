@@ -1259,7 +1259,7 @@
       "Overrides": "",
       "Throws": [],
       "Summary": "Display a summary of the linearization result.",
-      "Desc": "Shows one block per section: a title line with the network, the layer, the section and\nwhether it is usable (output.lv_flag), and one bullet per item:\n\n- Contribution of (a result of get_contribution only): its targets sv_target. The\n  numbers below are of the part alone and have no meaning for the whole system.\n- Model: the Type and Port of the result (a port model for a layer other than the\n  network), the point (the equilibrium, a given point, or the section at its rv_t: the\n  time of {sim, rv_t}, the column of a matrix of points) and the Form.\n- Energy function (Form \"hessian\" available): the asymmetry rv_asymmetry of the bus\n  block of the section, 0 for a lossless model.\n- Size: the numbers of states n_x, bus variables n_v and inputs n_u.\n- Status: the issue of the section (output.sv_issue, \"none\" when usable) and the\n  reciprocal condition number of Avv (output.rv_rcond_Avv); then its message, if any.\n- Modes: the largest real part of the eigenvalues of get_eigenvalue(Type), the number of\n  unstable modes (real part above 1e-6) and of zero modes (|lambda| up to\n  1e-6*max(1, max|lambda|), as in get_mode); \"not available\" with the reason when the\n  model of the Type cannot be made.\n- Kernel: the dimension of the kernel of the Jacobian of the DAE (get_kernel: one\n  rotation per island), for the network.\n\nIndex chooses the section (default res.Index; see ResultLIN); Index \"all\" shows every\nsection, the blocks separated by an empty line. It reads only the stored result. With\none output it returns the text instead of displaying it.",
+      "Desc": "Shows one block per section: a title line with the network, the layer, the section and\nwhether it is usable (output.lv_flag), and one bullet per item:\n\n- Contribution of (a result of get_contribution only): its targets sv_target. The\n  numbers below are of the part alone and have no meaning for the whole system.\n- Model: the Type and Port of the result (a port model for a layer other than the\n  network), the point (the equilibrium, a given point, or the section at its rv_t: the\n  time of {sim, rv_t}, the column of a matrix of points) and the Form.\n- Energy function (Form \"hessian\" available): the asymmetry rv_asymmetry of the bus\n  block of the section, 0 for a lossless model.\n- Size: the numbers of states n_x, bus variables n_v and inputs n_u.\n- Status: the issue of the section (output.sv_issue, \"none\" when usable) and the\n  reciprocal condition number of Avv (output.rv_rcond_Avv); then its message, if any.\n- Modes: the number of eigenvalues of get_eigenvalue(Type), the largest real part of\n  those other than the zero modes (get_eigenvalue(Type, ExcludeZero=true): the stability\n  margin; -Inf when every mode is zero), the number of unstable modes (real part above\n  1e-6) and of zero modes (|lambda| up to 1e-6*max(1, max|lambda|), the modes that\n  ExcludeZero leaves out); \"not available\" with the reason when the model of the Type\n  cannot be made.\n- Kernel: the dimension of the kernel of the Jacobian of the DAE (get_kernel: one\n  rotation per island), for the network.\n\nIndex chooses the section (default res.Index; see ResultLIN); Index \"all\" shows every\nsection, the blocks separated by an empty line. It reads only the stored result. With\none output it returns the text instead of displaying it.",
       "SeeAlso": [
         "ResultLIN.disp_mode",
         "ResultLIN.get_eigenvalue",
@@ -1670,6 +1670,18 @@
           "Required": false,
           "Unit": "s",
           "Description": "Time: the section whose rv_t is nearest; overrides Index."
+        },
+        {
+          "Name": "ExcludeZero",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,1)",
+          "Class": "logical",
+          "Validators": [],
+          "Default": "false",
+          "Required": false,
+          "Unit": "",
+          "Description": "true: leave out the zero modes (|lambda| <= 1e-6*max(1, max|lambda|) in the section)."
         }
       ],
       "Outputs": [
@@ -1693,13 +1705,13 @@
       "Overrides": "",
       "Throws": [],
       "Summary": "Get the eigenvalues of the linear model.",
-      "Desc": "Returns a column of the finite generalized eigenvalues of (A, E) of get_ss(Type): the\ninfinite eigenvalues of a singular E (the \"DAE\", whose bus voltages are algebraic) are\nleft out. They are sorted by the real part, the largest (the least stable) first, in the\norder of get_mode: each complex pair is kept together, the eigenvalue with Im > 0 first,\nso that the rows with Im >= 0 are the Eigenvalue column of get_mode. get_eigenvector\nreturns the eigenvectors in the same order.\n\nIndex chooses the section (default res.Index; see ResultLIN), and Time, when given, the\nsection whose time rv_t is nearest to it. Index \"all\" returns a table with the columns\nTime (rv_t of the section), Index and Eigenvalue, one row per eigenvalue of every section.\n\nOn a contribution result (sv_target nonempty, see get_contribution) the numbers are of\nthe part alone and have no meaning for the whole system.",
+      "Desc": "Returns a column of the finite generalized eigenvalues of (A, E) of get_ss(Type): the\ninfinite eigenvalues of a singular E (the \"DAE\", whose bus voltages are algebraic) are\nleft out. They are sorted by the real part, the largest (the least stable) first, in the\norder of get_mode: each complex pair is kept together, the eigenvalue with Im > 0 first,\nso that the rows with Im >= 0 are the Eigenvalue column of get_mode. get_eigenvector\nreturns the eigenvectors in the same order.\n\nIndex chooses the section (default res.Index; see ResultLIN), and Time, when given, the\nsection whose time rv_t is nearest to it. Index \"all\" returns a table with the columns\nTime (rv_t of the section), Index and Eigenvalue, one row per eigenvalue of every section.\n\nExcludeZero true leaves out the zero modes of each section: the eigenvalues with\n|lambda| <= 1e-6*max(1, max|lambda|) over the section, the zero modes that disp_summary\ncounts (e.g. the rotation of the angles of an island). The order of the others is kept.\n\nOn a contribution result (sv_target nonempty, see get_contribution) the numbers are of\nthe part alone and have no meaning for the whole system.",
       "SeeAlso": [
         "ResultLIN.get_eigenvector",
         "ResultLIN.get_mode",
         "ResultLIN.plot_eigenvalue"
       ],
-      "Examples": "```matlab\nnet = network.IEEE9bus();\nnet.initialize();\nres = net.get_sys();\nlambda = res.get_eigenvalue();          % eigenvalues of the Type of the result\nlambda = res.get_eigenvalue(\"DAE\");     % the finite eigenvalues of the DAE\nmax(real(lambda))                       % the largest real part\ntab = res.get_eigenvalue(Index=\"all\");  % every section of a result with time sections\n```",
+      "Examples": "```matlab\nnet = network.IEEE9bus();\nnet.initialize();\nres = net.get_sys();\nlambda = res.get_eigenvalue();          % eigenvalues of the Type of the result\nlambda = res.get_eigenvalue(\"DAE\");     % the finite eigenvalues of the DAE\nmax(real(lambda))                       % the largest real part\nlambda = res.get_eigenvalue(ExcludeZero=true);   % without the zero modes\nmax(real(lambda))                       % the stability margin (largest real part of the others)\ntab = res.get_eigenvalue(Index=\"all\");  % every section of a result with time sections\n```",
       "Deprecated": ""
     },
     {
@@ -2677,6 +2689,60 @@
           "Required": false,
           "Unit": "",
           "Description": "Section shown first (1 ... numel(rv_t)); res.Index when omitted."
+        },
+        {
+          "Name": "XLim",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,2)",
+          "Class": "double",
+          "Validators": [
+            "mustBeReal"
+          ],
+          "Default": "",
+          "Required": false,
+          "Unit": "",
+          "Description": "Limits [min max] of the real axis; automatic when omitted."
+        },
+        {
+          "Name": "YLim",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,2)",
+          "Class": "double",
+          "Validators": [
+            "mustBeReal"
+          ],
+          "Default": "",
+          "Required": false,
+          "Unit": "",
+          "Description": "Limits [min max] of the imaginary axis; automatic when omitted."
+        },
+        {
+          "Name": "Title",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,1)",
+          "Class": "string",
+          "Validators": [],
+          "Default": "",
+          "Required": false,
+          "Unit": "",
+          "Description": "Title in place of the default one, without the subtitle (\"\": neither)."
+        },
+        {
+          "Name": "Compare",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "",
+          "Class": "",
+          "Validators": [
+            "mustBeA(opt.Compare, [\"ResultLIN\",\"cell\"])"
+          ],
+          "Default": "{}",
+          "Required": false,
+          "Unit": "",
+          "Description": "ResultLIN, or a cell of them, whose eigenvalues are drawn in light gray under these."
         }
       ],
       "Outputs": [
@@ -2690,7 +2756,7 @@
           "Default": "",
           "Required": false,
           "Unit": "",
-          "Description": "The chart (GraphChart), marker sets \"stable\" and \"unstable\"."
+          "Description": "The chart (GraphChart), marker sets \"stable\" and \"unstable\" (and \"compare\" first with Compare)."
         }
       ],
       "Signature": "G = plot_eigenvalue(obj, Name=Value)",
@@ -2702,13 +2768,13 @@
         "GUILDA:ResultLIN:IndexRange"
       ],
       "Summary": "Plot the eigenvalue map.",
-      "Desc": "Draws the eigenvalue map of the linear model: the finite generalized eigenvalues of\n(A, E) of get_ss(Type) in the complex plane, with the imaginary axis (the port\nmodel for an object-level result, see ResultLIN). It needs no toolbox.\nEigenvalues with a positive real part (larger than Tolerance) are drawn in red.\nIndex chooses the section shown first (default res.Index; see ResultLIN). The only\nfigure of the analysis besides plot_eigenvalue_path: get_sys draws none (its PlotFcn is\na live display during the linearization).\n\nIt returns the chart G (GraphChart) with two marker sets of filled dots (\".\" markers,\nMarkerSize 16): \"stable\" (the eigenvalues with a real part up to Tolerance, blue) and\n\"unstable\" (red; a set without points when the model is stable). The imaginary axis is fixed drawing, not an element.\nThe subtitle says what the map shows: each eigenvalue lambda is a mode e^(lambda t) of\nthe linear model; Re lambda < 0 decays (its decay rate), Im lambda / 2 pi is its\nfrequency [Hz], and the damping ratio is -Re lambda / |lambda|.\n\nA result with several sections (numel(rv_t) > 1) gives a chart of every section: its\nsamples are the sections, at the times rv_t (the section numbers when rv_t is not\nfinite and nondecreasing), and G.set_time(t) shows the eigenvalues of the section\nnearest to t, with the section in the title (also in the panel of show_controls). It\nstarts at Index. The axis limits hold the eigenvalues of every section, so that\nG.animate() and a link to the graphs of the same simulation (G.link(S)) show the\neigenvalues move.\n\nOn a contribution result (sv_target nonempty, see get_contribution) the numbers are of\nthe part alone and have no meaning for the whole system.",
+      "Desc": "Draws the eigenvalue map of the linear model: the finite generalized eigenvalues of\n(A, E) of get_ss(Type) in the complex plane, with the imaginary axis (the port\nmodel for an object-level result, see ResultLIN). It needs no toolbox.\nEigenvalues with a positive real part (larger than Tolerance) are drawn in red.\nIndex chooses the section shown first (default res.Index; see ResultLIN). The only\nfigure of the analysis besides plot_eigenvalue_path: get_sys draws none (its PlotFcn is\na live display during the linearization).\n\nIt returns the chart G (GraphChart) with two marker sets of filled dots (\".\" markers,\nMarkerSize 16): \"stable\" (the eigenvalues with a real part up to Tolerance, blue) and\n\"unstable\" (red; a set without points when the model is stable), and with Compare a\nthird set \"compare\" before them (light gray). The imaginary axis is fixed drawing, not an element.\nThe subtitle says what the map shows: each eigenvalue lambda is a mode e^(lambda t) of\nthe linear model; Re lambda < 0 decays (its decay rate), Im lambda / 2 pi is its\nfrequency [Hz], and the damping ratio is -Re lambda / |lambda|.\n\nA result with several sections (numel(rv_t) > 1) gives a chart of every section: its\nsamples are the sections, at the times rv_t (the section numbers when rv_t is not\nfinite and nondecreasing), and G.set_time(t) shows the eigenvalues of the section\nnearest to t, with the section in the title (also in the panel of show_controls). It\nstarts at Index. The axis limits hold the eigenvalues of every section, so that\nG.animate() and a link to the graphs of the same simulation (G.link(S)) show the\neigenvalues move.\n\nDisplay options:\n\n- XLim, YLim: the limits [min max] of the real and imaginary axes (default: automatic,\n  holding every eigenvalue drawn, those with Im < 0 and Im > 0).\n- Title: the title of the map in place of the default one, without the subtitle; \"\"\n  leaves both out (e.g. in a tiled layout, where the subtitle would be cut). With\n  several sections the section is added to a nonempty Title.\n- Compare: another ResultLIN, or a cell of them, whose eigenvalues (get_eigenvalue of\n  Type, at its own Index) are drawn under those of this result in light gray, as the\n  marker set \"compare\". The eigenvalues are not matched to one another.\n\nOn a contribution result (sv_target nonempty, see get_contribution) the numbers are of\nthe part alone and have no meaning for the whole system.",
       "SeeAlso": [
         "GraphChart",
         "ResultLIN.get_ss",
         "ResultLIN.plot_eigenvalue_path"
       ],
-      "Examples": "```matlab\nG = res.plot_eigenvalue();\nG.set_style(\"unstable\", MarkerSize=12);\nres = net.get_sys({sim, 0:0.1:2});           % sections along a simulation\nG = res.plot_eigenvalue();\nG.link(sim.plot_spring_model());             % the eigenvalues follow the animation\n```",
+      "Examples": "```matlab\nG = res.plot_eigenvalue();\nG.set_style(\"unstable\", MarkerSize=12);\nres = net.get_sys({sim, 0:0.1:2});           % sections along a simulation\nG = res.plot_eigenvalue();\nG.link(sim.plot_spring_model());             % the eigenvalues follow the animation\nG = res.plot_eigenvalue(XLim=[-1.5 0.5], YLim=[-12 12]);   % axis limits\nG = res.plot_eigenvalue(Title=\"With the PSS\");             % own title, no subtitle\nG = res.plot_eigenvalue(Title=\"\");                         % no title and no subtitle\nG = res.plot_eigenvalue(Compare=res0);                     % res0 (e.g. without a controller) in light gray\nG = res.plot_eigenvalue(Compare={res0, res1});             % several results to compare\n```",
       "Deprecated": ""
     },
     {

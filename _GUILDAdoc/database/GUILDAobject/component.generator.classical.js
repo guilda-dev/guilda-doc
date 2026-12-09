@@ -167,7 +167,7 @@
       },
       "Unit": "",
       "File": "_GUILDAobject/+component/+generator/@abstract/abstract.m",
-      "Line": 39,
+      "Line": 42,
       "Summary": "The AVR in a_LocalController (role \"avr\"), [] if none. Read-only: attach with set_avr or add_local_controller.",
       "Desc": "",
       "SeeAlso": [],
@@ -195,7 +195,7 @@
       },
       "Unit": "",
       "File": "_GUILDAobject/+component/+generator/@abstract/abstract.m",
-      "Line": 40,
+      "Line": 43,
       "Summary": "The PSS under the AVR, [] if none. Read-only: attach with set_pss or add_local_controller.",
       "Desc": "",
       "SeeAlso": [],
@@ -223,7 +223,7 @@
       },
       "Unit": "",
       "File": "_GUILDAobject/+component/+generator/@abstract/abstract.m",
-      "Line": 41,
+      "Line": 44,
       "Summary": "The governor in a_LocalController (role \"governor\"), [] if none. Read-only: attach with set_governor or add_local_controller.",
       "Desc": "",
       "SeeAlso": [],
@@ -1030,7 +1030,7 @@
           "Default": "",
           "Required": true,
           "Unit": "",
-          "Description": "Dynamic parameters: a table, a name in parameter.csv (\"NGT2\", \"NGT6\", \"NGT8\"), or NaN for its first row."
+          "Description": "Dynamic parameters: a table, a struct, a name in parameter.csv (\"NGT2\", \"NGT6\", \"NGT8\"), or NaN for its first row."
         },
         {
           "Name": "varargin",
@@ -3395,10 +3395,10 @@
           "Size": "(1,1)",
           "Class": "string",
           "Validators": [],
-          "Default": "",
-          "Required": true,
+          "Default": "\"\"",
+          "Required": false,
           "Unit": "",
-          "Description": "Tag (s_tag) of the local controller to remove."
+          "Description": "Tag (s_tag) of the local controller to remove (\"\": select it by Role)."
         },
         {
           "Name": "RemoveNested",
@@ -3411,6 +3411,20 @@
           "Required": false,
           "Unit": "",
           "Description": "Also remove the controller nested in the removed one (the PSS under an AVR)."
+        },
+        {
+          "Name": "Role",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,1)",
+          "Class": "string",
+          "Validators": [
+            "mustBeMember(opt.Role, [\"avr\",\"pss\",\"governor\"])"
+          ],
+          "Default": "",
+          "Required": false,
+          "Unit": "",
+          "Description": "Select the controller by its slot instead of the tag, e.g. Role=\"pss\"; \"avr\" also removes the PSS under it."
         }
       ],
       "Outputs": [],
@@ -3420,16 +3434,18 @@
       "ImplementedIn": "file",
       "Overrides": "",
       "Throws": [
+        "GUILDA:Component:ControllerTagOrRole",
+        "GUILDA:Component:ControllerRoleNotFound",
         "GUILDA:Component:ControllerHasNested",
         "GUILDA:Component:ControllerNotFound"
       ],
-      "Summary": "Remove a local controller from the component by tag.",
-      "Desc": "The tag can name a top-level controller (the AVR or \"local\" controller, or the\ngovernor) or the PSS under the AVR; the other top-level controller stays attached.\nAn AVR that still has a PSS feeding it cannot be removed unless `RemoveNested` is true,\nwhich removes the PSS too. Remove the PSS alone by its own tag. The removed controllers\nare deleted, so a handle to them becomes invalid.\nThe removal is a \"Topology\" edit, so the equilibrium of the component becomes stale.\nWhen a global controller controls the component and the edit changes where one of its\noutputs goes (the \"global\" rows of net.get_variable_map), an INFO message\n(GUILDA:Component:GconRouteChanged) lists the outputs that go elsewhere now.",
+      "Summary": "Remove a local controller from the component by tag or by role.",
+      "Desc": "The tag can name a top-level controller (the AVR or \"local\" controller, or the\ngovernor) or the PSS under the AVR; the other top-level controller stays attached.\nAn AVR that still has a PSS feeding it cannot be removed unless `RemoveNested` is true,\nwhich removes the PSS too. Remove the PSS alone by its own tag. The removed controllers\nare deleted, so a handle to them becomes invalid.\nInstead of the tag, `Role` selects the controller by its slot: \"avr\" (the top-level\ncontroller with the role \"avr\", together with the PSS under it, as with\nRemoveNested=true), \"pss\" (the PSS under the AVR) or \"governor\". A component without a\ncontroller of that role stops with GUILDA:Component:ControllerRoleNotFound; giving both\na tag and Role, or neither, stops with GUILDA:Component:ControllerTagOrRole. A \"local\"\ncontroller (e.g. \"local-LQR\") is removed by its tag.\nThe removal is a \"Topology\" edit, so the equilibrium of the component becomes stale.\nWhen a global controller controls the component and the edit changes where one of its\noutputs goes (the \"global\" rows of net.get_variable_map), an INFO message\n(GUILDA:Component:GconRouteChanged) lists the outputs that go elsewhere now.",
       "SeeAlso": [
         "Component.add_local_controller",
         "LocalController"
       ],
-      "Examples": "```matlab\ngen = net.a_Bus{1}.a_Component{1};\navr = gen.add_local_controller(\"avr-ST1\");\npss = gen.add_local_controller(\"pss-PSS1\");\ngen.remove_local_controller(pss.s_tag);                       % the PSS only\ngen.add_local_controller(\"pss-PSS1\");\ngen.remove_local_controller(avr.s_tag, RemoveNested=true);    % the AVR and its PSS\ngov = gen.add_local_controller(\"gov-LPT1\");\ngen.remove_local_controller(gov.s_tag);                       % the governor\n```",
+      "Examples": "```matlab\ngen = net.a_Bus{1}.a_Component{1};\navr = gen.add_local_controller(\"avr-ST1\");\npss = gen.add_local_controller(\"pss-PSS1\");\ngen.remove_local_controller(pss.s_tag);                       % the PSS only\ngen.add_local_controller(\"pss-PSS1\");\ngen.remove_local_controller(avr.s_tag, RemoveNested=true);    % the AVR and its PSS\ngov = gen.add_local_controller(\"gov-LPT1\");\ngen.remove_local_controller(gov.s_tag);                       % the governor\ngen.remove_local_controller(Role=\"pss\");                      % by role: the PSS\ngen.remove_local_controller(Role=\"avr\");                      % the AVR (and a PSS under it)\n```",
       "Deprecated": ""
     },
     {

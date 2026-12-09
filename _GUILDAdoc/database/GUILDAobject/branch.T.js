@@ -83,7 +83,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/@Branch/Branch.m",
-      "Line": 72,
+      "Line": 73,
       "Summary": "PowerNetwork the branch belongs to (set by add_branch).",
       "Desc": "",
       "SeeAlso": [],
@@ -111,7 +111,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/@Branch/Branch.m",
-      "Line": 73,
+      "Line": 74,
       "Summary": "End buses {from; to}: the row and column order of the admittance matrix.",
       "Desc": "",
       "SeeAlso": [],
@@ -139,7 +139,7 @@
       },
       "Unit": "pu",
       "File": "_GUILDAsystem/@Branch/Branch.m",
-      "Line": 76,
+      "Line": 77,
       "Summary": "Voltage phasors of the end buses at the equilibrium.",
       "Desc": "",
       "SeeAlso": [],
@@ -167,7 +167,7 @@
       },
       "Unit": "pu",
       "File": "_GUILDAsystem/@Branch/Branch.m",
-      "Line": 77,
+      "Line": 78,
       "Summary": "Currents into the branch at its ends at the equilibrium: get_admittance_matrix() * cv_Vequilibrium.",
       "Desc": "",
       "SeeAlso": [],
@@ -195,7 +195,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/@Branch/Branch.m",
-      "Line": 81,
+      "Line": 82,
       "Summary": "Parent in the layer structure: the network.",
       "Desc": "",
       "SeeAlso": [],
@@ -223,7 +223,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/@Branch/Branch.m",
-      "Line": 82,
+      "Line": 83,
       "Summary": "Children in the layer structure: the Parameter objects.",
       "Desc": "",
       "SeeAlso": [],
@@ -557,6 +557,66 @@
         "PowerNetwork.get_admittance_matrix"
       ],
       "Examples": "```matlab\nY  = br.get_admittance_matrix();                          % closed\nYf = br.get_admittance_matrix(Status=\"6LG\", Point=0.5);   % all circuits grounded at the middle\n```",
+      "Deprecated": ""
+    },
+    {
+      "Name": "set_circuit",
+      "Defining": "Branch",
+      "Group": "set",
+      "Access": "public",
+      "Static": false,
+      "Abstract": false,
+      "Sealed": false,
+      "Hidden": false,
+      "IsConstructor": false,
+      "InputNames": [
+        "obj",
+        "n"
+      ],
+      "OutputNames": [],
+      "Arguments": [
+        {
+          "Name": "obj",
+          "Kind": "Positional",
+          "Struct": "",
+          "Size": "",
+          "Class": "",
+          "Validators": [],
+          "Default": "",
+          "Required": true,
+          "Unit": "",
+          "Description": ""
+        },
+        {
+          "Name": "n",
+          "Kind": "Positional",
+          "Struct": "",
+          "Size": "(1,1)",
+          "Class": "double",
+          "Validators": [
+            "mustBeInteger",
+            "mustBePositive"
+          ],
+          "Default": "",
+          "Required": true,
+          "Unit": "",
+          "Description": "Number of parallel circuits."
+        }
+      ],
+      "Outputs": [],
+      "Signature": "set_circuit(obj, n)",
+      "File": "_GUILDAsystem/@Branch/set_circuit.m",
+      "Line": 1,
+      "ImplementedIn": "file",
+      "Overrides": "",
+      "Throws": [],
+      "Summary": "Set the number of parallel circuits, keeping the values of one circuit.",
+      "Desc": "R, X and C of tab_parameter.dynamics are the values of all circuits together. set_circuit\nkeeps the R, X and C of one circuit and changes their number from n_old to n: R and X are\nmultiplied by n_old/n and C by n/n_old, in one edit of the dynamics table. The closed\nadmittance matrix thus becomes n/n_old times the old one. To keep the values of all\ncircuits together and change only the number, write tab_parameter.dynamics.circuit\ninstead.",
+      "SeeAlso": [
+        "PowerNetwork.add_branch",
+        "Branch.get_admittance_matrix"
+      ],
+      "Examples": "```matlab\nnet = network.IEEE9bus();\nbr  = net.a_Branch{1};      % 2 circuits\nbr.set_circuit(3);          % one more circuit of the same line: R, X times 2/3, C times 3/2\nbr.tab_parameter.dynamics.circuit = 1;   % one circuit with the values of all three together\n```",
       "Deprecated": ""
     },
     {

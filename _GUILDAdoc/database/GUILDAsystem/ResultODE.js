@@ -27,7 +27,7 @@
       },
       "Unit": "s",
       "File": "_GUILDAsystem/_auxiliary/@ResultODE/ResultODE.m",
-      "Line": 82,
+      "Line": 85,
       "Summary": "Output times, ascending; a phase boundary appears twice (end of one phase, start of the next).",
       "Desc": "",
       "SeeAlso": [],
@@ -55,7 +55,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/_auxiliary/@ResultODE/ResultODE.m",
-      "Line": 83,
+      "Line": 86,
       "Summary": "Variable map at the time of the simulation: its rows are the columns of rm_variable.",
       "Desc": "",
       "SeeAlso": [],
@@ -83,7 +83,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/_auxiliary/@ResultODE/ResultODE.m",
-      "Line": 84,
+      "Line": 87,
       "Summary": "Trajectory of all variables: row k at rv_t(k), column m the variable tab_variable(m,:).",
       "Desc": "",
       "SeeAlso": [],
@@ -111,7 +111,7 @@
       },
       "Unit": "pu",
       "File": "_GUILDAsystem/_auxiliary/@ResultODE/ResultODE.m",
-      "Line": 85,
+      "Line": 88,
       "Summary": "Currents injected into the buses: Ireal, Iimag of each bus in the order of sv_bus.",
       "Desc": "",
       "SeeAlso": [],
@@ -139,7 +139,7 @@
       },
       "Unit": "pu",
       "File": "_GUILDAsystem/_auxiliary/@ResultODE/ResultODE.m",
-      "Line": 86,
+      "Line": 89,
       "Summary": "Current each component injects into its bus (its f_I): Ireal, Iimag of each component in the order of sv_bus and c_component; NaN while it is tripped.",
       "Desc": "",
       "SeeAlso": [],
@@ -167,7 +167,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/_auxiliary/@ResultODE/ResultODE.m",
-      "Line": 87,
+      "Line": 90,
       "Summary": "Outputs y and yc of the variable map: its rows are the columns of rm_output; columns as tab_variable.",
       "Desc": "",
       "SeeAlso": [],
@@ -195,7 +195,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/_auxiliary/@ResultODE/ResultODE.m",
-      "Line": 88,
+      "Line": 91,
       "Summary": "Trajectory of the outputs: row k at rv_t(k), column m the output tab_output(m,:); NaN while the unit is tripped.",
       "Desc": "",
       "SeeAlso": [],
@@ -223,7 +223,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/_auxiliary/@ResultODE/ResultODE.m",
-      "Line": 89,
+      "Line": 92,
       "Summary": "Bus tags, in the order of odeResults.Bus.",
       "Desc": "",
       "SeeAlso": [],
@@ -251,7 +251,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/_auxiliary/@ResultODE/ResultODE.m",
-      "Line": 90,
+      "Line": 93,
       "Summary": "Component tags of each bus, in the order of odeResults.Bus(i).Component.",
       "Desc": "",
       "SeeAlso": [],
@@ -279,7 +279,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/_auxiliary/@ResultODE/ResultODE.m",
-      "Line": 91,
+      "Line": 94,
       "Summary": "Snapshot of the network at the simulation: struct(net, false).",
       "Desc": "",
       "SeeAlso": [],
@@ -307,7 +307,7 @@
       },
       "Unit": "pu",
       "File": "_GUILDAsystem/_auxiliary/@ResultODE/ResultODE.m",
-      "Line": 92,
+      "Line": 95,
       "Summary": "Branch admittances the run used: iv_Y (n_t x 1) is the position in c_Ybranch at each time of rv_t, c_Ybranch{k} the 2x2 matrix of each branch of sct_network.a_Branch in the k-th set of branch states (2 x 2 x n_branch; k = 1: all closed).",
       "Desc": "",
       "SeeAlso": [],
@@ -335,7 +335,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/_auxiliary/@ResultODE/ResultODE.m",
-      "Line": 96,
+      "Line": 99,
       "Summary": "Trajectories per bus and component: a view of rv_t, rm_variable, rm_I, rm_Icomponent and rm_output (see the class help).",
       "Desc": "",
       "SeeAlso": [],
@@ -363,7 +363,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/_auxiliary/@ResultODE/ResultODE.m",
-      "Line": 100,
+      "Line": 103,
       "Summary": "Columns for odeResults: c_index{i}.iv_V, .c_x{j}, .c_u{j} (rm_variable) and .c_y{j} (rm_output) of component j of bus i.",
       "Desc": "",
       "SeeAlso": [],
@@ -391,7 +391,7 @@
       },
       "Unit": "",
       "File": "_GUILDAsystem/_auxiliary/@ResultODE/ResultODE.m",
-      "Line": 101,
+      "Line": 104,
       "Summary": "odeResults, built on first access.",
       "Desc": "",
       "SeeAlso": [],
@@ -1163,6 +1163,142 @@
           "Description": "Tags of the buses to draw (for a component quantity: the buses of the components); \"all\" for every bus."
         },
         {
+          "Name": "Owner",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "",
+          "Class": "",
+          "Validators": [
+            "mustBeText"
+          ],
+          "Default": "\"all\"",
+          "Required": false,
+          "Unit": "",
+          "Description": "Tags of the owners to draw (buses or components, as get_trajectory); \"all\" for every owner."
+        },
+        {
+          "Name": "Reference",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,1)",
+          "Class": "string",
+          "Validators": [],
+          "Default": "\"none\"",
+          "Required": false,
+          "Unit": "",
+          "Description": "\"none\", \"COI\", \"slack\", or the tag of a component (as get_trajectory)."
+        },
+        {
+          "Name": "Deviation",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,1)",
+          "Class": "logical",
+          "Validators": [],
+          "Default": "false",
+          "Required": false,
+          "Unit": "",
+          "Description": "Draw the change from the value at the first time (as get_trajectory)."
+        },
+        {
+          "Name": "Unit",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,1)",
+          "Class": "string",
+          "Validators": [],
+          "Default": "\"\"",
+          "Required": false,
+          "Unit": "",
+          "Description": "\"\" for the default unit; \"rad\" | \"deg\" for delta and Vangle, \"pu\" | \"Hz\" for omega."
+        },
+        {
+          "Name": "Time",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,2)",
+          "Class": "double",
+          "Validators": [],
+          "Default": "[-Inf Inf]",
+          "Required": false,
+          "Unit": "s",
+          "Description": "[t0 t1]: range of the time axis and of the data drawn."
+        },
+        {
+          "Name": "Legend",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,1)",
+          "Class": "string",
+          "Validators": [
+            "mustBeMember(opt.Legend, [\"auto\",\"on\",\"off\"])"
+          ],
+          "Default": "\"auto\"",
+          "Required": false,
+          "Unit": "",
+          "Description": "\"auto\": shown with at most 10 lines; \"on\"; \"off\"."
+        },
+        {
+          "Name": "Title",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,1)",
+          "Class": "string",
+          "Validators": [],
+          "Default": "missing",
+          "Required": false,
+          "Unit": "",
+          "Description": "Title of the chart; missing for the default, \"\" for none."
+        },
+        {
+          "Name": "Event",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,1)",
+          "Class": "logical",
+          "Validators": [],
+          "Default": "false",
+          "Required": false,
+          "Unit": "",
+          "Description": "Shade the faults and mark the times of the other disturbances of the scenario."
+        },
+        {
+          "Name": "Compare",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,:)",
+          "Class": "cell",
+          "Validators": [],
+          "Default": "{}",
+          "Required": false,
+          "Unit": "",
+          "Description": "Other results (ResultODE) drawn on the same axes, one color per result."
+        },
+        {
+          "Name": "Label",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(:,1)",
+          "Class": "string",
+          "Validators": [],
+          "Default": "strings(0,1)",
+          "Required": false,
+          "Unit": "",
+          "Description": "Names of the results, this result first; default \"Result 1\", \"Result 2\", ..."
+        },
+        {
+          "Name": "Limit",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(:,1)",
+          "Class": "double",
+          "Validators": [],
+          "Default": "zeros(0,1)",
+          "Required": false,
+          "Unit": "",
+          "Description": "Values of horizontal reference lines (yline)."
+        },
+        {
           "Name": "Parent",
           "Kind": "NameValue",
           "Struct": "opt",
@@ -1186,7 +1322,7 @@
           "Default": "",
           "Required": false,
           "Unit": "",
-          "Description": "The chart (GraphChart), one line per bus or component."
+          "Description": "The chart (GraphChart), one line per bus or component (of each result with Compare)."
         }
       ],
       "Signature": "G = plot_trajectory(obj, Name=Value)",
@@ -1194,16 +1330,157 @@
       "Line": 1,
       "ImplementedIn": "file",
       "Overrides": "",
-      "Throws": [],
+      "Throws": [
+        "GUILDA:ResultODE:CompareResult",
+        "GUILDA:ResultODE:CompareLabel"
+      ],
       "Summary": "Plot a trajectory of the buses or components.",
-      "Desc": "Draws a trajectory against time [s]: for the buses, the voltage magnitude (Vabs), the\nvoltage angle (Vangle) or the power P / Q injected by the components; for the\ncomponents, a state, an input or an output given by its name (e.g. omega, Pmech), with\none line per component of the selected buses that has it: the columns of\nget_trajectory(Quantity, Bus=Bus). By default it draws Vabs of every bus.\nThe only figure of the analysis: simulate draws none (its PlotFcn is a live display\nduring the simulation).\n\nIt returns the chart G (GraphChart): one line per bus, tagged with the bus tag, or per\ncomponent, tagged with the full component tag. The panel is a time panel: G.set_time(t)\ndraws a cursor at t, and G.link(G2) with the graph of plot_spring_model or plot_diagram\nof the same result moves the cursor with its animation.",
+      "Desc": "Draws a trajectory against time [s]: for the buses, the voltage magnitude (Vabs), the\nvoltage angle (Vangle) or the power P / Q injected by the components; for the\ncomponents, a state, an input or an output given by its name (e.g. omega, Pmech), with\none line per component of the selected buses that has it: the columns of\nget_trajectory(Quantity, Bus=Bus, Owner=Owner, Reference=Reference,\nDeviation=Deviation, Unit=Unit, Time=Time). By default it draws Vabs of every bus.\nThe only figure of the analysis: simulate draws none (its PlotFcn is a live display\nduring the simulation).\n\nIt returns the chart G (GraphChart): one line per bus, tagged with the bus tag, or per\ncomponent, tagged with the full component tag. The panel is a time panel: G.set_time(t)\ndraws a cursor at t, and G.link(G2) with the graph of plot_spring_model or plot_diagram\nof the same result moves the cursor with its animation.\n\n- Owner, Reference, Deviation, Unit: as in get_trajectory (e.g. Reference=\"slack\",\n  Unit=\"deg\" for the rotor angles in degrees from the slack generator; omega in \"Hz\" is\n  f0*(1 + omega), omega being the frequency deviation in pu).\n- Time: [t0 t1], the range of the time axis and of the data drawn (default\n  [-Inf Inf]: all the times).\n- Legend: \"auto\" (default) shows the legend when there are at most 10 lines, \"on\" and\n  \"off\" show and hide it.\n- Title: the title of the chart; by default \"Time response\" (with the reason when the\n  run stopped early). \"\" for no title.\n- Event=true: shades the intervals of the faults (gray) and draws a dotted vertical\n  line, labeled with the tag of the event, at each time another disturbance of the\n  scenario starts (a trip, an opening, an offset, an input: the columns of\n  output.phases). The events are those of this result, not of the results of Compare.\n- Compare: other results (a cell of ResultODE) drawn on the same axes with the same\n  options. Each result gets its own color, from colororder \"gem\" (this result first),\n  and the lines of one result share it. Use it with Owner (one unit) or\n  Reference=\"COI\" with Owner=\"COI\" (the center), so that each result has one line;\n  with many lines per result the figure is hard to read.\n- Label: the names of the results, one per result with this result first (default\n  \"Result 1\", \"Result 2\", ...). A result with one line has its label as the legend\n  entry; with several lines the entry is the label and the tag. With Compare, the tag of\n  each element is \"<label>/<owner tag>\" (e.g. for set_style).\n- Limit: values of horizontal reference lines (yline), e.g. a frequency limit.",
       "SeeAlso": [
         "ResultODE.get_trajectory",
         "GraphChart",
         "ResultODE.plot_spring_model",
         "ResultODE.plot_diagram"
       ],
-      "Examples": "```matlab\nG = res.plot_trajectory(Quantity=\"omega\");\nG.set_style(G.tab_element.Tag(1), Color=\"r\", LineWidth=2);\nS = res.plot_spring_model();\nG.link(S);\nS.animate();                 % the cursor of G follows\n```",
+      "Examples": "```matlab\nG = res.plot_trajectory(Quantity=\"omega\");\nG.set_style(G.tab_element.Tag(1), Color=\"r\", LineWidth=2);\nS = res.plot_spring_model();\nG.link(S);\nS.animate();                 % the cursor of G follows\n```\n\nThe display options:\n\n```matlab\nG = res.plot_trajectory(Quantity=\"omega\", Owner=[\"B001SG1\", \"B002SG1\"]);   % two generators\nG = res.plot_trajectory(Quantity=\"omega\", Legend=\"off\", Title=\"Frequency\");\nG = res.plot_trajectory(Quantity=\"delta\", Reference=\"slack\", Unit=\"deg\", Time=[0 5]);\nG = res.plot_trajectory(Quantity=\"Vabs\", Event=true);       % fault interval shaded\nG = res.plot_trajectory(Quantity=\"Pmech\", Deviation=true);  % change from the first time\n```\n\nSeveral results on one axes:\n\n```matlab\nG = res1.plot_trajectory(Quantity=\"omega\", Reference=\"COI\", Owner=\"COI\", Unit=\"Hz\", ...\n                         Compare={res2, res3}, Label=[\"base\", \"GFL\", \"VSG\"], Limit=49.8);\nG = res1.plot_trajectory(Quantity=\"delta\", Owner=\"B002SG1\", Compare={res2}, ...\n                         Label=[\"2 circuits\", \"3 circuits\"]);\n```",
+      "Deprecated": ""
+    },
+    {
+      "Name": "get_norm",
+      "Defining": "ResultODE",
+      "Group": "get",
+      "Access": "public",
+      "Static": false,
+      "Abstract": false,
+      "Sealed": false,
+      "Hidden": false,
+      "IsConstructor": false,
+      "InputNames": [
+        "obj",
+        "opt"
+      ],
+      "OutputNames": [
+        "tab"
+      ],
+      "Arguments": [
+        {
+          "Name": "obj",
+          "Kind": "Positional",
+          "Struct": "",
+          "Size": "",
+          "Class": "",
+          "Validators": [],
+          "Default": "",
+          "Required": true,
+          "Unit": "",
+          "Description": ""
+        },
+        {
+          "Name": "Quantity",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,1)",
+          "Class": "string",
+          "Validators": [],
+          "Default": "\"omega\"",
+          "Required": false,
+          "Unit": "",
+          "Description": "Quantity of get_trajectory: \"Vabs\", \"Vangle\", \"P\", \"Q\", or a state, input or output name of the components."
+        },
+        {
+          "Name": "Owner",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "",
+          "Class": "",
+          "Validators": [
+            "mustBeText"
+          ],
+          "Default": "\"all\"",
+          "Required": false,
+          "Unit": "",
+          "Description": "Tags of the owners (buses or components, as get_trajectory); \"all\" for every owner."
+        },
+        {
+          "Name": "Norm",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,1)",
+          "Class": "string",
+          "Validators": [
+            "mustBeMember(opt.Norm, [\"L2\",\"Linf\"])"
+          ],
+          "Default": "\"L2\"",
+          "Required": false,
+          "Unit": "",
+          "Description": "\"L2\": sqrt(trapz(t, x.^2)); \"Linf\": max(abs(x))."
+        },
+        {
+          "Name": "Time",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,2)",
+          "Class": "double",
+          "Validators": [],
+          "Default": "[-Inf Inf]",
+          "Required": false,
+          "Unit": "s",
+          "Description": "Interval [t0 t1]; [-Inf Inf] for all the times."
+        },
+        {
+          "Name": "Reference",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,1)",
+          "Class": "string",
+          "Validators": [],
+          "Default": "\"none\"",
+          "Required": false,
+          "Unit": "",
+          "Description": "\"none\", \"COI\", \"slack\", or the tag of a component (as get_trajectory)."
+        },
+        {
+          "Name": "Deviation",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,1)",
+          "Class": "logical",
+          "Validators": [],
+          "Default": "false",
+          "Required": false,
+          "Unit": "",
+          "Description": "Subtract the value at the first time, after the reference (as get_trajectory)."
+        }
+      ],
+      "Outputs": [
+        {
+          "Name": "tab",
+          "Kind": "Output",
+          "Struct": "",
+          "Size": "",
+          "Class": "table",
+          "Validators": [],
+          "Default": "",
+          "Required": false,
+          "Unit": "",
+          "Description": "One row, one column per column of the trajectory (named by its tag)."
+        }
+      ],
+      "Signature": "tab = get_norm(obj, Name=Value)",
+      "File": "_GUILDAsystem/_auxiliary/@ResultODE/get_norm.m",
+      "Line": 1,
+      "ImplementedIn": "file",
+      "Overrides": "",
+      "Throws": [
+        "GUILDA:ResultODE:TrajectoryTime"
+      ],
+      "Summary": "Get the norm of a trajectory over time, one value per component.",
+      "Desc": "Takes the columns of get_trajectory(Quantity, Owner=Owner, Reference=Reference,\nDeviation=Deviation) on the interval Time and returns one row with one column per\ncolumn of the trajectory (per component, and COI with Reference=\"COI\"):\n\n- Norm=\"L2\" (default): sqrt(trapz(t, x.^2)), the square root of the integral of x^2\n  over the interval by the trapezoidal rule. A time that appears twice (a phase\n  boundary, see ResultODE) adds an interval of zero length, so it adds nothing. When\n  the interval does not start or end at a time of the result, the value interpolated\n  there is added as its first or last point (at an event time: the value after the\n  event first, both at the end).\n- Norm=\"Linf\": max(abs(x)), the largest absolute value on the interval.\n\nNaN values (a tripped unit) are left out: an interval with a NaN end adds nothing to\nL2. A column that is NaN on the whole interval gives NaN. omega is the frequency\ndeviation from the equilibrium, so it can be used as it is; for another quantity use\nDeviation=true (the change from the first time) or a Reference.",
+      "SeeAlso": [
+        "ResultODE.get_trajectory",
+        "ResultODE.plot_trajectory"
+      ],
+      "Examples": "```matlab\nres = net.simulate(\"fault\");\ntab = res.get_norm();                                       % L2 norm of omega of every generator\ntab = res.get_norm(Quantity=\"omega\", Norm=\"Linf\", Time=[1 5]);\ntab = res.get_norm(Quantity=\"delta\", Reference=\"COI\", Owner=\"B002SG1\");\ntab = res.get_norm(Quantity=\"Vabs\", Deviation=true);        % change of |V| from the first time\n```",
       "Deprecated": ""
     },
     {
@@ -1283,13 +1560,49 @@
           "Struct": "opt",
           "Size": "(1,1)",
           "Class": "string",
-          "Validators": [
-            "mustBeMember(opt.Reference, [\"none\",\"COI\"])"
-          ],
+          "Validators": [],
           "Default": "\"none\"",
           "Required": false,
           "Unit": "",
-          "Description": "\"none\": the values; \"COI\": relative to the center of inertia, with a column COI."
+          "Description": "\"none\", \"COI\" (with a column COI), \"slack\", or the tag of a component."
+        },
+        {
+          "Name": "Deviation",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,1)",
+          "Class": "logical",
+          "Validators": [],
+          "Default": "false",
+          "Required": false,
+          "Unit": "",
+          "Description": "Subtract the value at the first time, after the reference."
+        },
+        {
+          "Name": "Unit",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "(1,1)",
+          "Class": "string",
+          "Validators": [],
+          "Default": "\"\"",
+          "Required": false,
+          "Unit": "",
+          "Description": "\"\" for the default unit; \"rad\" | \"deg\" for delta and Vangle, \"pu\" | \"Hz\" for omega."
+        },
+        {
+          "Name": "Time",
+          "Kind": "NameValue",
+          "Struct": "opt",
+          "Size": "",
+          "Class": "",
+          "Validators": [
+            "mustBeA(opt.Time, [\"double\", \"string\", \"char\"])"
+          ],
+          "Default": "[-Inf Inf]",
+          "Required": false,
+          "Unit": "s",
+          "Description": "[t0 t1] for an interval, a scalar for one interpolated row, or \"end\" for the last row."
         }
       ],
       "Outputs": [
@@ -1315,16 +1628,23 @@
         "GUILDA:ResultODE:UnknownBus",
         "GUILDA:ResultODE:UnknownQuantity",
         "GUILDA:ResultODE:UnknownOwner",
-        "GUILDA:ResultODE:NoCenterOfInertia"
+        "GUILDA:ResultODE:NoCenterOfInertia",
+        "GUILDA:ResultODE:NoTrajectoryReference",
+        "GUILDA:ResultODE:NoSlackTrajectory",
+        "GUILDA:ResultODE:UnknownTrajectoryReference",
+        "GUILDA:ResultODE:TrajectoryUnit",
+        "GUILDA:ResultODE:TrajectoryTime",
+        "GUILDA:ResultODE:PointTime"
       ],
       "Summary": "Get a trajectory of the buses or components as a table.",
-      "Desc": "Returns the values of one quantity against time, one column per owner: for the buses,\nthe voltage magnitude (Vabs), the voltage angle (Vangle) or the power P / Q injected by\nthe components; for the components, a state, an input or an output given by its name\n(e.g. omega, delta, Vfield), with one column per component of the selected buses that\nhas it. plot_trajectory draws the same columns.\n\nThe result is a table (not a timetable: at a phase boundary the time appears twice, see\nResultODE) with the column t [s] first, then one column per owner named by its tag (the\nbus tag, or the full component tag), in the order of Bus and of the components of each\nbus. tab.Properties.Description names the quantity and VariableUnits holds the units.\n\n- Bus: the buses (for a component quantity, the buses of the components); \"all\" for\n  every bus.\n- Owner: the owners to keep, bus tags for a bus quantity or component tags for a\n  component quantity; \"all\" for every owner of the selected buses.\n- Reference=\"COI\": the values relative to the center of inertia (the mean weighted by\n  the dynamics parameter M of the network snapshot), and a last column COI with the\n  center itself (tab.B001 + tab.COI is the value of B001). The states and inputs of a\n  tripped unit are NaN while it is tripped: at those times the unit is left out of the\n  center (the weights of the other units are renormalized) and its own column stays\n  NaN. COI is NaN at a time when every unit is NaN. For delta and Vangle the center is that of the rotor angles delta of\n  all the components with delta, as in judge_out_of_step(Reference=\"COI\"), and Vangle\n  relative to it is wrapped to (-pi, pi]. For another component quantity it is the center\n  of that quantity over all the components that have it (each needs M). Vabs, P and Q\n  have no center. \"none\" (default) returns the values as simulated.",
+      "Desc": "Returns the values of one quantity against time, one column per owner: for the buses,\nthe voltage magnitude (Vabs), the voltage angle (Vangle) or the power P / Q injected by\nthe components; for the components, a state, an input or an output given by its name\n(e.g. omega, delta, Vfield), with one column per component of the selected buses that\nhas it. plot_trajectory draws the same columns.\n\nThe result is a table (not a timetable: at a phase boundary the time appears twice, see\nResultODE) with the column t [s] first, then one column per owner named by its tag (the\nbus tag, or the full component tag), in the order of Bus and of the components of each\nbus. tab.Properties.Description names the quantity and VariableUnits holds the units.\nThe values are computed in this order: the reference (Reference), the deviation from\nthe first time (Deviation), the unit (Unit), then the times are chosen (Time).\n\n- Bus: the buses (for a component quantity, the buses of the components); \"all\" for\n  every bus.\n- Owner: the owners to keep, bus tags for a bus quantity or component tags for a\n  component quantity; \"all\" for every owner of the selected buses. With\n  Reference=\"COI\" the column COI is always added, and Owner=\"COI\" keeps it alone.\n- Reference: the values relative to a reference. \"none\" (default) returns the values as\n  simulated. For delta and Vangle the reference is a rotor angle delta, as in\n  judge_out_of_step, and Vangle relative to it is wrapped to (-pi, pi]; for another\n  component quantity it is the same quantity of the reference. Vabs, P and Q take no\n  reference. The reference is computed from all the components of the result, also\n  those that Bus and Owner leave out.\n  - \"COI\": the center of inertia (the mean weighted by the dynamics parameter M of the\n    network snapshot), and a last column COI with the center itself (tab.B001 + tab.COI\n    is the value of B001). The states and inputs of a tripped unit are NaN while it is\n    tripped: at those times the unit is left out of the center (the weights of the other\n    units are renormalized) and its own column stays NaN. COI is NaN at a time when every\n    unit is NaN. Each unit needs M.\n  - \"slack\": the first component on the slack bus that has the quantity (delta for\n    delta and Vangle), as judge_out_of_step(Reference=\"slack\"). No column is added: the\n    column of the reference is zero.\n  - a component tag (e.g. \"B001SG1\"): that component, which must have the quantity\n    (delta for delta and Vangle). No column is added.\n- Deviation=true: subtracts the value at the first time of the result (t = 0 for a run\n  from 0) from each column, after the reference (Vangle is wrapped again).\n- Unit: the unit of the values; \"\" (default) is the default unit of the quantity.\n  delta and Vangle take \"rad\" (default) or \"deg\", omega takes \"pu\" (default) or \"Hz\".\n  omega is the frequency deviation in pu of the base frequency f0 of the network\n  (tab_parameter.base.Hz of the snapshot), so \"Hz\" gives the frequency f0*(1 + omega),\n  or the frequency deviation f0*omega with Deviation=true. Vabs, P and Q take \"pu\" only,\n  another component quantity only \"\" (its values as simulated).\n- Time: the times to return. [t0 t1] (default [-Inf Inf]) keeps the rows with\n  t0 <= t <= t1. \"end\" returns the last row. A scalar t returns one row interpolated\n  linearly at t, which must be within the simulated time. At a phase boundary (an event\n  time, where t appears twice) a scalar t returns the value after the event, the second\n  of the two rows (the right limit).",
       "SeeAlso": [
         "ResultODE.plot_trajectory",
+        "ResultODE.get_norm",
         "ResultODE.judge_out_of_step",
         "ResultODE.get_point"
       ],
-      "Examples": "```matlab\nres = net.simulate(\"fault\");\ntab = res.get_trajectory(\"omega\");                    % t, B001SG1, B002SG1, ...\nplot(tab.t, tab{:, 2:end});\ntab = res.get_trajectory(\"delta\", Reference=\"COI\");   % angles from the center of inertia, and COI\ntab = res.get_trajectory(\"Vabs\", Bus=[\"B004\", \"B005\"]);\ntab = res.get_trajectory(\"Vfield\", Owner=\"B001SG1\");\n```",
+      "Examples": "```matlab\nres = net.simulate(\"fault\");\ntab = res.get_trajectory(\"omega\");                    % t, B001SG1, B002SG1, ...\nplot(tab.t, tab{:, 2:end});\ntab = res.get_trajectory(\"delta\", Reference=\"COI\");   % angles from the center of inertia, and COI\ntab = res.get_trajectory(\"Vabs\", Bus=[\"B004\", \"B005\"]);\ntab = res.get_trajectory(\"Vfield\", Owner=\"B001SG1\");\ntab = res.get_trajectory(\"delta\", Reference=\"slack\", Unit=\"deg\");    % from the slack generator, in degrees\ntab = res.get_trajectory(\"delta\", Reference=\"B001SG1\");              % from a given generator\ntab = res.get_trajectory(\"omega\", Reference=\"COI\", Unit=\"Hz\");       % tab.COI: frequency of the center [Hz]\ntab = res.get_trajectory(\"omega\", Reference=\"COI\", Owner=\"COI\");     % t and COI only\ntab = res.get_trajectory(\"Pmech\", Deviation=true);                   % change from the first time\ntab = res.get_trajectory(\"omega\", Time=[1 2]);                       % the rows with 1 <= t <= 2\ntab = res.get_trajectory(\"omega\", Time=\"end\");                       % the last row\ntab = res.get_trajectory(\"omega\", Time=1.5);                         % one row at t = 1.5\n```",
       "Deprecated": ""
     },
     {
@@ -1516,7 +1836,7 @@
       ],
       "Signature": "obj = ResultODE(sct_sol, sct_dae, sct_network, sct_solver)",
       "File": "_GUILDAsystem/_auxiliary/@ResultODE/ResultODE.m",
-      "Line": 105,
+      "Line": 108,
       "ImplementedIn": "classdef",
       "Overrides": "",
       "Throws": [],

@@ -1179,6 +1179,67 @@
       "Deprecated": ""
     },
     {
+      "Name": "get_design_eigenvalue",
+      "Defining": "controller.local_LQR",
+      "Group": "get",
+      "Access": "public",
+      "Static": false,
+      "Abstract": false,
+      "Sealed": false,
+      "Hidden": false,
+      "IsConstructor": false,
+      "InputNames": [
+        "obj"
+      ],
+      "OutputNames": [
+        "cv_lambda"
+      ],
+      "Arguments": [
+        {
+          "Name": "obj",
+          "Kind": "Positional",
+          "Struct": "",
+          "Size": "",
+          "Class": "",
+          "Validators": [],
+          "Default": "",
+          "Required": true,
+          "Unit": "",
+          "Description": ""
+        }
+      ],
+      "Outputs": [
+        {
+          "Name": "cv_lambda",
+          "Kind": "Output",
+          "Struct": "",
+          "Size": "(:,1)",
+          "Class": "double",
+          "Validators": [],
+          "Default": "",
+          "Required": false,
+          "Unit": "1/s",
+          "Description": "Closed-loop eigenvalues of the design model (complex column)."
+        }
+      ],
+      "Signature": "cv_lambda = get_design_eigenvalue(obj)",
+      "File": "_GUILDAobject/+controller/@local_LQR/get_design_eigenvalue.m",
+      "Line": 1,
+      "ImplementedIn": "file",
+      "Overrides": "",
+      "Throws": [
+        "GUILDA:local_LQR:NotDesigned"
+      ],
+      "Summary": "Get the closed-loop eigenvalues of the design model.",
+      "Desc": "Returns eig(A - B*K) of the design model sys_design (the component connected to the\ninfinite bus V0, see Equations) with the gain K, as designed by the last\nnet.initialize: the eigenvalues the LQR gives the component alone. They are sorted by\nthe real part, the largest (the least stable) first. Before net.initialize designs K\nit stops with GUILDA:local_LQR:NotDesigned.",
+      "SeeAlso": [
+        "controller.local_LQR",
+        "controller.pss.Retrofit.get_design_eigenvalue"
+      ],
+      "Examples": "```matlab\nnet = network.IEEE9bus(LocalController=false);\ncon = net.a_Bus{1}.a_Component{1}.add_local_controller(\"local-LQR\");\nnet.initialize;\nlambda = con.get_design_eigenvalue();   % eig(sys_design.A - sys_design.B*K)\nmax(real(lambda))                       % decay of the slowest closed-loop mode\n```",
+      "Deprecated": ""
+    },
+    {
       "Name": "get_option",
       "Defining": "controller.local_LQR",
       "Group": "get",
