@@ -1,11 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1032" width="720" height="1032" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1418" width="720" height="1418" role="img" aria-labelledby="t d">
   <title id="t">GUILDA の基本的な流れ</title>
-  <desc id="d">系統モデルの構築または読み込み、動作点の設定と初期化、制御器の追加、解析の4段階の流れ図。色はクラスを表す。</desc>
+  <desc id="d">系統モデルの構築または読み込み、制御器の追加、系統データの確認と編集、潮流計算と初期化、時間応答シミュレーション、結果の可視化、そのほかの解析（近似線形化・最適潮流計算・連続潮流計算）、設定とデータの入出力の流れ図。チュートリアルの Step 1〜12 の順。色はクラスを表す。</desc>
   <style>
     .h { font-family: -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #1B2127; }
     .t { font-family: -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #1B2127; }
     .yn { font-family: -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #5A6570; }
     .c { font-family: ui-monospace, Menlo, Consolas, "Liberation Mono", monospace; font-size: 11px; fill: #1B2127; }
+    .cs { font-family: ui-monospace, Menlo, Consolas, "Liberation Mono", monospace; font-size: 10px; fill: #1B2127; }
     .cm { font-family: ui-monospace, Menlo, Consolas, "Liberation Mono", monospace; font-size: 10.5px; fill: #5A6570; }
     .lg { font-family: ui-monospace, Menlo, Consolas, "Liberation Mono", monospace; font-size: 10px; fill: #38424C; }
     .ln { fill: none; stroke: #5A6570; stroke-width: 1.6; stroke-linejoin: round; }
@@ -13,7 +14,7 @@
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#5A6570"/></marker>
   </defs>
-  <rect x="0.5" y="0.5" width="719" height="1031" rx="6" fill="#FFFFFF" stroke="#DADFE4"/>
+  <rect x="0.5" y="0.5" width="719" height="1417" rx="6" fill="#FFFFFF" stroke="#DADFE4"/>
   <rect x="24" y="13" width="12" height="12" rx="2" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
   <text class="lg" x="41" y="23">PowerNetwork</text>
   <rect x="129.0" y="13" width="12" height="12" rx="2" fill="#FBE8D8" stroke="#C2682A" stroke-width="1.5"/>
@@ -53,67 +54,94 @@
   <rect x="300" y="304" width="396" height="44" rx="4" fill="#E4EFE6" stroke="#2E6B3F" stroke-width="1.5"/>
   <text class="t" x="312" y="322">母線に機器を Key で追加</text>
   <text class="c" x="312" y="340">bus1.add_component("gen-park");</text>
-  <rect x="12" y="388" width="696" height="228" rx="4" fill="#F5F6F7"/>
-  <text class="h" x="24" y="409">2  動作点の設定と初期化</text>
+  <rect x="12" y="388" width="696" height="128" rx="4" fill="#F5F6F7"/>
+  <text class="h" x="24" y="409">2  制御器の追加（任意）</text>
   <path class="ln" d="M134 188 V364 H498"/>
   <path class="ln" d="M498 348 V364"/>
   <circle cx="360" cy="364" r="3" fill="#5A6570"/>
-  <path class="ln" d="M360 364 V426" marker-end="url(#a)"/>
-  <rect x="160" y="428" width="400" height="58" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
-  <text class="t" x="172" y="446">潮流計算の条件を設定（母線・機器）</text>
-  <rect x="172" y="456" width="8" height="8" rx="1.5" fill="#FBE8D8" stroke="#C2682A" stroke-width="1.2"/>
-  <text class="c" x="186" y="464">bus1.tab_parameter.powerflow</text>
-  <rect x="172" y="471" width="8" height="8" rx="1.5" fill="#E4EFE6" stroke="#2E6B3F" stroke-width="1.2"/>
-  <text class="c" x="186" y="479">bus1.a_Component{1}.tab_parameter.powerflow</text>
-  <path class="ln" d="M360 486 V498" marker-end="url(#a)"/>
-  <rect x="160" y="500" width="400" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5" stroke-dasharray="5 3"/>
-  <text class="t" x="172" y="518">潮流計算の解を確認（任意）</text>
-  <text class="c" x="172" y="536">powerflow = net.calculate_powerflow();</text>
-  <path class="ln" d="M360 544 V556" marker-end="url(#a)"/>
-  <rect x="160" y="558" width="400" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
-  <text class="t" x="172" y="576">初期化: 各オブジェクトに平衡点を設定</text>
-  <text class="c" x="172" y="594">net.initialize();</text>
-  <rect x="12" y="628" width="696" height="174" rx="4" fill="#F5F6F7"/>
-  <text class="h" x="24" y="649">3  制御器の追加（任意）</text>
-  <path class="ln" d="M360 602 V654 M184 654 H536"/>
-  <path class="ln" d="M184 654 V666" marker-end="url(#a)"/>
-  <path class="ln" d="M536 654 V666" marker-end="url(#a)"/>
-  <rect x="24" y="668" width="320" height="58" rx="4" fill="#E2EBF5" stroke="#0059A7" stroke-width="1.5"/>
-  <text class="t" x="36" y="686">ローカル制御器: 機器に Key で追加</text>
-  <text class="c" x="36" y="704">gen = net.a_Bus{1}.a_Component{1};</text>
-  <text class="c" x="36" y="719">gen.add_local_controller("avr-ST1");</text>
-  <rect x="376" y="668" width="320" height="58" rx="4" fill="#E2EBF5" stroke="#0059A7" stroke-width="1.5"/>
-  <text class="t" x="388" y="686">グローバル制御器: ネットワークに追加</text>
-  <text class="c" x="388" y="704">net.add_global_controller("agc-PI", {gen});</text>
-  <path class="ln" d="M184 726 V766 H198" marker-end="url(#a)"/>
-  <path class="ln" d="M536 726 V766 H522" marker-end="url(#a)"/>
-  <rect x="200" y="744" width="320" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
-  <text class="t" x="212" y="762">制御器の構成の変更後に再初期化</text>
-  <text class="c" x="212" y="780">net.initialize();</text>
-  <rect x="12" y="814" width="696" height="206" rx="4" fill="#F5F6F7"/>
-  <text class="h" x="24" y="835">4  解析</text>
-  <path class="ln" d="M360 788 V984"/>
-  <path class="ln" d="M360 840 H184 V852" marker-end="url(#a)"/>
-  <path class="ln" d="M360 876 H374" marker-end="url(#a)"/>
-  <path class="ln" d="M360 930 H374" marker-end="url(#a)"/>
-  <path class="ln" d="M360 984 H374" marker-end="url(#a)"/>
-  <rect x="24" y="854" width="320" height="76" rx="4" fill="#FFFFFF" stroke="#8A949E" stroke-width="1.5"/>
-  <text class="t" x="36" y="872">シナリオで外乱を定義</text>
-  <text class="c" x="36" y="890">sc = net.add_scenario("fault");</text>
-  <text class="c" x="36" y="905">sc.add_fault("B008", [3, 3.1]);</text>
-  <text class="cm" x="36" y="920">% Time=[0, 10] （既定）</text>
-  <path class="ln" d="M184 930 V944" marker-end="url(#a)"/>
-  <rect x="24" y="946" width="320" height="60" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
-  <text class="t" x="36" y="964">時間応答シミュレーション</text>
-  <text class="c" x="36" y="982">sol = net.simulate("fault");</text>
-  <text class="c" x="36" y="997">verdict = sol.judge_out_of_step();</text>
-  <rect x="376" y="854" width="320" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
-  <text class="t" x="388" y="872">近似線形化</text>
-  <text class="c" x="388" y="890">sys = net.get_sys();</text>
-  <rect x="376" y="908" width="320" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
-  <text class="t" x="388" y="926">連続潮流計算</text>
-  <text class="c" x="388" y="944">net.calculate_continuation_powerflow();</text>
-  <rect x="376" y="962" width="320" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
-  <text class="t" x="388" y="980">最適潮流計算</text>
-  <text class="c" x="388" y="998">net.calculate_optimal_powerflow();</text>
+  <path class="ln" d="M360 364 V420 M184 420 H536"/>
+  <path class="ln" d="M184 420 V430" marker-end="url(#a)"/>
+  <path class="ln" d="M536 420 V430" marker-end="url(#a)"/>
+  <rect x="24" y="432" width="320" height="58" rx="4" fill="#E2EBF5" stroke="#0059A7" stroke-width="1.5"/>
+  <text class="t" x="36" y="450">ローカル制御器: 機器に Key で追加</text>
+  <text class="c" x="36" y="468">gen = net.a_Bus{1}.a_Component{1};</text>
+  <text class="c" x="36" y="483">gen.add_local_controller("avr-ST1");</text>
+  <rect x="376" y="432" width="320" height="58" rx="4" fill="#E2EBF5" stroke="#0059A7" stroke-width="1.5"/>
+  <text class="t" x="388" y="450">グローバル制御器: ネットワークに追加</text>
+  <text class="c" x="388" y="468">net.add_global_controller("agc-PI", {gen});</text>
+  <path class="ln" d="M184 490 V504 H536 V490"/>
+  <circle cx="360" cy="504" r="3" fill="#5A6570"/>
+  <rect x="12" y="528" width="696" height="126" rx="4" fill="#F5F6F7"/>
+  <text class="h" x="24" y="549">3  系統データの確認・編集（任意）</text>
+  <path class="ln" d="M360 504 V566" marker-end="url(#a)"/>
+  <rect x="160" y="568" width="400" height="74" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="172" y="586">パラメータの表と系統の概要を読み書き</text>
+  <rect x="172" y="596" width="8" height="8" rx="1.5" fill="#FBE8D8" stroke="#C2682A" stroke-width="1.2"/>
+  <text class="c" x="186" y="604">bus1.tab_parameter.powerflow</text>
+  <rect x="172" y="611" width="8" height="8" rx="1.5" fill="#E4EFE6" stroke="#2E6B3F" stroke-width="1.2"/>
+  <text class="c" x="186" y="619">gen.tab_parameter.dynamics</text>
+  <rect x="172" y="626" width="8" height="8" rx="1.5" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.2"/>
+  <text class="c" x="186" y="634">net.disp_summary();</text>
+  <rect x="12" y="666" width="696" height="212" rx="4" fill="#F5F6F7"/>
+  <text class="h" x="24" y="687">4  潮流計算と初期化</text>
+  <path class="ln" d="M360 642 V704" marker-end="url(#a)"/>
+  <rect x="160" y="706" width="400" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="172" y="724">潮流計算の条件を確認（母線の種類と指定値）</text>
+  <text class="c" x="172" y="742">net.get_pf_condition();</text>
+  <path class="ln" d="M360 750 V762" marker-end="url(#a)"/>
+  <rect x="160" y="764" width="400" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text class="t" x="172" y="782">潮流計算の解を確認（任意）</text>
+  <text class="c" x="172" y="800">powerflow = net.calculate_powerflow();</text>
+  <path class="ln" d="M360 808 V820" marker-end="url(#a)"/>
+  <rect x="160" y="822" width="400" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="172" y="840">初期化: 各オブジェクトに平衡点を設定</text>
+  <text class="c" x="172" y="858">net.initialize();</text>
+  <rect x="12" y="890" width="696" height="130" rx="4" fill="#F5F6F7"/>
+  <text class="h" x="24" y="911">5  時間応答シミュレーション</text>
+  <path class="ln" d="M360 866 V920 H184 V930" marker-end="url(#a)"/>
+  <rect x="24" y="932" width="320" height="76" rx="4" fill="#FFFFFF" stroke="#8A949E" stroke-width="1.5"/>
+  <text class="t" x="36" y="950">シナリオで外乱を定義</text>
+  <text class="c" x="36" y="968">sc = net.add_scenario("fault");</text>
+  <text class="c" x="36" y="983">sc.add_fault("B008", [3, 3.1]);</text>
+  <text class="cm" x="36" y="998">% Time=[0, 10] （既定）</text>
+  <path class="ln" d="M344 970 H374" marker-end="url(#a)"/>
+  <rect x="376" y="932" width="320" height="76" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="388" y="950">時間応答シミュレーション</text>
+  <text class="c" x="388" y="968">sol = net.simulate("fault");</text>
+  <text class="c" x="388" y="983">verdict = sol.judge_out_of_step();</text>
+  <rect x="12" y="1032" width="696" height="124" rx="4" fill="#F5F6F7"/>
+  <text class="h" x="24" y="1053">6  結果の可視化</text>
+  <path class="ln" d="M536 1008 V1068" marker-end="url(#a)"/>
+  <rect x="160" y="1070" width="400" height="74" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="172" y="1088">結果を図にする</text>
+  <text class="c" x="172" y="1106">G = net.plot_diagram();</text>
+  <text class="c" x="172" y="1121">G = sol.plot_trajectory();</text>
+  <text class="cm" x="172" y="1136">% plot_voltage, plot_spring_model, ...</text>
+  <rect x="12" y="1168" width="696" height="100" rx="4" fill="#F5F6F7"/>
+  <text class="h" x="24" y="1189">7  そのほかの解析（目的に合わせて選ぶ）</text>
+  <path class="ln" d="M360 1144 V1196 M108.0 1196 H568.5"/>
+  <path class="ln" d="M108.0 1196 V1210" marker-end="url(#a)"/>
+  <path class="ln" d="M316.5 1196 V1210" marker-end="url(#a)"/>
+  <path class="ln" d="M568.5 1196 V1210" marker-end="url(#a)"/>
+  <rect x="24" y="1212" width="168" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="36" y="1230">近似線形化</text>
+  <text class="cs" x="36" y="1248">sys = net.get_sys();</text>
+  <rect x="204" y="1212" width="225" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="216" y="1230">最適潮流計算</text>
+  <text class="cs" x="216" y="1248">net.calculate_optimal_powerflow();</text>
+  <rect x="441" y="1212" width="255" height="44" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="453" y="1230">連続潮流計算</text>
+  <text class="cs" x="453" y="1248">net.calculate_continuation_powerflow();</text>
+  <rect x="12" y="1280" width="696" height="126" rx="4" fill="#F5F6F7"/>
+  <text class="h" x="24" y="1301">8  設定とデータの入出力（どの段階でも）</text>
+  <rect x="24" y="1320" width="320" height="74" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="36" y="1338">設定: 解析の既定値を変える</text>
+  <text class="c" x="36" y="1356">GUILDA.setting("PowerFlowCalculation", ...</text>
+  <text class="c" x="36" y="1371">    Tolerance=1e-9);</text>
+  <text class="c" x="36" y="1386">GUILDA.config("PowerFlowCalculation");</text>
+  <rect x="376" y="1320" width="320" height="74" rx="4" fill="#ECEEF0" stroke="#5A6570" stroke-width="1.5"/>
+  <text class="t" x="388" y="1338">系統モデルと結果の書き出し・読み込み</text>
+  <text class="c" x="388" y="1356">net.export("MyNet");</text>
+  <text class="c" x="388" y="1371">net = PowerNetwork.import("MyNet");</text>
+  <text class="c" x="388" y="1386">sol.export("sim.csv");</text>
 </svg>
