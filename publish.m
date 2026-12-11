@@ -56,7 +56,7 @@ function publish(opt)
         fprintf("GUILDA: GUILDA_ROOT = %s at %s (%s); guilda/ is not used or committed\n", ...
             home_short(s_env_root), commit_line(s_guilda, "HEAD"), s_branch)
     end
-    fprintf("        To build for another GUILDA, check it out in a terminal first (README.md, \"Choosing the GUILDA version\").\n")
+    fprintf("        To build for another GUILDA, check it out in a terminal first (README.md, ""Choosing the GUILDA version"").\n")
 
     % 1. Clean working tree
     step_header(1, "Check that this repository has no uncommitted changes")
