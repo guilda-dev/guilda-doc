@@ -4,7 +4,7 @@ window.GUILDA_DOC_INDEX = {
     "version": 5,
     "classDocumentVersion": 5,
     "pathBase": "_GUILDAdoc",
-    "matlabRelease": "2026a",
+    "matlabRelease": "2025b",
     "modelCategories": [
       "PowerNetwork",
       "Bus",
