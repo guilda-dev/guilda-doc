@@ -1,8 +1,9 @@
 function publish(opt)
-% Update guilda/ to the tip of its branch, rebuild the class reference into _GUILDAdoc/ and commit it.
+% Update guilda/ to the tip of its branch, regenerate the figures, rebuild the class reference into _GUILDAdoc/ and commit them.
 %
 % >> publish                 % from the root of this repository
 % >> publish(Pull=false)     % use guilda/ as it is (offline, or fetched in a terminal)
+% >> publish(Figures=false)  % the reference only, without the figures of Home and About
 % >> preview                 % then look at the result
 %
 % Steps (each prints a header):
@@ -17,13 +18,20 @@ function publish(opt)
 %      git never asks for a password or key passphrase here
 %      (GIT_TERMINAL_PROMPT=0, ssh BatchMode): a remote that needs one fails
 %      at once, and the message gives the command to run in a terminal.
-%   3. scripts/publish_doc.m rebuilds the reference from that GUILDA and
+%   3. Every figure script in scripts/figures (make_*.m) runs with its
+%      defaults and writes into images/; the changed images/ are committed as
+%      "docs: regenerate figures from guilda@<sha>". If a script fails,
+%      publish stops with an error that names it and commits nothing; its
+%      output stays in the working tree to inspect or discard. Skipped with
+%      Figures=false.
+%   4. scripts/publish_doc.m rebuilds the reference from that GUILDA and
 %      replaces _GUILDAdoc/.
-%   4. _GUILDAdoc/ and the guilda gitlink (and .gitmodules) are committed as
+%   5. _GUILDAdoc/ and the guilda gitlink (and .gitmodules) are committed as
 %      "docs: publish reference from guilda@<sha> (<branch>)". Nothing is
 %      pushed; with no change, nothing is committed.
     arguments (Input)
-        opt.Pull (1,1) logical = true  % Fetch guilda/ and move it to the tip of its branch; false to use it as it is.
+        opt.Pull (1,1) logical = true     % Fetch guilda/ and move it to the tip of its branch; false to use it as it is.
+        opt.Figures (1,1) logical = true  % Run the figure scripts in scripts/figures and commit images/; false to skip them.
     end
     s_site = string(fileparts(mfilename("fullpath")));
     addpath(fullfile(s_site, "scripts"));   % setup_guilda, publish_doc
@@ -70,17 +78,53 @@ function publish(opt)
     end
     fprintf("  GUILDA used: %s\n", commit_line(s_guilda, "HEAD"))
 
-    % 3. Build
-    step_header(3, "Rebuild the class reference and copy it into _GUILDAdoc/ (scripts/publish_doc.m)")
+    % 3. Figures
+    step_header(3, "Regenerate the figures of Home and About (scripts/figures/make_*.m)")
+    if ~opt.Figures
+        fprintf("  Figures=false: the figures are left as they are.\n")
+    else
+        s_figures = fullfile(s_site, "scripts", "figures");
+        if ~any(strcmp(strsplit(path, pathsep), s_figures))
+            addpath(s_figures);
+            cleanup_path = onCleanup(@() rmpath(s_figures));   % restores the path on return or error
+        end
+        sct_scripts = dir(fullfile(s_figures, "make_*.m"));
+        for s_name = string(erase({sct_scripts.name}, ".m"))
+            fprintf("  %s ...\n", s_name)
+            t_start = tic;
+            try
+                feval(s_name);
+            catch me
+                close all force
+                error("publish:FigureFailed", ...
+                    "scripts/figures/%s.m failed; nothing was committed. Its output, if any, is left in images/ (discard it with git restore / git clean).\n%s", ...
+                    s_name, me.message);
+            end
+            close all force
+            fprintf("  %s done (%.0f s)\n", s_name, toc(t_start))
+        end
+        run_git(s_site, "add -A -- images");
+        s_images = strtrim(run_git(s_site, "diff --cached --name-status -- images"));
+        if s_images == ""
+            fprintf("  No changes: the figures already match guilda@%s; nothing committed.\n", s_sha)
+        else
+            s_message = sprintf("docs: regenerate figures from guilda@%s", s_sha);
+            run_git(s_site, "commit -q -m """ + s_message + """ -- images");
+            fprintf("  Committed %s: %s\n", strtrim(run_git(s_site, "rev-parse --short HEAD")), s_message)
+        end
+    end
+
+    % 4. Build
+    step_header(4, "Rebuild the class reference and copy it into _GUILDAdoc/ (scripts/publish_doc.m)")
     sct_doc = publish_doc();
 
-    % 4. Commit
+    % 5. Commit
     sv_paths = "_GUILDAdoc";
     if bln_submodule
         sv_paths = [sv_paths, "guilda", ".gitmodules"];
-        step_header(4, "Commit _GUILDAdoc/ and the guilda gitlink")
+        step_header(5, "Commit _GUILDAdoc/ and the guilda gitlink")
     else
-        step_header(4, "Commit _GUILDAdoc/")
+        step_header(5, "Commit _GUILDAdoc/")
     end
     s_spec = strjoin(sv_paths, " ") + " "":(exclude)_GUILDAdoc/database/User"" " + ...
         """:(exclude)_GUILDAdoc/database/manifest.json"" "":(exclude)_GUILDAdoc/database/callgraph_cache.mat""";
@@ -268,7 +312,7 @@ function step_header(i_step, s_title)
         i_step (1,1) double   % Step number.
         s_title (1,1) string  % What the step does.
     end
-    fprintf("\n==> [%d/4] %s\n", i_step, s_title)
+    fprintf("\n==> [%d/5] %s\n", i_step, s_title)
 end
 
 

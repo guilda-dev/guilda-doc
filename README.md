@@ -34,13 +34,14 @@ and returns its folder, in this order:
 Without either, `setup_guilda` stops with an error that explains both. The scripts call it themselves;
 to use the same GUILDA by hand, run `addpath("scripts"); setup_guilda` from the root of this repository.
 
-## Publishing the class reference
+## Publishing the figures and the class reference
 
 From the root of this repository, in MATLAB:
 
 ```matlab
-publish                 % update guilda/, rebuild _GUILDAdoc/, commit
+publish                 % update guilda/, regenerate the figures, rebuild _GUILDAdoc/, commit
 publish(Pull=false)     % the same with guilda/ as it is (offline, or fetched in a terminal)
+publish(Figures=false)  % the reference only, without the figures of Home and About
 preview                 % open index.html in the web browser
 ```
 
@@ -49,10 +50,13 @@ preview                 % open index.html in the web browser
 1. moves `guilda/` to the tip of its branch: the branch it is on, or, on a detached HEAD (as after
    `git submodule update`), the `branch` of `.gitmodules` (`version4.0`). It fetches that branch
    shallowly and sets the local branch to it. With `GUILDA_ROOT` set, that GUILDA is used as it is.
-2. runs `scripts/publish_doc.m`: rebuilds the class reference from GUILDA (GUILDA classes only) and
+2. runs every figure script in `scripts/figures/` (`make_*.m`) with its defaults and commits the
+   changed `images/` as `docs: regenerate figures from guilda@<sha>`. If a script fails, `publish`
+   stops, names the script and commits nothing. `Figures=false` skips this step.
+3. runs `scripts/publish_doc.m`: rebuilds the class reference from GUILDA (GUILDA classes only) and
    replaces `_GUILDAdoc/` with the GUILDA `_GUILDAdoc` (the reference and the For Developer pages). The header tabs Home, About, Getting Started and Tutorial are pointed to
    `../index.html`, so they stay in this site. The log says what each step reads and writes.
-3. commits `_GUILDAdoc/` and the `guilda` gitlink as `docs: publish reference from guilda@<sha> (<branch>)`.
+4. commits `_GUILDAdoc/` and the `guilda` gitlink as `docs: publish reference from guilda@<sha> (<branch>)`.
    It never pushes.
 
 git never asks for a password or key passphrase inside MATLAB (`GIT_TERMINAL_PROMPT=0`, ssh in batch
@@ -68,7 +72,8 @@ GUILDA `@GUILDA/private` and print a longer log; take over changes of the databa
 
 `scripts/figures/` makes the images and animations of the Home and About tabs into `images/home/`
 and `images/about/` (see the help of each script for its options and requirements). Run them from the
-root of this repository; they find `scripts/setup_guilda.m` themselves, for example:
+root of this repository; they find `scripts/setup_guilda.m` themselves. `publish` runs all of them;
+to run one alone, for example:
 
 ```bash
 matlab -batch "addpath('scripts/figures'); make_home_guilda_network();"
