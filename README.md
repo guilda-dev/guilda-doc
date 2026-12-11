@@ -51,14 +51,6 @@ git remote add preview git@github.com:guilda-dev/guilda-doc-preview.git
 git fetch preview
 ```
 
-To keep the git directory outside the working tree (for example when the working tree is in a
-synced cloud folder), give `--separate-git-dir` to `git clone` itself, not later; the submodule's
-git directory is then placed under it correctly:
-
-```bash
-git clone --separate-git-dir=/path/outside/the/cloud/guilda-doc.git git@github.com:guilda-dev/guilda-doc.git
-```
-
 ### Getting the submodule
 
 GUILDA is the submodule `guilda/`. Check it out once, shallowly:
