@@ -59,7 +59,7 @@ function make_about_figures(opt)
             case "voltage"
                 res.plot_trajectory(Parent=fig);
             case "network-diagram"
-                G = res.plot_diagram(Parent=fig);
+                G = res.plot_diagram(Parent=fig, Trajectory="none");   % no side chart (GUILDA v4.0)
                 G.set_time(1.02);
             case "eigenvalues"
                 sys = net.get_sys();
