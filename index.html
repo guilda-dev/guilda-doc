@@ -1135,8 +1135,8 @@ res.plot_eigenvalue();</code></pre>
       <ol id="tutorial-list" class="handson-list"></ol>
 
       <h2 id="hands-on-courses"><span lang="en">Hands-on Courses</span><span lang="ja">ハンズオン</span></h2>
-      <p lang="en">Each course is a folder of four Live Scripts in <code>_GUILDAtutorial</code>. It sets a task, learns the GUILDA features the task needs, varies parameters to get a feel for the behavior, and then solves the task. All numbers and figures come from GUILDA. Run the Stages in order; each one loads its network first, so it also runs on its own. The command under each course opens Stage 1; <code>GUILDA.tutorial("TransientStability", Stage=3)</code> opens Stage 3. The basics of time simulation are in Steps 5 and 6.</p>
-      <p lang="ja">各コースは、<code>_GUILDAtutorial</code> にある 4 つの Live Script からなるフォルダです。課題を示し、課題に要る GUILDA の機能を学び、パラメータを変えて傾向をつかみ、最後に課題を解きます。数値と図は、すべて GUILDA の計算の結果です。Stage は順に実行してください。どの Stage も最初に系統を読み込むので、単独でも実行できます。各コースの下のコマンドは Stage 1 を開き、<code>GUILDA.tutorial("TransientStability", Stage=3)</code> のように指定すると Stage 3 を開きます。時間シミュレーションの基本は Step 5・6 で説明しています。</p>
+      <p lang="en">Each course is a folder of four Live Scripts in <code>_GUILDAtutorial</code>. It sets a task, learns the GUILDA features the task needs, varies parameters to get a feel for the behavior, and then solves the task. All numbers and figures come from GUILDA. Run the Stages in order; each one loads its network first, so it also runs on its own. The command under each course opens Stage 1; <code>GUILDA.tutorial("TransientStability", Stage=3)</code> opens Stage 3, and <code>Language="en"</code> opens the English version. The basics of time simulation are in Steps 5 and 6, of linearization in Step 8 and of continuation power flow in Step 10.</p>
+      <p lang="ja">各コースは、<code>_GUILDAtutorial</code> にある 4 つの Live Script からなるフォルダです。課題を示し、課題に要る GUILDA の機能を学び、パラメータを変えて傾向をつかみ、最後に課題を解きます。数値と図は、すべて GUILDA の計算の結果です。Stage は順に実行してください。どの Stage も最初に系統を読み込むので、単独でも実行できます。各コースの下のコマンドは Stage 1 を開き、<code>GUILDA.tutorial("TransientStability", Stage=3)</code> のように指定すると Stage 3 を開きます。<code>Language="en"</code> を付けると英語版を開きます。時間シミュレーションの基本は Step 5・6、近似線形化は Step 8、連続潮流計算は Step 10 で説明しています。</p>
       <ol id="handson-course-list" class="handson-course-list"></ol>
 
       <h2 id="tutorial-references"><span lang="en">Reference Material</span><span lang="ja">参考資料</span></h2>
@@ -2545,13 +2545,13 @@ resDAE = net.get_sys(Type="DAE"); % keep the bus voltages as algebraic variables
                 <h3 class="tutorial-title">${bilingual(escapeHtml(c.title), escapeHtml(c.title_ja || c.title))} <code>${escapeHtml(c.folder)}/</code></h3>
                 ${analysisKeys(c).length ? `<p class="an-tags">${analysisChips(c)}</p>` : ''}
                 <p class="tutorial-summary">${bilingual(escapeHtml(c.summary), escapeHtml(c.summary_ja || c.summary))}</p>
-                <ol class="handson-stages">${c.stages.map((st, i) => `
+                ${c.stages && c.stages.length ? `<ol class="handson-stages">${c.stages.map((st, i) => `
                   <li>
                     <span class="tutorial-step" aria-hidden="true">${i + 1}</span>
                     <span class="handson-stage-text"><span class="handson-stage-name">${bilingual(escapeHtml(names[i] ? names[i].en : ''), escapeHtml(names[i] ? names[i].ja : ''))}</span> <code>${files[i]}</code><span class="handson-stage-desc">${bilingual(escapeHtml(st.text), escapeHtml(st.text_ja || st.text))}</span></span>
                     <span class="handson-stage-time">${bilingual('about ' + escapeHtml(st.time), '約 ' + escapeHtml(st.time_ja || st.time))}</span>
                   </li>`).join('')}
-                </ol>
+                </ol>` : ''}
                 ${commandBlock(`GUILDA.tutorial("${c.folder.replace(/^HandsOn-/, '')}")`)}
               </li>`).join('');
           wireCopyButtons(courses);
