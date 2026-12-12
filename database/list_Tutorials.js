@@ -155,10 +155,11 @@ const tutorialReferenceData = [
 // Hands-on courses in _GUILDAtutorial, listed under the Steps: one folder per course with four
 // Live Scripts (Stage1_Task, Stage2_Learn, Stage3_Explore, Stage4_Solve), run in order.
 // folder: folder under _GUILDAtutorial; title/summary: *_ja for Japanese;
-// stages: what each Stage does and its run time, as in the table of Stage1_Task.mlx.
+// stages: what each Stage does and its run time, as in the table of Stage1_Task.mlx; an empty
+// list shows no Stage table.
 // analyses: the analyses the course runs (as for the Steps above), the main one first.
 // The command shown, GUILDA.tutorial("<folder without HandsOn->"), opens Stage1_Task.mlx of the
-// folder; GUILDA.tutorial("<name>", Stage=N) opens Stage N.
+// folder; GUILDA.tutorial("<name>", Stage=N) opens Stage N, and Language="en" the English file.
 const tutorialHandsOnStageNames = [
   { en: "Task", ja: "課題" },
   { en: "Learn", ja: "使い方を学ぶ" },
@@ -182,10 +183,10 @@ const tutorialHandsOnData = [
     ]
   },
   {
-    folder: "HandsOn-RenewableFrequency",
+    folder: "HandsOn-FrequencyStability",
     analyses: ["ode", "pf"],
-    title: "Renewables and frequency",
-    title_ja: "再エネ導入と周波数",
+    title: "Frequency stability",
+    title_ja: "周波数安定性",
     summary: "On the IEEJ EAST 10-machine system at night, replace synchronous generators by grid-following inverters and see how far the frequency falls after a load step. Then vary the virtual inertia M and droop R of grid-forming inverters (VSG) to keep the lowest frequency at 49.8 Hz or above, a criterion set for this course.",
     summary_ja: "電気学会 EAST 10 機系統の夜間断面で、同期発電機をグリッドフォローイングインバータに置き換え、負荷が増えたあとの周波数の落ち込みを調べます。そのうえで、グリッドフォーミングインバータ（VSG）の仮想慣性 M と垂下特性 R を変え、周波数の最下点を 49.8 Hz 以上に保ちます。49.8 Hz は、このハンズオンで決めた基準です。",
     stages: [
@@ -196,10 +197,10 @@ const tutorialHandsOnData = [
     ]
   },
   {
-    folder: "HandsOn-RetrofitStability",
+    folder: "HandsOn-RetrofitControl",
     analyses: ["ode", "lin"],
-    title: "Retrofit control and stability",
-    title_ja: "レトロフィット制御と安定性",
+    title: "Retrofit control",
+    title_ja: "レトロフィット制御",
     summary: "On the IEEE 68-bus system, add controllers designed from one generator alone to 13 generators one by one. LQR controllers make the system unstable from the second one; retrofit controllers leave every eigenvalue of the system in place however many are added, and damp the swing after a field-voltage disturbance more with each one. They do not act on a bus fault.",
     summary_ja: "IEEE 68 母線系統の 13 台の発電機に、その発電機のモデルだけで設計した制御器を 1 台ずつ付け加えます。LQR 制御器は 2 台目から系統を不安定にします。レトロフィット制御器は、何台付けても系統の固有値を動かさず、界磁電圧の外乱のあとの揺れを、付けるたびに小さくします。母線の地絡には働きません。",
     stages: [
@@ -207,6 +208,34 @@ const tutorialHandsOnData = [
       { text: "Disturbance scenarios, L2 norm, eigenvalues, attaching LQR and retrofit controllers", text_ja: "外乱のシナリオ、L2 ノルム、固有値、LQR 制御器とレトロフィット制御器の付け方", time: "10 s", time_ja: "10 秒" },
       { text: "Vary the fault point; add LQR controllers one by one", text_ja: "地絡の場所を変え、LQR 制御器を 1 台ずつ増やします", time: "1.5 min", time_ja: "1.5 分" },
       { text: "Add retrofit controllers one by one, choose your own set of generators, and compare with LQR", text_ja: "レトロフィット制御器を 1 台ずつ増やし、付ける発電機の組合せを選んで、LQR 制御器と比べます", time: "2.5 min", time_ja: "2.5 分" }
+    ]
+  },
+  {
+    folder: "HandsOn-VoltageStability",
+    analyses: ["cpf", "pf"],
+    title: "Voltage stability",
+    title_ja: "電圧安定性",
+    summary: "Find the load margin and the weak buses of the IEEE 39-bus system with the continuation power flow, and compare countermeasures (reactive compensation, reactive-power reserve, extra circuits, voltage set values) that keep the margin after a one-circuit outage (N-1).",
+    summary_ja: "IEEE 39 母線系統の連続潮流計算で負荷の余裕と弱い母線を求め、1 回線の停止（N-1）の後も余裕を保つ対策（調相設備、無効電力の余裕、回線の増設、電圧の設定値）を比べます。",
+    stages: [
+      { text: "The network, the PV curves and the load margin, one circuit out of service, the task", text_ja: "対象の系統、PV カーブと負荷の余裕、1 回線の停止、課題", time: "30 s", time_ja: "30 秒" },
+      { text: "Options of the continuation power flow, reading the result, taking one circuit out, editing parameters", text_ja: "連続潮流計算のオプション、結果の読み方、1 回線の停止、パラメータの変更", time: "40 s", time_ja: "40 秒" },
+      { text: "Vary the reactive-power limits, the way the loads grow, the branch taken out, and the place and size of the reactive compensation", text_ja: "無効電力の上限、負荷の増やし方、停止するブランチ、調相設備の場所と大きさを変えます", time: "3 min", time_ja: "3 分" },
+      { text: "Compute the N-1 load margin for each countermeasure and compare", text_ja: "対策ごとに N-1 の負荷の余裕を求めて比べます", time: "3 min", time_ja: "3 分" }
+    ]
+  },
+  {
+    folder: "HandsOn-SmallSignalStability",
+    analyses: ["lin"],
+    title: "Small-signal stability",
+    title_ja: "小信号安定性",
+    summary: "Find the inter-area modes of the IEEE 68-bus system from eigenvalues and participation, and reach 5 % damping by PSS placement and gain tuning.",
+    summary_ja: "IEEE 68 母線系統の地域間の振動モードを固有値と参加率で調べ、PSS の配置とゲインで減衰比 5 % 以上にします。",
+    stages: [
+      { text: "The network, its oscillation modes and the task", text_ja: "対象の系統と振動モード、課題", time: "30 s", time_ja: "30 秒" },
+      { text: "Linearization, eigenvalues and damping ratios, participation and mode shapes, adding a PSS and changing its gain", text_ja: "線形化、固有値と減衰比、参加率とモード形、PSS の付け方とゲインの変え方", time: "30 s", time_ja: "30 秒" },
+      { text: "Vary the generator with the PSS, the PSS gain and the operating point, and see how the damping ratio changes", text_ja: "PSS を付ける発電機、PSS のゲイン、運転点を変えて、減衰比の変わり方を調べます", time: "1 min", time_ja: "1 分" },
+      { text: "Find and compare the smallest damping ratio of each countermeasure and check it with a time simulation", text_ja: "対策ごとに最小の減衰比を求めて比べ、時間シミュレーションで確かめます", time: "1 min", time_ja: "1 分" }
     ]
   }
 ];
